@@ -115,7 +115,7 @@ public class ProductCommand : FairCommand
 
 								var o =	new ProductUpdation(Id);
 
-								o.Fields = Product.ParseDefinition(Product.FindDeclaration(r.Type), GetString(definition));
+								o.Fields = ProductDefinition.Parse(ProductDefinition.Find(r.Type), GetString(definition));
 
 								return o;
 							};

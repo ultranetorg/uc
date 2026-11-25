@@ -32,7 +32,7 @@ public class ProductDeletion : FairOperation
 		foreach(var i in p.Publications)
 			execution.Publications.Delete(i);
 
-		var d = Uccs.Fair.Product.FindDeclaration(p.Type);
+		var d = ProductDefinition.Find(p.Type);
 
 		foreach(var i in p.Versions)
 		{

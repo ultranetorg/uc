@@ -690,7 +690,7 @@ export const enUS = {
     none: "None",
     book: "Book",
     game: "Game",
-    movie: "Movie",
+    movie: "Video",
     music: "Music",
     software: "Software",
   },

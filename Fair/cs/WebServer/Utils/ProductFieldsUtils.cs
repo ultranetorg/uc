@@ -24,7 +24,7 @@ internal static class ProductFieldsUtils
 			return null;
 		}
 
-		Field[] declaration = Product.FindDeclaration(product.Type);
+		Field[] declaration = ProductDefinition.Find(product.Type);
 		return MapValues(declaration, fields);
 	}
 
@@ -39,7 +39,7 @@ internal static class ProductFieldsUtils
 			return null;
 		}
 
-		Field[] declaration = Product.FindDeclaration(product.Type);
+		Field[] declaration = ProductDefinition.Find(product.Type);
 		return MapValues(declaration, fields);
 	}
 
@@ -97,6 +97,9 @@ internal static class ProductFieldsUtils
 
 			case FieldType.StringAnsi:
 				return Encoding.Default.GetString(field.Value);
+
+			case FieldType.Boolean:
+				return field.Value[0] != 0;
 
 			case FieldType.FileId:
 				return field.AsAutoId.ToString();

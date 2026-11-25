@@ -48,7 +48,7 @@ public class ProductUpdation : FairOperation
 		r = execution.Products.Affect(Product);
 
 		var v = new ProductVersion {Fields = Fields};
-		var d = Uccs.Fair.Product.FindDeclaration(r.Type);
+		var d = ProductDefinition.Find(r.Type);
 
 		if(r.Versions.Any() && r.Versions.Last().Refs == 0)
 		{

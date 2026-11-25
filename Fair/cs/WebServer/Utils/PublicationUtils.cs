@@ -2,8 +2,6 @@
 
 public static class PublicationUtils
 {
-	//public static string? GetTitle(Product product) => product.Title;
-
 	public static string? GetLatestTitle(Product product) => product.Title;
 
 	public static AutoId? GetLogo(Publication publication, Product product) => FindProductField(publication, product, Token.Logo)?.AsAutoId;
@@ -18,13 +16,6 @@ public static class PublicationUtils
 	}
 
 	static FieldValue? FindLatestField(Product product, Token fieldName) => product.Versions.OrderBy(x => x.Id).LastOrDefault()?.Fields.FirstOrDefault(x => x.Name == fieldName);
-
-	// TODO Elwray: Should be removed.
-	public static string GetUrl(Publication publication)
-	{
-		// TODO Elwray: implement method.
-		return "https://google.com/publications/" + publication.Id;
-	}
 
 	public static IEnumerable<CategoryPathItem> BuildPath(FairMcv mcv, Category category)
 	{
