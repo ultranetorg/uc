@@ -604,7 +604,8 @@ public static class ProductDefinition
 
 	static readonly Field[] Software = [
 											..Common(true),
-											new (Token.Tags,        FieldType.StringUtf8, FieldFlag.Optional, length: 128),
+											new (Token.Price,  FieldType.Money, FieldFlag.Optional), /// if  a price is fixed
+											new (Token.Tags,   FieldType.StringUtf8, FieldFlag.Optional, length: 128),
 											new (Token.UILanguages, flags : FieldFlag.Optional, fields:
 											[
 												new (Token.Language, flags: FieldFlag.Multi, type: FieldType.LanguageCode),
@@ -633,8 +634,8 @@ public static class ProductDefinition
 													new (Token.Source,  FieldType.URI,  flags: FieldFlag.Multi)	/// links
 												]),
 											])
-											//new (Token.Logo16x16,			FieldType.FileId),
-											//new (Token.Price,               FieldType.Money, FieldFlag.Optional), /// if  a price is fixed
+											//new (Token.Slogan,    FieldType.StringUtf8, FieldFlag.Optional, length: 128),
+											//new (Token.Logo16x16,	FieldType.FileId),
 										];
 
 	static readonly Field[] Game = [
