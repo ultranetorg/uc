@@ -1,4 +1,6 @@
+export * from "./buildGameReleases"
 export * from "./buildMediaItems"
 export * from "./buildSystemRequirements"
+export * from "./getGameFields"
 export * from "./getReleases"
 export * from "./utils"

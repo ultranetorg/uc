@@ -100,7 +100,7 @@ export const SoftwareInfo = memo(
       const torrent = softwareDownloads?.filter(x => x.source === "torrent").map(x => x.link.trim()) ?? []
       const web = softwareDownloads?.filter(x => x.source === "web").map(x => x.link.trim()) ?? []
 
-      if (!ipfs.length && !rdn.length && !rdn.length && !web.length) return undefined
+      if (!ipfs.length && !rdn.length && !torrent.length && !web.length) return undefined
 
       return {
         ipfs,

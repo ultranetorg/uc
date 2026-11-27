@@ -2,7 +2,7 @@ import { useMemo, useState } from "react"
 
 import { DropdownTertiary, ShowMoreButton } from "ui/components"
 import { Description as DescriptionType } from "types"
-import { formatLanguage } from "utils"
+import { formatLanguageByBrowser } from "utils"
 
 export type DescriptionProps = {
   descriptions: DescriptionType[]
@@ -27,7 +27,8 @@ export const Description = ({ descriptions, descriptionLabel, showMoreLabel, sho
     [currentText, isLong, expanded],
   )
 
-  const languageItems = descriptions?.map(d => ({ value: d.language, label: formatLanguage(d.language)! })) ?? []
+  const languageItems =
+    descriptions?.map(d => ({ value: d.language, label: formatLanguageByBrowser(d.language) })) ?? []
 
   return (
     <div className="divide-y divide-gray-300 rounded-lg border border-gray-300 bg-gray-100">

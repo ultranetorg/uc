@@ -4,8 +4,9 @@ import { Trans } from "react-i18next"
 
 import { SvgImageSlash4Xl } from "assets"
 import { CommentContextMenuProps, Slider, TextModal } from "ui/components"
-import { Description, StoreLink, SoftwareInfo, SystemRequirementsTabs } from "ui/components/publication"
+import { Description, EulaButton, SoftwareInfo, StoreLink, SystemRequirementsTabs } from "ui/components/publication"
 import { CommentContextThreeDotsMenu, ReviewsList } from "ui/components/specific"
+import { pickByBrowserLanguage } from "utils"
 
 import { ContentProps } from "../types"
 
@@ -23,7 +24,7 @@ import {
 
 const platformOrder = ["windows", "macos", "linux"]
 
-export const GameSoftwarePublicationContent = memo(
+export const SoftwarePublicationContent = memo(
   ({
     t,
     storeId,
@@ -56,6 +57,11 @@ export const GameSoftwarePublicationContent = memo(
 
     const descriptions = useMemo(() => getDescriptions(productOrPublication.fields!), [productOrPublication.fields])
 
+    const information = useMemo(() => {
+      const description = pickByBrowserLanguage(descriptions ?? [])
+      return description ? [description] : undefined
+    }, [descriptions])
+
     const eulaText = useMemo(() => getValueFrom(productOrPublication.fields!, "eula"), [productOrPublication.fields])
 
     const license = useMemo(
@@ -70,7 +76,7 @@ export const GameSoftwarePublicationContent = memo(
 
     const sliderItems = useMemo(() => buildMediaItems(productOrPublication.fields), [productOrPublication.fields])
 
-    const officialStore = useMemo(() => getUrlFrom(productOrPublication.fields!, "uri"), [productOrPublication.fields])
+    const officialSite = useMemo(() => getUrlFrom(productOrPublication.fields!, "uri"), [productOrPublication.fields])
 
     const price = useMemo(() => getValueFrom(productOrPublication.fields!, "price"), [productOrPublication.fields])
 
@@ -128,9 +134,10 @@ export const GameSoftwarePublicationContent = memo(
               <Trans ns="publicationPage" i18nKey={"noScreenshots"} components={{ br: <br /> }} />
             </div>
           )}
-          {descriptions && descriptions.length > 0 && (
+          {information && (
             <Description
-              descriptions={descriptions}
+              key={information[0].language}
+              descriptions={information}
               showMoreLabel={t("showMore")}
               showLessLabel={t("showLess")}
               descriptionLabel={t("information")}
@@ -187,16 +194,8 @@ export const GameSoftwarePublicationContent = memo(
             downloadFromWebLabel={t("downloadFromWeb")}
             onVersionChange={handleVersionChange}
           />
-          {officialStore && <StoreLink to={officialStore} label={t("common:officialStore")} className="capitalize" />}
-          {eulaText && (
-            <button
-              type="button"
-              className="flex items-center justify-between rounded-lg border border-[#D7DDEB] bg-[#F3F5F8] p-4 text-left text-2sm leading-4.5 font-medium sm:px-6"
-              onClick={() => setIsEulaOpen(true)}
-            >
-              {t("eula")}
-            </button>
-          )}
+          {officialSite && <StoreLink to={officialSite} label={t("common:officialSite")} className="capitalize" />}
+          {eulaText && <EulaButton label={t("eula")} onClick={() => setIsEulaOpen(true)} />}
           {isEulaOpen && (
             <TextModal
               title={t("eula")}

@@ -1,4 +1,5 @@
 export * from "./fairOperations"
+export * from "./fields"
 export * from "./proposals"
 export * from "./votableOperations"
 

@@ -7,7 +7,7 @@ import { useGetProductDetails, useGetPublicationDetails } from "entities"
 import { useResolveStoreId, useStoreTitle } from "hooks"
 import { Breadcrumbs, BreadcrumbsItemProps, ButtonPrimary } from "ui/components"
 import { PublicationHeader } from "ui/components/publication"
-import { PublicationContentView } from "ui/views"
+import { getPublicationTitle, PublicationContentView } from "ui/views"
 import { routes } from "utils"
 
 import { PreviewPageSkeleton } from "./PreviewPage.Skeleton"
@@ -27,7 +27,9 @@ export const PreviewPage = () => {
   const { data: product, isLoading: isProductLoading } = useGetProductDetails(productId)
   const { data: publication, isLoading: isPublicationLoading } = useGetPublicationDetails(publicationId)
 
-  const pageTitle = product?.title ?? publication?.title
+  const productOrPublication = product ?? publication
+
+  const pageTitle = productOrPublication?.title
   useStoreTitle(store?.title, pageTitle ? `Preview - ${pageTitle}` : "Preview")
 
   // Show logo only for game or software.
@@ -54,7 +56,7 @@ export const PreviewPage = () => {
         />
       )}
       <PublicationHeader
-        title={product?.title ?? publication?.title ?? ""}
+        title={(productOrPublication && getPublicationTitle(productOrPublication)) ?? ""}
         logoFileId={showLogo ? (product?.logoId ?? publication?.logoId) : undefined}
         components={
           previousPath && (

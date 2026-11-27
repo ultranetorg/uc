@@ -1,24 +1,30 @@
 import { ComponentType } from "react"
 
-import { ProductType } from "types"
+import { ProductDetails, ProductType, PublicationDetails } from "types"
 
 import {
-  BookPublicationContent,
   DefaultPublicationContent,
-  GameSoftwarePublicationContent,
-  VideoPublicationContent,
+  BookPublicationContent,
+  GamePublicationContent,
   MusicPublicationContent,
+  SoftwarePublicationContent,
+  VideoPublicationContent,
 } from "./content"
+import { getGameTitle } from "./content/utils"
 import { ContentProps } from "./types"
 
 const publicationContentMap: Partial<Record<ProductType, ComponentType<ContentProps>>> = {
   book: BookPublicationContent,
-  game: GameSoftwarePublicationContent,
+  game: GamePublicationContent,
   movie: VideoPublicationContent,
   music: MusicPublicationContent,
-  software: GameSoftwarePublicationContent,
+  software: SoftwarePublicationContent,
 }
 
 export const getPublicationContentByType = (productType: ProductType): ComponentType<ContentProps> => {
   return publicationContentMap[productType] ?? DefaultPublicationContent
 }
+
+export const getPublicationTitle = (productOrPublication: ProductDetails | PublicationDetails): string | undefined =>
+  (productOrPublication.type === "game" ? getGameTitle(productOrPublication.fields) : undefined) ??
+  productOrPublication.title

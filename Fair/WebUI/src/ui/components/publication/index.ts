@@ -1,7 +1,10 @@
+export * from "./GameDetails"
 export * from "./SoftwareInfo"
 export * from "./SystemRequirementsTabs"
 
 export * from "./Description"
+export * from "./EulaButton"
+export * from "./GameInfo"
 export * from "./PublicationHeader"
 export * from "./ReviewModal"
 export * from "./StoreLink"

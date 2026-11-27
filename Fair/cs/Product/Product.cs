@@ -56,7 +56,7 @@ public enum Token : uint
 	/// Appended, not sorted in: the numeric values of the tokens above must not change
 	Title,
 	OriginalTitle,
-	Franchise,
+	
 	Series,
 	Number,
 	Season,
@@ -69,14 +69,11 @@ public enum Token : uint
 	Audio,
 	Subtitle,
 	Developer,
-	Publisher,
-	DRM,
 	ReleaseDate,
 	OriginalLanguage,
 	Country,
 	Genre,
 	Duration,
-	ExternalId,
 	AgeRating,
 	Authority,
 	Studio,
@@ -105,7 +102,12 @@ public enum Token : uint
 	Lyrics,
 	Explicit,
 	Pages,
-	Preview
+	Preview,
+	Publisher
+
+	//Franchise,
+	//DRM,
+	//ExternalId - ссылки на сторонние библиотеки / магазины, Steam, GOG и т.д.
 }
 
 public enum FieldType : int
@@ -204,15 +206,19 @@ public class FieldValue : IBinarySerializable
 	public FieldValue(Token name, string value) : this(name)
 	{
 		Name	= name;
-		Value	= Encoding.UTF8.GetBytes(value);;
+		Value	= Encoding.UTF8.GetBytes(value);
 		Fields	= [];
 	}
 
 	public FieldValue(Token name, byte[] value, byte _ = default) : this(name)
 	{
 		Name	= name;
-		Value	= value;;
+		Value	= value;
 		Fields	= [];
+	}
+
+	public FieldValue(Token name, int value) : this(name, BitConverter.GetBytes(value))
+	{
 	}
 
 	public FieldValue(Token name, FieldValue[] fields) : this(name)
@@ -525,15 +531,15 @@ public static class ProductDefinition
 
 	static Field Titles() => Localized(Token.Title, FieldFlag.Optional | FieldFlag.Multi, 256, FieldType.StringUtf8);
 
-	static Field Franchise() => new(Token.Franchise, flags: FieldFlag.Optional | FieldFlag.Multi, fields: [Localized(Token.Name, FieldFlag.Multi, 256, FieldType.StringUtf8)]);
+	//static Field Franchise() => new(Token.Franchise, flags: FieldFlag.Optional | FieldFlag.Multi, fields: [Localized(Token.Name, FieldFlag.Multi, 256, FieldType.StringUtf8)]);
 
 	static Field Uri(FieldFlag flag = FieldFlag.None) => new(Token.URI, FieldType.URI, flag, length: 1024);
 
-	static Field ExternalIds()
-		=> new(Token.ExternalId, flags: FieldFlag.Optional | FieldFlag.Multi, fields: [
-																							new (Token.Source,  FieldType.StringAnsi, length: 32),
-																							new (Token.Value,   FieldType.StringAnsi, length: 128),
-																						]);
+	//static Field ExternalIds()
+	//	=> new(Token.ExternalId, flags: FieldFlag.Optional | FieldFlag.Multi, fields: [
+	//																						new (Token.Source,  FieldType.StringAnsi, length: 32),
+	//																						new (Token.Value,   FieldType.StringAnsi, length: 128),
+	//																					]);
 
 	/// an author, a studio, a developer, a publisher, an artist: a name and a page on the site, if there is one
 	static Field Party(Token name, FieldFlag flags)
@@ -549,7 +555,7 @@ public static class ProductDefinition
 		[
 			Metadata(),
 			Uri(),
-			Localized(Token.DescriptionMinimal, FieldFlag.Multi, 1024),
+			//Localized(Token.DescriptionMinimal, FieldFlag.Multi, 1024),
 			Localized(Token.DescriptionMaximal, FieldFlag.Optional|FieldFlag.Multi),
 			new (Token.LicenseType,         FieldType.StringUtf8, length: 256),
 			new (Token.LicensingDetailsUrl, FieldType.URL, FieldFlag.Optional, length: 256), /// a link to publisher website where various licensing details are described
@@ -602,6 +608,12 @@ public static class ProductDefinition
 		]);
 	}
 
+	static Field Distributive() =>	new(Token.Distributive, flags: FieldFlag.Multi, fields:			/// a form of distribution
+									[
+										new (Token.Type, FieldType.DistributionType),				/// archive, exe/msi installer, torrent, rdn package etc.
+										new (Token.Source, FieldType.URI, flags: FieldFlag.Multi)	/// links
+									]);
+
 	static readonly Field[] Software = [
 											..Common(true),
 											new (Token.Price,  FieldType.Money, FieldFlag.Optional), /// if  a price is fixed
@@ -627,12 +639,7 @@ public static class ProductDefinition
 												new (Token.Version,  FieldType.StringUtf8, length: 16),
 												new (Token.Date,     FieldType.Date),
 												Requirements(),
-
-												new (Token.Distributive, flags: FieldFlag.Multi, fields:		/// a form of distribution
-												[
-													new (Token.Type,    FieldType.DistributionType),			/// archive, exe/msi installer, torrent, rdn package etc.
-													new (Token.Source,  FieldType.URI,  flags: FieldFlag.Multi)	/// links
-												]),
+												Distributive(),
 											])
 											//new (Token.Slogan,    FieldType.StringUtf8, FieldFlag.Optional, length: 128),
 											//new (Token.Logo16x16,	FieldType.FileId),
@@ -641,7 +648,6 @@ public static class ProductDefinition
 	static readonly Field[] Game = [
 											..Common(eula: true),
 											Titles(),
-											Franchise(),
 											new (Token.Genre,        FieldType.StringUtf8, FieldFlag.Multi, length: 64),
 											new (Token.Mode,         FieldType.StringAnsi, FieldFlag.Multi, length: 32), /// Singleplayer, Multiplayer, Co-op, Split-screen, MMO
 											new (Token.Players,      FieldType.Integer, FieldFlag.Optional), /// the maximum
@@ -652,10 +658,8 @@ public static class ProductDefinition
 												new (Token.Audio,      FieldType.LanguageCode, FieldFlag.Optional|FieldFlag.Multi, length: 8),
 												new (Token.Subtitle,   FieldType.LanguageCode, FieldFlag.Optional|FieldFlag.Multi, length: 8),
 											]),
-											ExternalIds(),
 											AgeRatings(),
 											Party(Token.Developer, FieldFlag.Multi),
-											Party(Token.Publisher, FieldFlag.Optional|FieldFlag.Multi),
 											new (Token.Logo,   FieldType.FileId),
 											new (Token.Cover,  FieldType.FileId, FieldFlag.Optional),
 											new (Token.Art,
@@ -673,9 +677,9 @@ public static class ProductDefinition
 											[
 												new (Token.Version,      FieldType.StringUtf8, length: 16),
 												new (Token.Date,         FieldType.Date),
-												new (Token.DRM,          FieldType.StringAnsi, FieldFlag.Optional, length: 64), /// Steam, Denuvo, DRM-free
+												//new (Token.DRM,          FieldType.StringAnsi, FieldFlag.Optional, length: 64), /// Steam, Denuvo, DRM-free
 												Requirements(FieldFlag.Optional), /// If released on consoles (PS5 and Switch), the requirements are null
-												new (Token.Distributive,  FieldType.URI, FieldFlag.Multi, length: 1024), /// links to files
+												Distributive()
 											]),
 											//new (Token.Price,               FieldType.Money, FieldFlag.Optional), /// if a price is fixed
 										];
@@ -691,13 +695,11 @@ public static class ProductDefinition
 											..Common(),
 											new (Token.Type, FieldType.StringAnsi, length: 16), /// Movie, Series, Miniseries, Short, Concert, Lecture, Clip
 											Titles(),
-											Franchise(),
 											new (Token.ReleaseDate,       FieldType.Date), /// Premiere date
 											new (Token.OriginalLanguage,  FieldType.LanguageCode, FieldFlag.Optional, length: 8), /// zxx for a silent film, empty for music video without voice.
 											new (Token.Country,           FieldType.StringAnsi, FieldFlag.Multi, length: 4), /// ISO 3166-1 alpha-2, ISO 3166-3 for former countries (SUHH)
 											new (Token.Genre,             FieldType.StringUtf8, FieldFlag.Multi, length: 64),
 											new (Token.Duration,          FieldType.Integer, FieldFlag.Optional), /// minutes
-											ExternalIds(),
 											AgeRatings(),
 											Party(Token.Studio, FieldFlag.Optional|FieldFlag.Multi),
 											Actors(FieldFlag.Optional|FieldFlag.Multi),
@@ -725,7 +727,7 @@ public static class ProductDefinition
 												new (Token.Number,        FieldType.Integer),
 												new (Token.OriginalTitle, FieldType.StringUtf8, FieldFlag.Optional, length: 256),
 												Titles(),
-												Localized(Token.DescriptionMinimal, FieldFlag.Optional|FieldFlag.Multi, 1024),
+												//Localized(Token.DescriptionMinimal, FieldFlag.Optional|FieldFlag.Multi, 1024),
 												Localized(Token.DescriptionMaximal, FieldFlag.Optional|FieldFlag.Multi),
 												new (Token.Duration,    FieldType.Integer), /// minutes
 												new (Token.ReleaseDate, FieldType.Date),
@@ -774,7 +776,7 @@ public static class ProductDefinition
 											new (Token.Release,  FieldType.StringUtf8, length: 64, flags: FieldFlag.Multi, fields: /// Original, 2011 Remaster, Deluxe Edition, Japan edition
 											[
 												new (Token.Cover,          FieldType.FileId, FieldFlag.Optional), /// if differs from the cover of the album
-												Localized(Token.DescriptionMinimal, FieldFlag.Optional|FieldFlag.Multi, 1024),
+												//Localized(Token.DescriptionMinimal, FieldFlag.Optional|FieldFlag.Multi, 1024),
 												Localized(Token.DescriptionMaximal, FieldFlag.Optional|FieldFlag.Multi),
 												new (Token.Date,           FieldType.Date),
 												new (Token.Barcode,        FieldType.StringAnsi, FieldFlag.Optional|FieldFlag.Multi, length: 16), /// UPC/EAN
@@ -811,7 +813,6 @@ public static class ProductDefinition
 											]),
 											new (Token.ReleaseDate,         FieldType.Date, FieldFlag.Optional), /// the date of the first publication
 											new (Token.Genre,               FieldType.StringUtf8, FieldFlag.Multi, length: 64),
-											ExternalIds(),
 											AgeRatings(),
 											new (Token.Cover,               FieldType.FileId),
 											new (Token.Release, FieldType.StringUtf8, length: 64, flags: FieldFlag.Multi, fields: /// an edition: a publisher and a year, an audiobook, ...

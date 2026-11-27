@@ -26,7 +26,7 @@ const buildSection = (
   }
 }
 
-const buildSections = (t: TFunction, requirements: Requirements): SystemRequirementsTabSection[] => {
+export const buildSections = (t: TFunction, requirements: Requirements): SystemRequirementsTabSection[] => {
   const { minimal, recommended } = requirements.platform
   const sections: SystemRequirementsTabSection[] = []
 

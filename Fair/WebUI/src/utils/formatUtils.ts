@@ -16,13 +16,17 @@ export const formatDate = (seconds: number): string =>
 
 export const formatSupportedPlatforms = (platforms: string[]): string => platforms.join(" / ")
 
-const languageNames = new Intl.DisplayNames(["en"], {
-  type: "language",
-})
+export const formatLanguageByBrowser = (language: string): string => {
+  const locale = navigator.language
+  try {
+    const name = new Intl.DisplayNames(locale ? [locale, "en"] : ["en"], { type: "language" }).of(language)
+    return name ? name.charAt(0).toLocaleUpperCase(locale || undefined) + name.slice(1) : language
+  } catch {
+    return language // not a language code
+  }
+}
 
-export const formatUiLanguages = (languages: string[]): string => languages.map(x => languageNames.of(x)).join(", ")
-
-export const formatLanguage = (language: string): string | undefined => languageNames.of(language)
+export const formatUiLanguages = (languages: string[]): string => languages.map(formatLanguageByBrowser).join(", ")
 
 export const formatDuration = (t: TFunction, durationInHours: number): string => {
   const HOURS_IN_DAY = 24

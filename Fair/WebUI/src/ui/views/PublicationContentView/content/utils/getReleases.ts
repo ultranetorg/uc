@@ -19,7 +19,7 @@ const buildSoftware = (fields: FieldValue[]): Software | undefined => {
   return { os, architecture: getValue(fields, "architecture"), version: getValue(fields, "version") }
 }
 
-const getDownloadSourceByLink = (link: string): DownloadSource | undefined => {
+export const getDownloadSourceByLink = (link: string): DownloadSource | undefined => {
   if (isMagnetUri(link)) return "torrent"
   if (isIpfsUri(link)) return "ipfs"
   if (isRdnLink(link)) return "rdn"
@@ -28,7 +28,7 @@ const getDownloadSourceByLink = (link: string): DownloadSource | undefined => {
   return undefined
 }
 
-const getDistributives = (nodes: FieldValue[]): Distributive[] => {
+export const getDistributives = (nodes: FieldValue[]): Distributive[] => {
   const sourcesByType = new Map<string, Source[]>()
 
   for (const node of nodes) {
@@ -49,7 +49,7 @@ const getDistributives = (nodes: FieldValue[]): Distributive[] => {
   return [...sourcesByType.entries()].map(([type, sources]) => ({ type, sources }))
 }
 
-const getRequirements = (fields: FieldValue[], platform: string): Requirements => {
+export const getRequirements = (fields: FieldValue[], platform: string): Requirements => {
   const platformNode = fields.find(x => nameEq(x.name, "platform"))
   const platformChildren = platformNode?.children ?? []
 
