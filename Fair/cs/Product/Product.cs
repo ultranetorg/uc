@@ -531,15 +531,7 @@ public static class ProductDefinition
 
 	static Field Titles() => Localized(Token.Title, FieldFlag.Optional | FieldFlag.Multi, 256, FieldType.StringUtf8);
 
-	//static Field Franchise() => new(Token.Franchise, flags: FieldFlag.Optional | FieldFlag.Multi, fields: [Localized(Token.Name, FieldFlag.Multi, 256, FieldType.StringUtf8)]);
-
 	static Field Uri(FieldFlag flag = FieldFlag.None) => new(Token.URI, FieldType.URI, flag, length: 1024);
-
-	//static Field ExternalIds()
-	//	=> new(Token.ExternalId, flags: FieldFlag.Optional | FieldFlag.Multi, fields: [
-	//																						new (Token.Source,  FieldType.StringAnsi, length: 32),
-	//																						new (Token.Value,   FieldType.StringAnsi, length: 128),
-	//																					]);
 
 	/// an author, a studio, a developer, a publisher, an artist: a name and a page on the site, if there is one
 	static Field Party(Token name, FieldFlag flags)
@@ -555,10 +547,10 @@ public static class ProductDefinition
 		[
 			Metadata(),
 			Uri(),
-			//Localized(Token.DescriptionMinimal, FieldFlag.Multi, 1024),
 			Localized(Token.DescriptionMaximal, FieldFlag.Optional|FieldFlag.Multi),
 			new (Token.LicenseType,         FieldType.StringUtf8, length: 256),
 			new (Token.LicensingDetailsUrl, FieldType.URL, FieldFlag.Optional, length: 256), /// a link to publisher website where various licensing details are described
+			//Localized(Token.DescriptionMinimal, FieldFlag.Multi, 1024),
 		];
 
 		return !eula ? fields : [.. fields, new(Token.EULA, FieldType.TextUtf8, FieldFlag.Optional, length: 65536)]; /// full text of EULA
@@ -616,8 +608,9 @@ public static class ProductDefinition
 
 	static readonly Field[] Software = [
 											..Common(true),
-											new (Token.Price,  FieldType.Money, FieldFlag.Optional), /// if  a price is fixed
-											new (Token.Tags,   FieldType.StringUtf8, FieldFlag.Optional, length: 128),
+											new (Token.ReleaseDate,	FieldType.Date),
+											new (Token.Price,		FieldType.Money,		FieldFlag.Optional), /// if  a price is fixed
+											new (Token.Tags,		FieldType.StringUtf8,	FieldFlag.Optional, length: 128),
 											new (Token.UILanguages, flags : FieldFlag.Optional, fields:
 											[
 												new (Token.Language, flags: FieldFlag.Multi, type: FieldType.LanguageCode),
@@ -648,6 +641,7 @@ public static class ProductDefinition
 	static readonly Field[] Game = [
 											..Common(eula: true),
 											Titles(),
+											new (Token.ReleaseDate,  FieldType.Date),
 											new (Token.Genre,        FieldType.StringUtf8, FieldFlag.Multi, length: 64),
 											new (Token.Mode,         FieldType.StringAnsi, FieldFlag.Multi, length: 32), /// Singleplayer, Multiplayer, Co-op, Split-screen, MMO
 											new (Token.Players,      FieldType.Integer, FieldFlag.Optional), /// the maximum
@@ -696,10 +690,10 @@ public static class ProductDefinition
 											new (Token.Type, FieldType.StringAnsi, length: 16), /// Movie, Series, Miniseries, Short, Concert, Lecture, Clip
 											Titles(),
 											new (Token.ReleaseDate,       FieldType.Date), /// Premiere date
-											new (Token.OriginalLanguage,  FieldType.LanguageCode, FieldFlag.Optional, length: 8), /// zxx for a silent film, empty for music video without voice.
-											new (Token.Country,           FieldType.StringAnsi, FieldFlag.Multi, length: 4), /// ISO 3166-1 alpha-2, ISO 3166-3 for former countries (SUHH)
-											new (Token.Genre,             FieldType.StringUtf8, FieldFlag.Multi, length: 64),
-											new (Token.Duration,          FieldType.Integer, FieldFlag.Optional), /// minutes
+											new (Token.OriginalLanguage,  FieldType.LanguageCode,  FieldFlag.Optional, length: 8), /// zxx for a silent film, empty for music video without voice.
+											new (Token.Country,           FieldType.StringAnsi,    FieldFlag.Multi, length: 4), /// ISO 3166-1 alpha-2, ISO 3166-3 for former countries (SUHH)
+											new (Token.Genre,             FieldType.StringUtf8,    FieldFlag.Multi, length: 64),
+											new (Token.Duration,          FieldType.Integer,       FieldFlag.Optional), /// minutes
 											AgeRatings(),
 											Party(Token.Studio, FieldFlag.Optional|FieldFlag.Multi),
 											Actors(FieldFlag.Optional|FieldFlag.Multi),
@@ -830,4 +824,12 @@ public static class ProductDefinition
 												new (Token.Distributive, FieldType.URI, FieldFlag.Multi, length: 1024), /// links to files
 											]),
 										];
+
+	//static Field Franchise() => new(Token.Franchise, flags: FieldFlag.Optional | FieldFlag.Multi, fields: [Localized(Token.Name, FieldFlag.Multi, 256, FieldType.StringUtf8)]);
+
+	//static Field ExternalIds()
+	//	=> new(Token.ExternalId, flags: FieldFlag.Optional | FieldFlag.Multi, fields: [
+	//																						new (Token.Source,  FieldType.StringAnsi, length: 32),
+	//																						new (Token.Value,   FieldType.StringAnsi, length: 128),
+	//																					]);
 }
