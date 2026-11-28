@@ -23,7 +23,7 @@ public class NexusSettings : SavableSettings
 	public Zone							Zone;
 	public string						Name { get; set; }
 	public IPAddress					Host { get; set; }
-	public IpApiSettings				Api { get; set; }
+	public ApiServerSettings				Api { get; set; }
 	public string						Packages { get; set; }
 	public List<NexusSessionSettings>	Sessions { get; set; }
 	public PeeringSettings				IccpPeering { get; set; }
@@ -45,7 +45,7 @@ public class NexusSettings : SavableSettings
 			Name		= GenerateRandomString();
 			Host		= StandardHost;
 			IccpPeering	= new PeeringSettings {Endpoint = new (IPAddress.Any, Port.Map(zone, KnownProtocol.Iccp))};
-			Api			= new () {LocalIP = StandardHost};
+			Api			= new () {Local = StandardHost};
 			Packages	= System.IO.Path.Join(profile, "Packages");
 			
 			Save();

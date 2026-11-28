@@ -27,12 +27,16 @@ public abstract class Fpc<R> : Apc
 
 public class ApiSettings : Settings
 {
-	public string			LocalAddress { get; set; }
-	public string			PublicAddress { get; set; }
+	public string[]			Addresses { get; set; }
 	public byte[]			AdminPasswordHash { get; set; }
 
 	public ApiSettings() : base(XonTextValueSerializator.Default)
 	{
+	}
+
+	public override string ToString()
+	{
+		return string.Join(", ", Addresses);
 	}
 }
 
@@ -114,18 +118,15 @@ public abstract class JsonServer
 			new LogFile(Flow.Log, GetType().Name, Flow.WorkDirectory, Flow);
 		}
 
-		Flow.Log?.Report(this, "Listening ", settings.LocalAddress);
-		if(settings.PublicAddress != null)
-			Flow.Log?.Report(this, "Listening ", settings.PublicAddress);
+		Flow.Log?.Report(this, $"Addresses: {settings}");
 
 		Thread = new Thread(() =>	{ 
 										try
 										{
 											Listener = new HttpListener();
 
-											Listener.Prefixes.Add(settings.LocalAddress + "/");
-											if(settings.PublicAddress != null)
-												Listener.Prefixes.Add(settings.PublicAddress + "/");
+											foreach(var i in settings.Addresses)
+												Listener.Prefixes.Add(i + "/");
 
 											if(Debugger.IsAttached)
 											{
@@ -165,7 +166,7 @@ public abstract class JsonServer
 										}
 									});
 
-		Thread.Name = $"{settings.LocalAddress + (settings.PublicAddress != null ? ("/" + settings.PublicAddress) : null)} Aping";
+		Thread.Name = $"{settings} Aping";
 		Thread.Start();
 	}
 

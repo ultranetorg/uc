@@ -17,7 +17,7 @@ public class NodeController
 		logger.LogInformation("GET {ControllerName}.{ActionName} method called", nameof(NodeController), nameof(NodeController.GetNexusUrl));
 #endif
 
-		return new IpApiSettings {LocalIP = node.Net.Zone == Zone.Simulation ? node.NexusSettings.Host : NexusSettings.StandardHost}.LocalSystemAddress(node.Net.Zone, Api.Nexus);
+		return new ApiServerSettings {Local = node.Net.Zone == Zone.Simulation ? node.NexusSettings.Host : NexusSettings.StandardHost}.LocalSystemAddress(node.Net.Zone, Api.Nexus);
 	}
 
 	[HttpGet("urls/vault")]
@@ -27,6 +27,6 @@ public class NodeController
 		logger.LogInformation("GET {ControllerName}.{ActionName} method called", nameof(NodeController), nameof(NodeController.GetVaultUrl));
 #endif
 
-		return new IpApiSettings {LocalIP = node.Net.Zone == Zone.Simulation ? node.NexusSettings.Host : NexusSettings.StandardHost}.LocalSystemAddress(node.Net.Zone, Api.Vault);
+		return new ApiServerSettings {Local = node.Net.Zone == Zone.Simulation ? node.NexusSettings.Host : NexusSettings.StandardHost}.LocalSystemAddress(node.Net.Zone, Api.Vault);
 	}
 }

@@ -60,55 +60,75 @@ public class NetJsonConfiguration : JsonConfiguration
 	}
 }
 
-public class IpApiSettings : Settings
+public class ApiServerSettings : Settings
 {
-	public IPAddress		LocalIP { get; set; }
-	public IPAddress		PublicIP { get; set; }
+	public IPAddress		Local { get; set; }
+	public IPAddress		Public { get; set; }
 	public byte[]			AdminPasswordHash { get; set; }
 	public bool				Ssl { get; set; }
 
-	public IpApiSettings() : base(XonTextValueSerializator.Default)
+	public ApiServerSettings() : base(XonTextValueSerializator.Default)
 	{
 	}
 
 	public string PublicNodeAddress(Net net)
 	{
-		return Api.ForNode(net, PublicIP, Ssl);
+		return Api.ForNode(net, Public, Ssl);
 	}
 
 	public string LocalNodeAddress(Net net)
 	{
-		return Api.ForNode(net, LocalIP, false);
+		return Api.ForNode(net, Local, false);
 	}
 
 	public string PublicSystemAddress(Zone zone, string path) 
 	{
-		return Api.ForSystem(zone, PublicIP, path, Ssl);
+		return Api.ForSystem(zone, Public, path, Ssl);
 	}
 
 	public string LocalSystemAddress(Zone zone, string path)
 	{
-		return Api.ForSystem(zone, LocalIP, path, false);
+		return Api.ForSystem(zone, Local, path, false);
 	}
 
 	public ApiSettings ToSystemSettings(Zone zone, string path)
 	{
-		return	new ApiSettings
+		var s = new ApiSettings
 				{
-					LocalAddress = LocalSystemAddress(zone, path),
-					PublicAddress = PublicIP == null ? null : PublicSystemAddress(zone, path),
 					AdminPasswordHash = AdminPasswordHash,
 				};
+
+		s.Addresses = [];
+		
+		if(Local != null)
+			s.Addresses = [..s.Addresses, LocalSystemAddress(zone, path)];
+		
+		if(Public != null)
+			s.Addresses = [..s.Addresses, PublicSystemAddress(zone, path)];
+
+		s.Addresses = s.Addresses.Distinct().ToArray();
+
+		return s;
 	}
 
 	public ApiSettings ToNodeSettings(Net net)
 	{
-		return	new ApiSettings
+		var s = new ApiSettings
 				{
-					LocalAddress = LocalNodeAddress(net),
-					PublicAddress = PublicIP == null ? null : PublicNodeAddress(net),
 					AdminPasswordHash = AdminPasswordHash,
 				};
+
+		s.Addresses = [];
+		
+		if(Local != null)
+			s.Addresses = [..s.Addresses, LocalNodeAddress(net)];
+		
+		if(Public != null)
+			s.Addresses = [..s.Addresses, PublicNodeAddress(net)];
+
+		s.Addresses = s.Addresses.Distinct().ToArray();
+
+		return s;
 	}
 }
 

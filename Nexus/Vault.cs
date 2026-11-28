@@ -49,9 +49,9 @@ public class Vault
 			}
 		}
 
-		if(Settings.Api != null)
+		if(settings.Api != null)
 		{
-			RunApi();
+			ApiServer = new VaultApiServer(this, settings.Api, Flow);
 		}
 	}
 
@@ -68,14 +68,6 @@ public class Vault
 		Flow.Abort();
 
 		ApiServer?.Stop();
-	}
-	
-	public void RunApi()
-	{
-		if(ApiServer != null)
-			throw new NodeException(NodeError.AlreadyRunning);
-
-		ApiServer = new VaultApiServer(this, Settings.Api, Flow);
 	}
 
 	public WalletKey Find(PublicKey address)
