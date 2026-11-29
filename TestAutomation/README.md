@@ -20,8 +20,8 @@ Contains test class name, test name and description.
 Before launching tests - make sure that solution is built.
 You can do this in VS IDE by building `TestAutomation.sln`, or by running `buildSolution.sh` on linux.
 
-- `UO`: path to the root `uo` folder.
 - `UO_Tmp`: path to a folder for temporary storage. Can be any empty folder.
+- `UO_Secrets.Password` (optional): password for the test wallets.
 
 ### Selecting tests
 

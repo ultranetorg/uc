@@ -4,7 +4,6 @@ using System.Collections.Generic;
 
 using Uccs.Net;
 using Uccs.Nexus;
-using O;
 using System.IO;
 using Uccs.Rdn;
 
@@ -46,7 +45,7 @@ public class Os
 
 	public string GetProfileDirPath(TestBase test)
 	{
-		return Path.Combine(G.Developer.Tmp, test.GetType().Name, Name);
+		return Path.Combine(TaEnvironment.Tmp, test.GetType().Name, Name);
 	}
 
 	//public LocalResource GetLocalResourceByUra(string ura)

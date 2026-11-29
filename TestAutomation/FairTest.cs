@@ -12,7 +12,6 @@ using Uccs;
 using Uccs.Net;
 using Uccs.Rdn;
 using Uccs.Fair;
-using O;
 
 using CommonUtils;
 using JunitReporter;
@@ -33,14 +32,14 @@ abstract class FairTest : TestBase
 	public FairTest(string testName) : base(testName)
 	{
 		Net = Uccs.Fair.Fair.TA;
-		Group = new OsGroup(Path.Combine(G.Developer.Tmp, this.GetType().Name), Net.Initials, Flow);
+		Group = new OsGroup(Path.Combine(TaEnvironment.Tmp, this.GetType().Name), Net.Initials, Flow);
 	}
 
 	protected override void Configure(Os os, Xon args, McvNodeSettings settings)
 	{
 		var s = settings as FairNodeSettings;
 
-		s.DataPath = Path.Join(G.Developer.Root, "UC", nameof(Fair), "Data");
+		s.DataPath = Path.Join(TaEnvironment.UcRoot, nameof(Fair), "Data");
 
 		if(s.Web != null)
 		{

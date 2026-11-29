@@ -5,7 +5,6 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 
-using O;
 
 using Uccs.Net;
 using Uccs.Nexus;
@@ -43,7 +42,8 @@ public class OsGroup
 
 	public Father ReserveFather()
 	{
-		var a = G.Fathers.Keys.First(i => !Fathers.Any(j => j.Key.Puplic == i.Key.Puplic));
+		var a = TaEnvironment.Fathers.FirstOrDefault(i => !Fathers.Contains(i))
+				?? throw new Exception($"All {TaEnvironment.FatherCount} TA father keys are reserved: raise {nameof(TaEnvironment)}.{nameof(TaEnvironment.FatherCount)}.");
 
 		Fathers.Add(a);
 
@@ -108,7 +108,7 @@ public class OsGroup
 
 		if(os.Nexus.Vault.Wallets.Count == 0)
 		{
-			var w = os.Nexus.Vault.AddWallet(null, new Dictionary<SecretKey, string>(), G.Developer.Secrets.Password);
+			var w = os.Nexus.Vault.AddWallet(null, new Dictionary<SecretKey, string>(), TaEnvironment.Password);
 			foreach(var i in fs)
 			{
 				w.AddKey(i.Name, i.Key.Secret, i.Name);

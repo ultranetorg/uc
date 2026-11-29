@@ -9,7 +9,6 @@ using System.Threading.Tasks;
 using CommonUtils;
 using CommonUtils.Ext;
 using JunitReporter;
-using O;
 using TestAutomation.Tests;
 using TestAutomation.Tests.Fair;
 using TestAutomation.Tests.Rdn;
@@ -186,9 +185,12 @@ class Program
 			int.TryParse(timeout, out TimeoutSec);
 
 		/* Ultranet network nodes and vault needs a place to store it's data.
-		It is stored in the `G.Developer.Tmp` path, so before we run new 
+		It is stored in the `TaEnvironment.Tmp` path, so before we run new
 		iteration of tests - we want to clean old data to prevent conflicts. */
-		new DirectoryInfo(G.Developer.Tmp).Empty();
+		new DirectoryInfo(TaEnvironment.Tmp).Empty();
+
+		// The TA networks get a test Father0 whose private key is public. Must run before any node starts.
+		TaEnvironment.UseTestFather0();
 		Assembly a = Assembly.GetAssembly(typeof(Program)) ?? throw new Exception("Could not acquaire current assembly");
 
 		List<TestInfo> tests = FindTests(a);

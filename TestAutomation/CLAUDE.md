@@ -40,7 +40,7 @@ There is no root C# solution. Build each project with `dotnet build <path>.cspro
 - `TestAutomation/`: custom e2e runner, not xunit.
   - `Program.cs` reflects over `TestBase` subclasses and runs `Init()` then `Logic()`. Tests run on `Zone.TA` with in-process Nexus nodes.
   - Covers Rdn, Fair and the wallet. Writes JUnit XML results.
-  - Needs env vars `UO` (root uo folder) and `UO_Tmp`. Run it via `run.sh`.
+  - Needs env var `UO_Tmp`. Run it via `run.sh`. Uses its own test father keys (`TaEnvironment.cs`), set as Father0 on the TA nets at startup.
 
 ## Legacy / side folders
 

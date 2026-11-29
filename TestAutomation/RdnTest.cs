@@ -5,7 +5,6 @@ using System.Linq;
 using System.Net;
 using System.Text;
 using System.Threading;
-using O;
 using Uccs;
 using Uccs.Net;
 using Uccs.Rdn;
@@ -29,7 +28,7 @@ abstract class RdnTest : TestBase
 	public RdnTest(string testName) : base(testName)
 	{
 		Net = Uccs.Rdn.Rdn.TA;
-		Group = new OsGroup(Path.Combine(G.Developer.Tmp, this.GetType().Name), Net.Initials, Flow);
+		Group = new OsGroup(Path.Combine(TaEnvironment.Tmp, this.GetType().Name), Net.Initials, Flow);
 
 		// OL.CreateHive(4, [Net]);
 	}
@@ -45,7 +44,7 @@ abstract class RdnTest : TestBase
 	{
 		var r = settings as RdnNodeSettings;
 
-		r.DataPath = Path.Join(G.Developer.Root, "UC", nameof(Rdn), "Data");
+		r.DataPath = Path.Join(TaEnvironment.UcRoot, nameof(Rdn), "Data");
 
 		if(args.Has("seed"))
 		{
