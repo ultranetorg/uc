@@ -66,7 +66,7 @@ public class FairNodeSettings : McvNodeSettings
 	public void SetDefaults(NexusSettings settings)
 	{
 		Peering		= new () {Endpoint = new (IPAddress.Any, Fair.ByZone(settings.Zone).PpiPort)};
-		Api			= new () {LocalIP = settings.Host};
+		Api			= new () {Local = settings.Host};
 		DataPath	= System.IO.Path.Join(FairNode.ExeDirectory, DataRelativePath);
 	}
 }

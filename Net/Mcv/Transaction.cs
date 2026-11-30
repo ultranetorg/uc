@@ -15,7 +15,7 @@ public enum ActionOnResult : byte
 
 public class Transaction : IBinarySerializable
 {
-	public const int				TagLengthMax = 256;
+	public const int				TagLengthMaximum = 256;
 	public const int				LengthMaximum = Uccs.Net.Peer.PacketLengthMaximum/2;
 
 	public TransactionId			Id;
@@ -25,7 +25,7 @@ public class Transaction : IBinarySerializable
 	public int						Expiration { get; set; }
 	public byte[]					Signature { get; set; }
 	public byte[]					Tag { get; set; }
-	public long						Boost { get; set; }
+	public long						Bonus { get; set; }
 	public byte[]					Pow { get; set; }
 	
 	public int						EnergyConsumed;
@@ -45,7 +45,10 @@ public class Transaction : IBinarySerializable
 	public bool Valid(Mcv mcv)
 	{
 		return	Uccs.Net.User.IsNameValid(User) &&
-				(Tag == null || Tag.Length <= TagLengthMax) &&
+				Bonus >= 0 &&
+				Nonce >= 0 &&
+				Expiration > 0 &&
+				(Tag == null || Tag.Length <= TagLengthMaximum) &&
 				(Pow == null || Pow.Length == McvNet.PoWLength) &&
 				Operations.Any() && Operations.All(i => i.IsValid(mcv.Net)) && Operations.Length <= mcv.Net.OperationsPerTransactionMaximum;
 	}
@@ -81,7 +84,7 @@ public class Transaction : IBinarySerializable
 		w.WriteASCII(User);
 		w.Write(Nonce);
 		w.Write(Expiration);
-		w.Write(Boost);
+		w.Write(Bonus);
 		w.WriteBytes(Pow);
 		w.WriteBytes(Tag);
 		w.WriteVirtual(Operations);
@@ -95,7 +98,7 @@ public class Transaction : IBinarySerializable
 		builder.Append(tab);		builder.AppendLine($"Address: {net.Address}" );
 		builder.Append(tab);		builder.AppendLine($"Nonce: {Nonce}" );
 		builder.Append(tab);		builder.AppendLine($"Expiration: {Expiration}" );
-		builder.Append(tab);		builder.AppendLine($"Boost: {Boost}" );
+		builder.Append(tab);		builder.AppendLine($"Boost: {Bonus}" );
 		builder.Append(tab);		builder.AppendLine($"Pow: {Pow?.ToHex()}" );
 		builder.Append(tab);		builder.AppendLine($"Tag: {Tag?.ToHex()}" );
 
@@ -136,7 +139,7 @@ public class Transaction : IBinarySerializable
 		writer.WriteASCII(User);
 		writer.Write7BitEncodedInt(Nonce);
 		writer.Write7BitEncodedInt(Expiration);
-		writer.Write7BitEncodedInt64(Boost);
+		writer.Write7BitEncodedInt64(Bonus);
 		writer.WriteBytes(Tag);
 		writer.WriteBytes(Pow);
 		writer.WriteVirtual(Operations);
@@ -155,7 +158,7 @@ public class Transaction : IBinarySerializable
 		User		= reader.ReadASCII();
 		Nonce		= reader.Read7BitEncodedInt();
 		Expiration	= reader.Read7BitEncodedInt();
-		Boost		= reader.Read7BitEncodedInt64();
+		Bonus		= reader.Read7BitEncodedInt64();
 		Tag			= reader.ReadBytes();
 		Pow			= reader.ReadBytes();
  		Operations	= reader.ReadArray(() => {

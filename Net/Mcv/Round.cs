@@ -376,7 +376,7 @@ public abstract class Round : IBinarySerializable
 		{
 			var e = CreateExecution(t);
 			
-			t.EnergyConsumed	= (int)t.Boost;
+			t.EnergyConsumed	= (int)t.Bonus;
 			e.EnergySpenders	= [];
 			e.SpacetimeSpenders	= [];
 			e.OperationCost		= ConsensusOperationCost;
@@ -386,7 +386,7 @@ public abstract class Round : IBinarySerializable
 			if(u == null)
 				continue;
 			
-			u.Energy -= t.Boost;
+			u.Energy -= t.Bonus;
 
 			foreach(var o in t.Operations)
 			{

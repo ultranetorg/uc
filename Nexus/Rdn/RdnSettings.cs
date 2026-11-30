@@ -75,7 +75,7 @@ public class RdnNodeSettings : McvNodeSettings
 	public void SetDefaults(NexusSettings settings)
 	{
 		Peering		= new () {Endpoint = new (settings.Host, Rdn.ByZone(settings.Zone).PpiPort)};
-		Api			= new () {LocalIP = settings.Host};
+		Api			= new () {Local = settings.Host};
 		Seed		= new();
 	}
 }

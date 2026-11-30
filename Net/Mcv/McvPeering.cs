@@ -814,7 +814,7 @@ public abstract class McvPeering : HomoPeering
 				{
 					var min = CandidateTransactions.MinBy(i => t.Operations.First().User.EnergyRating); /// find the one with the lowest bandwidth balance
 	
-					if(t.Operations.First().User.EnergyRating + t.Boost > min.Operations.First().User.EnergyRating) /// if the new one is better, replace with the old one
+					if(t.Operations.First().User.EnergyRating + t.Bonus > min.Operations.First().User.EnergyRating) /// if the new one is better, replace with the old one
 						CandidateTransactions.Remove(min);
 					else
 					{	
@@ -919,7 +919,7 @@ public abstract class McvPeering : HomoPeering
 
 						var pre = Call(new PretransactingPpc {User = t.User}, t.Flow);
 
-						if(t.Boost == 0 && pre.Bandwidth == 0)
+						if(t.Bonus == 0 && pre.Bandwidth == 0)
 							t.CreatePow(Node);
 							
 						t.Nonce		 = pre.NextNonce;
@@ -1144,7 +1144,7 @@ public abstract class McvPeering : HomoPeering
 		var t = new Transaction()
 				{
 					User			= user,
-					Boost			= boost,
+					Bonus			= boost,
 					Tag				= tag ?? Guid.NewGuid().ToByteArray(),
 					Session			= session ?? FindSession(user)?.Session,
 					Flow			= flow,

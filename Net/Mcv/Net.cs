@@ -43,14 +43,14 @@ public abstract class Net
 	public Constructor					Constructor = new ();
 
 	public IPAddress[]					Initials;
-	public static readonly IPAddress[]	UOInitials = @"	168.119.54.200
+	public static readonly IPAddress[]	UOInitials = @"	
+														168.119.54.200
 														206.245.167.28
 														103.214.71.53
 														162.35.243.129
 														86.107.168.171
 														31.207.4.76
-														10.100.62.4
-														"
+													 "
 													.Split(['\r', '\n', '\t', ' '], StringSplitOptions.RemoveEmptyEntries)
 													.Select(IPAddress.Parse)
 													.ToArray();
