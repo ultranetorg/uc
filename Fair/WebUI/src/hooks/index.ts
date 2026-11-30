@@ -16,6 +16,7 @@ export * from "./useStoreChangeMenuItems"
 export * from "./useStoreTitle"
 export * from "./useSubmenu"
 export * from "./useUrlParamsState"
+export * from "./useVideoSelection"
 
 export * from "./useApprovalIdentityForOperation"
 export * from "./useCanCreateOperation"

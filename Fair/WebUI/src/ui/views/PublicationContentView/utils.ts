@@ -10,7 +10,7 @@ import {
   SoftwarePublicationContent,
   VideoPublicationContent,
 } from "./content"
-import { getGameTitle } from "./content/utils"
+import { getGameTitle, getVideoTitle } from "./content/utils"
 import { ContentProps } from "./types"
 
 const publicationContentMap: Partial<Record<ProductType, ComponentType<ContentProps>>> = {
@@ -25,6 +25,16 @@ export const getPublicationContentByType = (productType: ProductType): Component
   return publicationContentMap[productType] ?? DefaultPublicationContent
 }
 
+const getLocalizedTitle = ({ type, fields }: ProductDetails | PublicationDetails): string | undefined => {
+  switch (type) {
+    case "game":
+      return getGameTitle(fields)
+    case "movie":
+      return getVideoTitle(fields)
+    default:
+      return undefined
+  }
+}
+
 export const getPublicationTitle = (productOrPublication: ProductDetails | PublicationDetails): string | undefined =>
-  (productOrPublication.type === "game" ? getGameTitle(productOrPublication.fields) : undefined) ??
-  productOrPublication.title
+  getLocalizedTitle(productOrPublication) ?? productOrPublication.title

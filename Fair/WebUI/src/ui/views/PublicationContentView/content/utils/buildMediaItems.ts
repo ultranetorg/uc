@@ -9,10 +9,14 @@ export function buildMediaItems(fields: FieldValue[] | undefined): SliderItem[] 
   for (const art of arts) {
     const children = art.children ?? []
 
-    const videos = (children.find(x => nameEq(x.name, "video"))?.children ?? [])
+    const videos = children
+      .filter(x => nameEq(x.name, "video"))
+      .flatMap(x => x.children ?? [])
       .filter(x => nameEq(x.name, "uri") && x.value)
       .map(x => x.value)
-    const screenshots = (children.find(x => nameEq(x.name, "screenshot"))?.children ?? [])
+    const screenshots = children
+      .filter(x => nameEq(x.name, "screenshot"))
+      .flatMap(x => x.children ?? [])
       .filter(x => nameEq(x.name, "id") && x.value)
       .map(x => x.value)
 

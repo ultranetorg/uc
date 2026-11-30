@@ -28,6 +28,47 @@ export const formatLanguageByBrowser = (language: string): string => {
 
 export const formatUiLanguages = (languages: string[]): string => languages.map(formatLanguageByBrowser).join(", ")
 
+/** "English" instead of "American English"; the region is kept only if the list has several variants of the language */
+export const formatLanguageWithoutRegion = (language: string, languages: readonly string[] = []): string => {
+  const base = (x: string): string => x.split(/[-_]/)[0].toLowerCase()
+  const hasOtherVariants = languages.some(x => base(x) === base(language) && x.toLowerCase() !== language.toLowerCase())
+  return formatLanguageByBrowser(hasOtherVariants ? language : base(language))
+}
+
+/** ISO 3166-1 alpha-2 code to a country name; any other code (e.g. a former country) is returned as is */
+export const formatCountryByBrowser = (country: string): string => {
+  const locale = navigator.language
+  try {
+    return (
+      new Intl.DisplayNames(locale ? [locale, "en"] : ["en"], { type: "region" }).of(country.toUpperCase()) ?? country
+    )
+  } catch {
+    return country // not a region code
+  }
+}
+
+export const formatMinutes = (t: TFunction, minutes: number): string => {
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+
+  if (hours === 0) return t("date:minute", { count: rest })
+
+  return rest > 0
+    ? t("date:hour", { count: hours }) + " " + t("date:minute", { count: rest })
+    : t("date:hour", { count: hours })
+}
+
+/** "45–52 minutes", or "45 minutes – 1 hour 52 minutes" if the range crosses an hour */
+export const formatMinutesRange = (t: TFunction, from: number, to: number): string => {
+  if (from === to) return formatMinutes(t, from)
+
+  return to < 60 ? `${from}–${formatMinutes(t, to)}` : `${formatMinutes(t, from)} – ${formatMinutes(t, to)}`
+}
+
+/** S01E02, or E02 if the series has no seasons */
+export const formatEpisodeNumber = ({ season, number }: { season?: number; number: number }): string =>
+  `${season !== undefined ? `S${String(season).padStart(2, "0")}` : ""}E${String(number).padStart(2, "0")}`
+
 export const formatDuration = (t: TFunction, durationInHours: number): string => {
   const HOURS_IN_DAY = 24
   const HOURS_IN_MONTH = 30 * HOURS_IN_DAY

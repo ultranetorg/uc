@@ -548,8 +548,6 @@ public static class ProductDefinition
 			Metadata(),
 			Uri(),
 			Localized(Token.DescriptionMaximal, FieldFlag.Optional|FieldFlag.Multi),
-			new (Token.LicenseType,         FieldType.StringUtf8, length: 256),
-			new (Token.LicensingDetailsUrl, FieldType.URL, FieldFlag.Optional, length: 256), /// a link to publisher website where various licensing details are described
 			//Localized(Token.DescriptionMinimal, FieldFlag.Multi, 1024),
 		];
 
@@ -608,9 +606,11 @@ public static class ProductDefinition
 
 	static readonly Field[] Software = [
 											..Common(true),
-											new (Token.ReleaseDate,	FieldType.Date),
-											new (Token.Price,		FieldType.Money,		FieldFlag.Optional), /// if  a price is fixed
-											new (Token.Tags,		FieldType.StringUtf8,	FieldFlag.Optional, length: 128),
+											new (Token.LicenseType,			FieldType.StringUtf8,						length: 256),
+											new (Token.LicensingDetailsUrl,	FieldType.URL,			FieldFlag.Optional,	length: 256), /// a link to publisher website where various licensing details are described
+											new (Token.ReleaseDate,			FieldType.Date),
+											new (Token.Price,				FieldType.Money,		FieldFlag.Optional), /// if  a price is fixed
+											new (Token.Tags,				FieldType.StringUtf8,	FieldFlag.Optional,	length: 128),
 											new (Token.UILanguages, flags : FieldFlag.Optional, fields:
 											[
 												new (Token.Language, flags: FieldFlag.Multi, type: FieldType.LanguageCode),
@@ -640,6 +640,8 @@ public static class ProductDefinition
 
 	static readonly Field[] Game = [
 											..Common(eula: true),
+											new (Token.LicenseType,         FieldType.StringUtf8, length: 256),
+											new (Token.LicensingDetailsUrl, FieldType.URL, FieldFlag.Optional, length: 256), /// a link to publisher website where various licensing details are described
 											Titles(),
 											new (Token.ReleaseDate,  FieldType.Date),
 											new (Token.Genre,        FieldType.StringUtf8, FieldFlag.Multi, length: 64),
@@ -695,9 +697,6 @@ public static class ProductDefinition
 											new (Token.Genre,             FieldType.StringUtf8,    FieldFlag.Multi, length: 64),
 											new (Token.Duration,          FieldType.Integer,       FieldFlag.Optional), /// minutes
 											AgeRatings(),
-											Party(Token.Studio, FieldFlag.Optional|FieldFlag.Multi),
-											Actors(FieldFlag.Optional|FieldFlag.Multi),
-											Credits(Token.Crew, FieldFlag.Multi),
 											new (Token.OriginalPoster, FieldType.FileId),
 											new (Token.Poster, flags: FieldFlag.Optional|FieldFlag.Multi, fields:
 											[
@@ -721,13 +720,13 @@ public static class ProductDefinition
 												new (Token.Number,        FieldType.Integer),
 												new (Token.OriginalTitle, FieldType.StringUtf8, FieldFlag.Optional, length: 256),
 												Titles(),
-												//Localized(Token.DescriptionMinimal, FieldFlag.Optional|FieldFlag.Multi, 1024),
 												Localized(Token.DescriptionMaximal, FieldFlag.Optional|FieldFlag.Multi),
 												new (Token.Duration,    FieldType.Integer), /// minutes
 												new (Token.ReleaseDate, FieldType.Date),
-												Actors(FieldFlag.Optional|FieldFlag.Multi), /// guest actors
-												Credits(Token.Crew, FieldFlag.Optional|FieldFlag.Multi), /// if differs from the crew of the series
 												new (Token.Still,   FieldType.FileId, FieldFlag.Optional),
+												//Localized(Token.DescriptionMinimal, FieldFlag.Optional|FieldFlag.Multi, 1024),
+												//Actors(FieldFlag.Optional|FieldFlag.Multi), /// guest actors
+												//Credits(Token.Crew, FieldFlag.Optional|FieldFlag.Multi), /// if differs from the crew of the series
 											]),
 											new (Token.Release, FieldType.StringUtf8, length: 64, flags: FieldFlag.Multi, fields: /// LostFilm, WEB-DL 1080p
 											[
@@ -739,7 +738,7 @@ public static class ProductDefinition
 												[
 													new (Token.Resolution,  FieldType.StringAnsi, length: 16), /// 1920x1080, 2160p
 													new (Token.Codec,       FieldType.StringAnsi, length: 16), /// H.264, HEVC, AV1
-													new (Token.HDR,         FieldType.StringAnsi, FieldFlag.Optional, length: 32), /// HDR10, Dolby Vision
+													//new (Token.HDR,         FieldType.StringAnsi, FieldFlag.Optional, length: 32), /// HDR10, Dolby Vision
 												]),
 												new (Token.Audio, flags: FieldFlag.Multi, fields:
 												[
@@ -747,17 +746,18 @@ public static class ProductDefinition
 													Lang(),
 													new (Token.Author,        FieldType.StringUtf8, FieldFlag.Optional, length: 256), /// a dubbing or voiceover studio, a translator
 													new (Token.Format,        FieldType.StringAnsi, length: 32), /// AAC 2.0, AC3 5.1, DTS-HD MA 7.1
-													new (Token.Distributive,  FieldType.URI, FieldFlag.Optional|FieldFlag.Multi, length: 1024), /// links, if the track is a separate file
 												]),
 												new (Token.Subtitle, flags: FieldFlag.Optional|FieldFlag.Multi, fields:
 												[
 													new (Token.Type,          FieldType.StringAnsi, FieldFlag.Optional, length: 16), /// Full, Forced, SDH
 													Lang(),
 													new (Token.Author,        FieldType.StringUtf8, FieldFlag.Optional, length: 256),
-													new (Token.Distributive,  FieldType.URI, FieldFlag.Optional|FieldFlag.Multi, length: 1024), /// links, if the subtitles are a separate file
 												]),
 												new (Token.Distributive, FieldType.URI, FieldFlag.Multi, length: 1024), /// links to video files
 											]),
+											//Party(Token.Studio, FieldFlag.Optional|FieldFlag.Multi),
+											//Actors(FieldFlag.Optional|FieldFlag.Multi),
+											//Credits(Token.Crew, FieldFlag.Multi),
 										];
 
 	static readonly Field[] Music = [
