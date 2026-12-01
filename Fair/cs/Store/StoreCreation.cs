@@ -92,6 +92,6 @@ public class StoreCreation : FairOperation
 		execution.StoreTitles.Index(Title, null, s.Id);
 
 		execution.Prolong(User, s, Time.FromYears(Years));
-		execution.PayOperationEnergy(User);
+		execution.DecreaseEnergyRating(User);
 	}
 }

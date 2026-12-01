@@ -43,6 +43,6 @@ public class DomainNameRenewal : RdnOperation
 		a = execution.DomainNames.Affect(a.Id);
 
 		execution.PayForName(User, a, Years);
-		execution.PayOperationEnergy(User);
+		execution.DecreaseEnergyRating(User);
 	}
 }

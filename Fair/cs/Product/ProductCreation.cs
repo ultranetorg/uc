@@ -46,6 +46,6 @@ public class ProductCreation : FairOperation
 		a.Products = [..a.Products, p.Id];
 
 		execution.Allocate(a, a, execution.Net.EntityLength);
-		execution.PayOperationEnergy(a);
+		execution.DecreaseEnergyRating(a);
 	}
 }

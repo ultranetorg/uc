@@ -1,6 +1,4 @@
-﻿using System.Text;
-
-namespace Uccs.Net;
+﻿namespace Uccs.Net;
 
 public static class Extentions
 {

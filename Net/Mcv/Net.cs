@@ -110,47 +110,44 @@ public abstract class Net
 
 public abstract class McvNet : Net
 {
-	public int									P = 6; /// pitch
+	public int									P									{get; protected set;} = 6; /// pitch
 
-	public const long							IdealRoundsPerSecond					= 1;
-	public const long							IdealRoundsPerDay						= IdealRoundsPerSecond * 60*60*24;
-	public const int							BandwidthRentMonthsMaximum				= 12;
-	public const int							BandwidthPeriodsMaximum					= BandwidthRentMonthsMaximum * 30 * 24;
-	public const int							OutworldTransactionsMaximum				= 1000;
-	public const int							PoWLength								= 32;
-	public virtual int							FreeSpaceMaximum						=> 0;
-	public Time									ECLifetime								= Time.FromYears(1);
-	public ushort								PoWDifficulity							= 172;
-	public int									EntityLength							= 100;
+	public const long							IdealRoundsPerSecond				= 1;
+	public const long							IdealRoundsPerDay					= IdealRoundsPerSecond * 60*60*24;
+	public const int							BandwidthRentMonthsMaximum			= 12;
+	public const int							BandwidthPeriodsMaximum				= BandwidthRentMonthsMaximum * 30 * 24;
+	public const int							OutworldTransactionsMaximum			= 1000;
+	public const int							PoWLength							= 32;
+	public int									FreeSpaceMaximum					{get; protected set;} = 0;
+	public ushort								PoWDifficulity						{get; protected set;} = 172;
+	public int									EntityLength						{get; protected set;} = 100;
 
- 	public Cryptography							Cryptography							= Cryptography.Mcv;
-	public int									AffectedCountMaximum					= 100_000;
-	public Time									OutworldVerificationDurationLimit		= Time.FromHours(1);
-	public int									MembersMaximum							= 1000;
-	public long									CandidatesMaximum						= 1000 * 10;
+ 	public Cryptography							Cryptography						{get; protected set;} = Cryptography.Mcv;
+	public long									CandidatesMaximum					{get; protected set;} = 1000 * 10;
+	public int									MembersMaximum						{get; protected set;} = 1000;
+	public int									AffectedsMaximum					{get; protected set;} = 100_000;
+	public Time									OutworldVerificationDurationLimit	{get; protected set;} = Time.FromHours(1);
 	
-	//public long									TransactionsPerRoundMaximum				= 100_000;
-	public long									OperationsPerRoundMaximum				= 100_000;
-	public int									OperationsPerTransactionMaximum			=> (int)OperationsPerRoundMaximum/MembersMaximum; /// Not more than 256, see OperationId.Oi
+	public long									OperationsPerRoundMaximum			{get; protected set;} = 100_000;
+	public int									OperationsPerTransactionMaximum		=> (int)OperationsPerRoundMaximum/MembersMaximum; /// Not more than 256, see OperationId.Oi
 
-	public long									EnergyDailyEmission						=> OperationsPerRoundMaximum * IdealRoundsPerDay;
-	public long									EnergyHourlyEmission					=> OperationsPerRoundMaximum * IdealRoundsPerDay/24;
-	public long									EnergyEmission							=> EnergyDailyEmission * 365;
-	public long									SpacetimeDayEmission					= 1024L*1024L * IdealRoundsPerDay;
-	public long									DeclarationCost							=> 1000_000;
+	public Time									EnergyLifetime						{get; protected set;} = Time.FromYears(1);
+	public long									EnergyDailyEmission					=> OperationsPerRoundMaximum * IdealRoundsPerDay;
+	public long									EnergyHourlyEmission				=> OperationsPerRoundMaximum * IdealRoundsPerDay/24;
+	public long									EnergyEmission						=> EnergyDailyEmission * 365;
+	public long									OperationEnergyCost					{get; protected set;} = 1;
+	public long									CandidacyDeclarationCost			{get; protected set;} = 1000;
+	public const long							SpacetimeDayEmission				= 1024L * 1024L * IdealRoundsPerDay;
 
-
-	public Endpoint								Father0EP;
 	public readonly string						Father0Name = "f000";
-	public readonly AutoId						Father0Id;
-	public readonly PublicKey					Father0Signer = new ("0000000AD6AFF35CF87E04E457A9395EAB7397D335C5B530F8CDBC9BD66EDF4D".FromHex());
+	public readonly AutoId						Father0Id = new (1);
+	public readonly PublicKey					Father0Key = new ("0000000AD6AFF35CF87E04E457A9395EAB7397D335C5B530F8CDBC9BD66EDF4D".FromHex());
+	public Endpoint								Father0EP;
 
 	public abstract Dictionary<string, byte>	Tables { get; }
 
 	public McvNet()
 	{
 		Constructor.Register<Operation>(Assembly.GetExecutingAssembly(), typeof(OperationClass), i => i);
-
-		Father0Id = new (1);
 	}
 }

@@ -100,6 +100,6 @@ public class SurveyVoting : FairOperation
 		}
 
 		var a = execution.Authors.Affect(Publisher);
-		execution.PayOperationEnergy(a);
+		execution.DecreaseEnergyRating(a);
 	}
 }

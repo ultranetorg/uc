@@ -106,6 +106,6 @@ public class ProductUpdation : FairOperation
 
 		r.Updated = execution.Time;
 
-		execution.PayOperationEnergy(a);
+		execution.DecreaseEnergyRating(a);
 	}
 }

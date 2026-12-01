@@ -51,7 +51,7 @@ public class ProposalCommentCreation : FairOperation
 			c.As		= Role.Moderator;
 
  			execution.Allocate(s, s, execution.Net.EntityLength + Encoding.UTF8.GetByteCount(Text));
-			execution.PayOperationEnergy(s);
+			execution.DecreaseEnergyRating(s);
 		
 			return;
  		}
@@ -65,7 +65,7 @@ public class ProposalCommentCreation : FairOperation
 				var a = execution.Authors.Affect(p.Author);
 
  				execution.Allocate(a, a, execution.Net.EntityLength + Encoding.UTF8.GetByteCount(Text));
-				execution.PayOperationEnergy(a);
+				execution.DecreaseEnergyRating(a);
 			
 				return;
 			}
@@ -75,7 +75,7 @@ public class ProposalCommentCreation : FairOperation
 				c.As		= Role.Moderator;
 
  				execution.Allocate(s, s, execution.Net.EntityLength + Encoding.UTF8.GetByteCount(Text));
-				execution.PayOperationEnergy(s);
+				execution.DecreaseEnergyRating(s);
 			
 				return;
 			}

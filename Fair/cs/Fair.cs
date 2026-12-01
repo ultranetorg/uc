@@ -11,7 +11,7 @@ public abstract class Fair : McvNet
 	public override ushort						PpiPort => Port.Map(Zone, KnownProtocol.Fair);
 	public override ushort						ApiPort => Port.Map(Zone, KnownProtocol.FairApi);
 	public override Dictionary<string, byte>	Tables => Enum.GetValues<FairTable>().SkipLast(4).ToDictionary(i => i.ToString(), i => (byte)i);
-	public int									OutworldVerificationEnergyCost => 100;
+	public int									OutworldVerificationEnergyCost = 100;
 
 	public const int							FileLengthMaximum = 1024*1024;
 	public const ushort							PostLengthMaximum = 65535;
@@ -46,8 +46,8 @@ public class SimulationFair : Fair
 		Initials					= LocalInitials;
 		Father0EP					= new (LocalInitials[0], PpiPort);
 		Cryptography				= Cryptography.No;
-		AffectedCountMaximum		= 10;
-		ECLifetime					= Time.FromYears(100);
+		AffectedsMaximum			= 10;
+		EnergyLifetime				= Time.FromYears(100);
 		PoWDifficulity				= 0;
 
 	}
@@ -71,10 +71,8 @@ public class Developer0Fair : Fair
 
 	public Developer0Fair()
 	{
-		var z = Test;
-
-		Initials	= z.Initials;
- 		Father0EP	= z.Father0EP;
+		Initials	= Test.Initials;
+ 		Father0EP	= Test.Father0EP;
 	}
 }
 

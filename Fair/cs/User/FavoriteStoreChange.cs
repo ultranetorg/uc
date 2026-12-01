@@ -48,6 +48,6 @@ public class FavoriteStoreChange : FairOperation
 			User.FavoriteStores = User.FavoriteStores.Remove(Store);
 		}
 
-		execution.PayOperationEnergy(User);
+		execution.DecreaseEnergyRating(User);
 	}
 }

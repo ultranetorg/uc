@@ -79,14 +79,6 @@ public class ProposalCreation : FairOperation
 		return e;
 	}
 
-	public override void PreTransact(McvNode node, Flow flow)
-	{
-		foreach(var i in Options)
-			i.Operation.PreTransact(node, flow);
-
-		base.PreTransact(node, flow);
-	}
-
 	public override void Read(Reader reader)
 	{
 		Store		= reader.Read<AutoId>();
@@ -162,7 +154,7 @@ public class ProposalCreation : FairOperation
 			}
 
 			a = execution.Authors.Affect(By);
-			execution.PayOperationEnergy(a);
+			execution.DecreaseEnergyRating(a);
  		}
 		else if(As == Role.Moderator && p.Creators.HasFlag(Role.Moderator))
  		{
@@ -178,7 +170,7 @@ public class ProposalCreation : FairOperation
 				return;
 			}
 
-			execution.PayOperationEnergy(s);
+			execution.DecreaseEnergyRating(s);
  		}
  		else if(As == Role.Candidate && p.Creators.HasFlag(Role.Candidate))
  		{
@@ -190,14 +182,14 @@ public class ProposalCreation : FairOperation
 			a.Energy -= s.CandidateRequestFee;
 			s.Energy += s.CandidateRequestFee;
 
-			execution.PayOperationEnergy(a);
+			execution.DecreaseEnergyRating(a);
  		}
 		else if(As == Role.User && p.Creators.HasFlag(Role.User))
 		{
 			if(!CanAccessUser(execution, By, out var _, out Error))
 				return;
 		
-			execution.PayOperationEnergy(s);
+			execution.DecreaseEnergyRating(s);
 		}
 		else
 		{

@@ -97,6 +97,6 @@ public class DomainCreation : RdnOperation
 		}
 
 		//execution.Allocate(User, User, execution.Net.EntityLength);
-		execution.PayOperationEnergy(User);
+		execution.DecreaseEnergyRating(User);
 	}
 }

@@ -86,6 +86,6 @@ public class AnalysisResultUpdation : RdnOperation
 
 		ar.Data = new ResourceData(ar.Data.Meaning, an);
 
-		execution.PayOperationEnergy(User);
+		execution.DecreaseEnergyRating(User);
 	}
 }

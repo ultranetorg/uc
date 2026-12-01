@@ -43,6 +43,6 @@ public class PublicationPrioritization : FairOperation
 		r.Publications = [p.Id, ..r.Publications.Remove(p.Id)];
 
 		a = execution.Authors.Affect(a.Id);
-		execution.PayOperationEnergy(a);
+		execution.DecreaseEnergyRating(a);
 	}
 }

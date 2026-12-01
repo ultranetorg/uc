@@ -42,6 +42,6 @@ public class DomainRenewal : RdnOperation
 		d = execution.Domains.Affect(d.Id);
 
 		execution.Prolong(User, d, Time.FromYears(Years));
-		execution.PayOperationEnergy(User);
+		execution.DecreaseEnergyRating(User);
 	}
 }

@@ -45,6 +45,6 @@ public class AuthorAvatarChange : FairOperation
 		a.Avatar = f.Id;
 		f.Refs++;
 
-		execution.PayOperationEnergy(a);
+		execution.DecreaseEnergyRating(a);
 	}
 }

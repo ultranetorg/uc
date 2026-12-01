@@ -38,6 +38,6 @@ public class UserRenaming : RdnOperation
 	
 		execution.UserNames.Register(User.Name, User.Id);
 
-		execution.PayOperationEnergy(User);
+		execution.DecreaseEnergyRating(User);
 	}
 }

@@ -62,14 +62,14 @@ public class ProposalVoting : FairOperation
 				return;
 
 			var a = execution.Authors.Affect(Voter);
-			execution.PayOperationEnergy(a);
+			execution.DecreaseEnergyRating(a);
  		}
 		else if(s.IsDiscussion(c))
  		{
 			if(!IsModerator(execution, s, Voter, out var _, out Error))
 				return;
 
-			execution.PayOperationEnergy(s);
+			execution.DecreaseEnergyRating(s);
  		}
 		else
 		{

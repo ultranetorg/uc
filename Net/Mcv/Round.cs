@@ -19,7 +19,7 @@ public abstract class Round : IBinarySerializable
 	//public long										PerVoteTransactionsLimit		=> Mcv.Net.TransactionsPerRoundMaximum / Members.Count;
 	//public long										PerVoteBandwidthAllocationLimit	=> Mcv.Net.BandwidthAllocationPerRoundMaximum / Members.Count;
 
-	public bool											IsFull => AffectedCount >= Net.AffectedCountMaximum;
+	public bool											IsFull => AffectedCount >= Net.AffectedsMaximum;
 	public virtual int									AffectedCount => Mcv.Tables.Sum(i => AffectedByTable(i).Count);
 
 	public Dictionary<int, int>[]						NextEids;
@@ -360,7 +360,7 @@ public abstract class Round : IBinarySerializable
 		Funds				= Id == 0 ? [] : Previous.Funds;
 		Bandwidths			= Id == 0 ? [] : Previous.Bandwidths;
 		Spacetimes			= Id == 0 ? [] : Previous.Spacetimes;
-		OutworldTransactions	= Id == 0 ? [] : Previous.OutworldTransactions;
+		OutworldTransactions= Id == 0 ? [] : Previous.OutworldTransactions;
 		IccTransactions		= Id == 0 ? [] : Previous.IccTransactions;
 		
 		NextEids = [..Mcv.Tables.Select(i => (Dictionary<int, int>)null)];
@@ -376,7 +376,6 @@ public abstract class Round : IBinarySerializable
 		{
 			var e = CreateExecution(t);
 			
-			t.EnergyConsumed	= (int)t.Bonus;
 			e.EnergySpenders	= [];
 			e.SpacetimeSpenders	= [];
 			e.OperationCost		= ConsensusOperationCost;
@@ -533,7 +532,7 @@ public abstract class Round : IBinarySerializable
 				foreach(var i in Members.Select(i => e.AffectUser(i.Beneficiary)))
 				{
 					i.EnergyNext += d * Net.EnergyDailyEmission / Members.Count;
-					i.Spacetime	 += d * (Net.SpacetimeDayEmission + e.Spaces.Skip(ConsensusTime.Days).Take(d).Sum()) / Members.Count;
+					i.Spacetime	 += d * (McvNet.SpacetimeDayEmission + e.Spaces.Skip(ConsensusTime.Days).Take(d).Sum()) / Members.Count;
 				}
 			}
 		}

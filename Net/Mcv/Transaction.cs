@@ -27,8 +27,6 @@ public class Transaction : IBinarySerializable
 	public byte[]					Tag { get; set; }
 	public long						Bonus { get; set; }
 	public byte[]					Pow { get; set; }
-	
-	public int						EnergyConsumed;
 
 	public TransactionStatus		Status;
 	public Vote						Vote;

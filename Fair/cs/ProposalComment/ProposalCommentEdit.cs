@@ -47,7 +47,7 @@ public class ProposalCommentEdit : FairOperation
 
 			execution.Free(s, s, Encoding.UTF8.GetByteCount(c.Text));
  			execution.Allocate(s, s, Encoding.UTF8.GetByteCount(Text));
-			execution.PayOperationEnergy(s);
+			execution.DecreaseEnergyRating(s);
  		}
  		else if(c.As == Role.Publisher)
  		{
@@ -58,7 +58,7 @@ public class ProposalCommentEdit : FairOperation
 
 			execution.Free(a, a, Encoding.UTF8.GetByteCount(c.Text));
  			execution.Allocate(a, a, Encoding.UTF8.GetByteCount(Text));
-			execution.PayOperationEnergy(a);
+			execution.DecreaseEnergyRating(a);
  		}
 		else
 			throw new IntegrityException();

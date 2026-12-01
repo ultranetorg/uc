@@ -151,6 +151,6 @@ public class AuthorInfoUpdation : FairOperation
 			execution.Allocate(a, a, a.References.Sum(i => Encoding.UTF8.GetByteCount(i.Text) + Encoding.UTF8.GetByteCount(i.Uri)));
 		}
 
-		execution.PayOperationEnergy(a);
+		execution.DecreaseEnergyRating(a);
 	}
 }

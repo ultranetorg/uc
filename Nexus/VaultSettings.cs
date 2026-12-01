@@ -15,9 +15,10 @@ public class VaultSettings : SavableSettings
 	{
 		Api	=	new ApiServerSettings
 				{
-					Local = settings.Api.Local,
-					Public = settings.Api.Public,
-					Ssl = settings.Api.Ssl
+					Local				= settings.Api.Local,
+					Public				= settings.Api.Public,
+					AdminPasswordHash	= settings.Api.AdminPasswordHash,
+					Ssl					= settings.Api.Ssl,
 				};
 
 		if(!File.Exists(Path))

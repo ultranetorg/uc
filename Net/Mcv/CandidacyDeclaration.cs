@@ -46,7 +46,7 @@ public class CandidacyDeclaration : Operation
 		if(!UserExists(execution, Beneficiary, out _, out Error))
 			return;
 
-		User.Energy -= execution.Net.DeclarationCost;
+		User.Energy -= execution.Net.CandidacyDeclarationCost;
 
 		c = execution.AffectCandidate(User.Id);
 		

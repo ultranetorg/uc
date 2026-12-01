@@ -69,6 +69,6 @@ public class DomainTransfer : RdnOperation
 			d.Owner	= Owner;
 		}
 
-		execution.PayOperationEnergy(User);
+		execution.DecreaseEnergyRating(User);
 	}
 }

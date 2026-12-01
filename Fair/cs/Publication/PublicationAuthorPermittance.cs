@@ -42,6 +42,6 @@ public class PublicationAuthorPermittance : FairOperation
 		}
 
 		a = execution.Authors.Affect(a.Id);
-		execution.PayOperationEnergy(a);
+		execution.DecreaseEnergyRating(a);
 	}
 }

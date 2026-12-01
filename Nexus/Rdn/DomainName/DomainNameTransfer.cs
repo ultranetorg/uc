@@ -39,6 +39,6 @@ public class DomainNameTransfer : RdnOperation
 		d = execution.DomainNames.Affect(d.Id);
 		d.Owner = Owner;
 
-		execution.PayOperationEnergy(User);
+		execution.DecreaseEnergyRating(User);
 	}
 }

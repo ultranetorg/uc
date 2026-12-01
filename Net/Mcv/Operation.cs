@@ -85,10 +85,6 @@ public abstract class Operation : ITypeCode, IBinarySerializable
 	{
 		return years is >= Mcv.EntityRentYearsMin and <= Mcv.EntityRentYearsMax;
 	}
-	
-	public virtual void PreTransact(McvNode node, Flow flow)
-	{
-	}
 
 	public bool UserExists(Execution executions, AutoId id, out User account, out string error)
 	{

@@ -45,7 +45,7 @@ public class AuthorRenewal : FairOperation
 		}
 
 		execution.Prolong(a, a, Time.FromYears(Years));
-		execution.PayOperationEnergy(a);
+		execution.DecreaseEnergyRating(a);
 	}
 }
 
@@ -86,7 +86,7 @@ public class AuthorModerationReward : FairOperation
 
 		a.ModerationReward = Energy;
 
-		execution.PayOperationEnergy(a);
+		execution.DecreaseEnergyRating(a);
 	}
 }
 
@@ -149,7 +149,7 @@ public class PublisherLimitsUpdation : FairOperation
 		b.SpacetimeLimit = SpacetimeLimit;
 
 		a = execution.Authors.Affect(a.Id);
-		execution.PayOperationEnergy(a);
+		execution.DecreaseEnergyRating(a);
 	}
 }
 
@@ -193,7 +193,7 @@ public class AuthorOwnerAddition : FairOperation
 
 		a.Owners = [..a.Owners, x.Id];
 
-		execution.PayOperationEnergy(a);
+		execution.DecreaseEnergyRating(a);
 	}
 }
 
@@ -243,6 +243,6 @@ public class AuthorOwnerRemoval : FairOperation
 
 		a.Owners = a.Owners.Remove(x.Id);
 
-		execution.PayOperationEnergy(a);
+		execution.DecreaseEnergyRating(a);
 	}
 }
