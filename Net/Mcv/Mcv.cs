@@ -192,8 +192,8 @@ public abstract class Mcv /// Mutual chain voting
 
 			var r = GetRound(0);
 
-			r.ConsensusOperationCost = 1; ///1
-			r.ConsensusFundJoiners = [Net.Father0Signer];
+			r.ConsensusOperationCost = Net.OperationEnergyCost;
+			r.ConsensusFundJoiners = [Net.Father0Key];
 
 			r.Hashify();
 			r.Confirm();

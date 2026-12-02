@@ -94,7 +94,7 @@ public class PublicationCreation : VotableOperation
 		{ 
 			p.Flags = PublicationFlags.RequestedByAuthor | PublicationFlags.ApprovedByAuthor;
 			execution.Allocate(a, a, execution.Net.EntityLength);
-			execution.PayOperationEnergy(a);
+			execution.DecreaseEnergyRating(a);
 		}
 		else
 		{	

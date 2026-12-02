@@ -136,7 +136,7 @@ public class ResourceUpdation : RdnOperation
 				}
 			} 
 
-			execution.PayOperationEnergy(User);
+			execution.DecreaseEnergyRating(User);
 		}
 
 		execute(Resource);

@@ -57,6 +57,6 @@ public class ProductRenaming : FairOperation
 		
 		p.Name = Name;	
 		
-		execution.PayOperationEnergy(a);
+		execution.DecreaseEnergyRating(a);
 	}
 }

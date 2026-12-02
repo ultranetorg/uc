@@ -572,7 +572,7 @@ public abstract class McvPeering : HomoPeering
 				{
 					if(!CandidacyDeclarations.Contains(gs.GeneratorId))
 					{
-						if(Mcv.Users.Latest(gs.GeneratorId).Energy < Net.DeclarationCost)
+						if(Mcv.Users.Latest(gs.GeneratorId).Energy < Net.CandidacyDeclarationCost)
 							continue;
 						
 						CandidacyDeclarations.Add(gs.GeneratorId);
@@ -692,7 +692,7 @@ public abstract class McvPeering : HomoPeering
 				
 						var stxs = txs.Select(i => new {t = i, a = Mcv.Users.Latest(i.User)});
 				
-						foreach(var t in stxs.Where(i => i.a != null).OrderByDescending(i => i.a.EnergyRating))	/// Allocated bandwidth first
+						foreach(var t in stxs.Where(i => i.a != null).OrderByDescending(i => i.a.EnergyRating))	/// The ones with allocated bandwidth go first
 							if(false == tryplace(t.t, false))
 								break;
 				
@@ -914,9 +914,6 @@ public abstract class McvPeering : HomoPeering
 				{
 					try
 					{
-						foreach(var i in t.Operations)
-							i.PreTransact(Node, t.Flow);
-
 						var pre = Call(new PretransactingPpc {User = t.User}, t.Flow);
 
 						if(t.Bonus == 0 && pre.Bandwidth == 0)

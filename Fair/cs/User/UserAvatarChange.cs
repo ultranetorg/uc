@@ -42,6 +42,6 @@ public class UserAvatarChange : FairOperation
 		User.Avatar = Image;
 
 		///execution.AllocateForever(User, Image.Length);
-		execution.PayOperationEnergy(User);
+		execution.DecreaseEnergyRating(User);
 	}
 }

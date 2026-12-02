@@ -46,6 +46,6 @@ public class AuthorCreation : FairOperation
 		e.VerifiedWebdomainRank = int.MaxValue;
 
 		execution.Prolong(User, e, Time.FromYears(Years));
-		execution.PayOperationEnergy(User);
+		execution.DecreaseEnergyRating(User);
 	}
 }

@@ -4,9 +4,9 @@ namespace Uccs.Net;
 
 public class UserCreation : Operation
 {
-	public PublicKey			Owner { get; set; }
+	public PublicKey			Key { get; set; }
 	
-	public override string		Explanation => $"{nameof(Owner)}={Owner}";
+	public override string		Explanation => $"{nameof(Key)}={Key}";
 	
 	public override bool IsValid(McvNet net)
 	{ 
@@ -15,12 +15,12 @@ public class UserCreation : Operation
 
 	public override void Read(Reader reader)
 	{
-		Owner = reader.Read<PublicKey>();
+		Key = reader.Read<PublicKey>();
 	}
 
 	public override void Write(Writer writer)
 	{
-		writer.Write(Owner);
+		writer.Write(Key);
 	}
 
 	public override void Execute(Execution execution)
@@ -31,6 +31,6 @@ public class UserCreation : Operation
 			return;
 		}
 
-		User.Key = Owner;
+		User.Key = Key;
 	}
 }

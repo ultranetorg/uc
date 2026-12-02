@@ -104,6 +104,6 @@ public class ResourceLinkCreation : RdnOperation
 		}
 
 		execution.Allocate(User, sd, execution.Net.EntityLength);
-		execution.PayOperationEnergy(User);
+		execution.DecreaseEnergyRating(User);
 	}
 }

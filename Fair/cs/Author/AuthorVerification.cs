@@ -60,8 +60,8 @@ public class AuthorVerification : FairOperation, IOutworldOperation
 											});
 
 	
-		execution.PayOperationEnergy(User);
-		execution.PayEnergy(User, execution.Net.OutworldVerificationEnergyCost);
+		execution.DecreaseEnergyRating(User);
+		execution.DecreaseEnergyRating(User, execution.Net.OutworldVerificationEnergyCost);
 	}
 
 	public void SuccessExecute(Execution execution, OutworldTransaction task)

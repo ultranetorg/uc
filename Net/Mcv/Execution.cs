@@ -169,7 +169,7 @@ public class Execution : ITableExecution
 	
 	public void TransferEnergyIfNeeded(IEnergyHolder a)
 	{
-		var now = Time.Days/Net.ECLifetime.Days;
+		var now = Time.Days/Net.EnergyLifetime.Days;
 
 		if(a.EnergyThisPeriod != now)
 		{
@@ -181,12 +181,12 @@ public class Execution : ITableExecution
 		}
 	}
 
-	public void PayOperationEnergy(IEnergyHolder spender)
+	public void DecreaseEnergyRating(IEnergyHolder spender)
 	{
-		PayEnergy(spender, (int)OperationCost);
+		DecreaseEnergyRating(spender, (int)OperationCost);
 	}
 
-	public void PayEnergy(IEnergyHolder spender, int amount)
+	public void DecreaseEnergyRating(IEnergyHolder spender, int amount)
 	{
 		if(spender.EnergyPeriod < Time.Hours) /// switch to this hour
 		{	
@@ -198,8 +198,6 @@ public class Execution : ITableExecution
 		}
 
 		spender.EnergyRating -= amount;
-
-		Transaction.EnergyConsumed += amount;
 	}
 
 	public static long ToBD(long length, short time)

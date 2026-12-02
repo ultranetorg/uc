@@ -11,9 +11,8 @@ public abstract class Rdn : McvNet
 	public override ushort						PpiPort => Port.Map(Zone, KnownProtocol.Rdn);
 	public override ushort						ApiPort => Port.Map(Zone, KnownProtocol.RdnApi);
 	public override Dictionary<string, byte>	Tables => Enum.GetValues<RdnTable>().SkipLast(2).ToDictionary(i => i.ToString(), i => (byte)i);
-	public override int							FreeSpaceMaximum => 4096;
 	public int									FreeNameLengthMinimum => 8;
-	public int									MigrationEnergyCost => 100;
+	public int									MigrationEnergyCost => 1000;
 
 	public static readonly IPAddress[]			LocalInitials = Enumerable.Range(0, 16).Select(i => new IPAddress([127, 1, 0, (byte)i])).ToArray();
 
@@ -29,6 +28,8 @@ public abstract class Rdn : McvNet
 
 	public Rdn()
 	{
+		FreeSpaceMaximum = 4096;
+
 		Constructor.Register<Operation>(Assembly.GetExecutingAssembly(), typeof(RdnOperationClass), i => i, overwrite: true);
 		Constructor.Register<Urn>(GetType().Assembly, typeof(UrnNamespace), i => i.Substring(0, i.Length - nameof(Urn).Length));
 	}
@@ -49,12 +50,12 @@ public class SimulationRdn : Rdn
 	
 	public SimulationRdn()
 	{
-		Initials					= LocalInitials;
-		Father0EP					= new(Initials[0], PpiPort);
-		Cryptography				= Cryptography.No;
-		AffectedCountMaximum		= 10;
-		ECLifetime					= Time.FromYears(100);
-		PoWDifficulity				= 0;
+		Initials				= LocalInitials;
+		Father0EP				= new(Initials[0], PpiPort);
+		Cryptography			= Cryptography.No;
+		AffectedsMaximum		= 10;
+		EnergyLifetime			= Time.FromYears(100);
+		PoWDifficulity			= 0;
 	}
 }
 
@@ -72,7 +73,7 @@ public class VirtualRdn : Rdn
 
 public class Developer0Rdn : Rdn
 {
-	public override	Zone		Zone => Zone.Developer0;
+	public override	Zone	Zone => Zone.Developer0;
 
 	public Developer0Rdn()
 	{
@@ -85,7 +86,7 @@ public class Developer0Rdn : Rdn
 
 public class TestRdn : Rdn
 {
-	public override	Zone		Zone => Zone.Test;
+	public override	Zone	Zone => Zone.Test;
 
 	public TestRdn()
 	{

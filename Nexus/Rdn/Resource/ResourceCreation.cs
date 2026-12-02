@@ -75,6 +75,6 @@ public class ResourceCreation : RdnOperation
 		
 		d = execution.Domains.Affect(d.Id);
 		execution.Allocate(User, d, execution.Net.EntityLength + r.DataLength);
-		execution.PayOperationEnergy(User);
+		execution.DecreaseEnergyRating(User);
 	}
 }

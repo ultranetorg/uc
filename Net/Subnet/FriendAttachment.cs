@@ -53,7 +53,7 @@ public class FriendAttachment : Operation, IOutworldOperation
 											});
 
 	
-		execution.PayOperationEnergy(User);
+		execution.DecreaseEnergyRating(User);
 	}
 
 	public void SuccessExecute(Execution execution, OutworldTransaction task)

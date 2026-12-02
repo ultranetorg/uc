@@ -40,7 +40,7 @@ public class UserCommand : McvCommand
 		a.Execute = () =>	{
 								Flow.CancelAfter(Cli.Settings.PpcTimeout);
 
-								return new UserCreation {Owner = GetPublicKey(owner)};
+								return new UserCreation {Key = GetPublicKey(owner)};
 							};
 		return a;
 	}

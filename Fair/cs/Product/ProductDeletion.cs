@@ -48,7 +48,7 @@ public class ProductDeletion : FairOperation
 		a.Products = a.Products.Remove(p.Id);
 
 		execution.Free(a, a, execution.Net.EntityLength + p.Length);
-		execution.PayOperationEnergy(a);
+		execution.DecreaseEnergyRating(a);
 
 		p.Deleted = true;
 	}

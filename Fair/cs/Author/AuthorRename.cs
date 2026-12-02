@@ -56,6 +56,6 @@ public class AuthorRenaming : FairOperation
 		
 		a.Name = Name;	
 		
-		execution.PayOperationEnergy(a);
+		execution.DecreaseEnergyRating(a);
 	}
 }
