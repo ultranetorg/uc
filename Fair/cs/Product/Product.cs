@@ -160,6 +160,10 @@ public class FieldValue : IBinarySerializable
 		Fields	= [];
 	}
 
+	public FieldValue(Token name, int value) : this(name, BitConverter.GetBytes(value))
+	{
+	}
+
 	public FieldValue(Token name, FieldValue[] fields) : this(name)
 	{
 		Name = name;
