@@ -40,7 +40,6 @@ export type TokenType =
   | "original-title"
   | "os"
   | "platform"
-  | "players"
   | "poster"
   | "price"
   | "ram"

@@ -1,9 +1,9 @@
 import { uniq } from "lodash"
 
 import { FieldValue, GameFields, GameLocalization, GameParty, GameRelease } from "types"
-import { getValue, pickByBrowserLanguage } from "utils"
+import { getValue } from "utils"
 
-import { getAgeRatings, getLocalized, getNodes, getTexts, toText } from "./fieldNodes"
+import { getAgeRatings, getNodes, getTexts, toText } from "./fieldNodes"
 import { getDistributives, getRequirements } from "./getReleases"
 import { getDescriptions, getUrlFrom } from "./utils"
 
@@ -28,26 +28,18 @@ const getLocalization = (fields: FieldValue[]): GameLocalization | undefined => 
     : undefined
 }
 
-export const getGameTitle = (fields: FieldValue[] | undefined): string | undefined =>
-  pickByBrowserLanguage(getLocalized(getNodes(fields, "title")))?.text
-
-export const getGameFields = (fields: FieldValue[]): GameFields => {
-  const players = getValue<number>(fields, "players")
-
-  return {
-    descriptions: getDescriptions(fields) ?? [],
-    genres: getTexts(fields, "genre"),
-    modes: getTexts(fields, "mode"),
-    players: typeof players === "number" ? players : undefined,
-    inputs: getTexts(fields, "input"),
-    localization: getLocalization(fields),
-    ageRatings: getAgeRatings(fields),
-    licenseType: toText(getValue(fields, "license-type")),
-    licensingDetailsUrl: getUrlFrom(fields, "licensing-details-url"),
-    developers: getParties(fields, "developer"),
-    coverId: toText(getValue(fields, "cover")),
-  }
-}
+export const getGameFields = (fields: FieldValue[]): GameFields => ({
+  descriptions: getDescriptions(fields) ?? [],
+  genres: getTexts(fields, "genre"),
+  modes: getTexts(fields, "mode"),
+  inputs: getTexts(fields, "input"),
+  localization: getLocalization(fields),
+  ageRatings: getAgeRatings(fields),
+  licenseType: toText(getValue(fields, "license-type")),
+  licensingDetailsUrl: getUrlFrom(fields, "licensing-details-url"),
+  developers: getParties(fields, "developer"),
+  coverId: toText(getValue(fields, "cover")),
+})
 
 export const getGameReleases = (fields: FieldValue[]): GameRelease[] =>
   getNodes(fields, "release").flatMap(x => {

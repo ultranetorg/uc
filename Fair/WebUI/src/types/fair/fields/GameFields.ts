@@ -28,7 +28,6 @@ export type GameFields = {
   descriptions: Description[]
   genres: string[]
   modes: string[]
-  players?: number
   inputs: string[]
   localization?: GameLocalization
   ageRatings: GameAgeRating[]

@@ -8,7 +8,7 @@ import {
   VideoStream,
   VideoSubtitle,
 } from "types"
-import { getValue, pickByBrowserLanguage } from "utils"
+import { getValue } from "utils"
 
 import { getAgeRatings, getLocalized, getNodes, getNumber, getTexts, toText } from "./fieldNodes"
 import { getDownloadSourceByLink } from "./getReleases"
@@ -62,9 +62,6 @@ const getSources = (fields: FieldValue[]): Source[] =>
     const source = getDownloadSourceByLink(uri)
     return source ? [{ uri, source }] : []
   })
-
-export const getVideoTitle = (fields: FieldValue[] | undefined): string | undefined =>
-  pickByBrowserLanguage(getLocalized(getNodes(fields, "title")))?.text
 
 export const getVideoFields = (fields: FieldValue[]): VideoFields => ({
   type: toText(getValue(fields, "type")),

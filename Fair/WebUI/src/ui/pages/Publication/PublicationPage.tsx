@@ -9,7 +9,7 @@ import { useCreatorIdentityForOperation, useParams, useStoreTitle } from "hooks"
 import { BaseVotableOperation, ProposalCreation, ProposalOption } from "types"
 import { TextModal } from "ui/components"
 import { ReviewModal, PublicationHeader } from "ui/components/publication"
-import { getPublicationTitle, PublicationContentView } from "ui/views"
+import { PublicationContentView } from "ui/views"
 import { showToast } from "utils"
 
 import { PublicationPageSkeleton } from "./PublicationPage.Skeleton"
@@ -90,11 +90,7 @@ export const PublicationPage = () => {
   return (
     <>
       <div className="flex flex-col gap-6">
-        <PublicationHeader
-          id={publicationId!}
-          title={getPublicationTitle(publication)}
-          logoFileId={publication.logoId}
-        />
+        <PublicationHeader id={publicationId!} title={publication.title} logoFileId={publication.logoId} />
         <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
           <PublicationContentView
             isReviewsLoading={isReviewsLoading}

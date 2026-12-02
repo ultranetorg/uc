@@ -62,7 +62,6 @@ public enum Token : uint
 	Season,
 	Episode,
 	Mode,
-	Players,
 	Input,
 	Localization,
 	Interface,
@@ -108,6 +107,7 @@ public enum Token : uint
 	//Franchise,
 	//DRM,
 	//ExternalId - ссылки на сторонние библиотеки / магазины, Steam, GOG и т.д.
+	//Players,
 }
 
 public enum FieldType : int
@@ -529,8 +529,6 @@ public static class ProductDefinition
 	static Field Localized(Token name, FieldFlag flags, long length = int.MaxValue, FieldType type = FieldType.TextUtf8)
 		=> new(name, flags: flags, fields: [Lang(), new(Token.Value, type, length: length)]);
 
-	static Field Titles() => Localized(Token.Title, FieldFlag.Optional | FieldFlag.Multi, 256, FieldType.StringUtf8);
-
 	static Field Uri(FieldFlag flag = FieldFlag.None) => new(Token.URI, FieldType.URI, flag, length: 1024);
 
 	/// an author, a studio, a developer, a publisher, an artist: a name and a page on the site, if there is one
@@ -642,11 +640,9 @@ public static class ProductDefinition
 											..Common(eula: true),
 											new (Token.LicenseType,         FieldType.StringUtf8, length: 256),
 											new (Token.LicensingDetailsUrl, FieldType.URL, FieldFlag.Optional, length: 256), /// a link to publisher website where various licensing details are described
-											Titles(),
 											new (Token.ReleaseDate,  FieldType.Date),
 											new (Token.Genre,        FieldType.StringUtf8, FieldFlag.Multi, length: 64),
 											new (Token.Mode,         FieldType.StringAnsi, FieldFlag.Multi, length: 32), /// Singleplayer, Multiplayer, Co-op, Split-screen, MMO
-											new (Token.Players,      FieldType.Integer, FieldFlag.Optional), /// the maximum
 											new (Token.Input,        FieldType.StringAnsi, FieldFlag.Optional|FieldFlag.Multi, length: 32), /// Keyboard+Mouse, Gamepad, Touch, VR
 											new (Token.Localization, flags: FieldFlag.Optional, fields:
 											[
@@ -677,7 +673,8 @@ public static class ProductDefinition
 												Requirements(FieldFlag.Optional), /// If released on consoles (PS5 and Switch), the requirements are null
 												Distributive()
 											]),
-											//new (Token.Price,               FieldType.Money, FieldFlag.Optional), /// if a price is fixed
+											//new (Token.Price,        FieldType.Money, FieldFlag.Optional), /// if a price is fixed
+											//new (Token.Players,      FieldType.Integer, FieldFlag.Optional), /// the maximum number of players if game not singleplayer
 										];
 
 	static Field Actors(FieldFlag flags)
@@ -690,7 +687,6 @@ public static class ProductDefinition
 	static readonly Field[] Video = [
 											..Common(),
 											new (Token.Type, FieldType.StringAnsi, length: 16), /// Movie, Series, Miniseries, Short, Concert, Lecture, Clip
-											Titles(),
 											new (Token.ReleaseDate,       FieldType.Date), /// Premiere date
 											new (Token.OriginalLanguage,  FieldType.LanguageCode,  FieldFlag.Optional, length: 8), /// zxx for a silent film, empty for music video without voice.
 											new (Token.Country,           FieldType.StringAnsi,    FieldFlag.Multi, length: 4), /// ISO 3166-1 alpha-2, ISO 3166-3 for former countries (SUHH)
@@ -719,7 +715,7 @@ public static class ProductDefinition
 												new (Token.Season,        FieldType.Integer, FieldFlag.Optional), /// may be absent if there is only one season
 												new (Token.Number,        FieldType.Integer),
 												new (Token.OriginalTitle, FieldType.StringUtf8, FieldFlag.Optional, length: 256),
-												Titles(),
+												Localized(Token.Title, FieldFlag.Optional | FieldFlag.Multi, 256, FieldType.StringUtf8),
 												Localized(Token.DescriptionMaximal, FieldFlag.Optional|FieldFlag.Multi),
 												new (Token.Duration,    FieldType.Integer), /// minutes
 												new (Token.ReleaseDate, FieldType.Date),
@@ -763,7 +759,6 @@ public static class ProductDefinition
 	static readonly Field[] Music = [
 											..Common(),
 											Party(Token.Artist, FieldFlag.Multi),
-											Titles(),
 											new (Token.Cover,    FieldType.FileId),
 											new (Token.Genre,    FieldType.StringUtf8, FieldFlag.Multi, length: 64),
 											new (Token.Type,     FieldType.StringAnsi, length: 16), /// Album, EP, Single, Compilation, Soundtrack, Live
@@ -797,7 +792,6 @@ public static class ProductDefinition
 
 	static readonly Field[] Book = [
 											..Common(),
-											Titles(),
 											new (Token.OriginalLanguage,    FieldType.LanguageCode, length: 8),
 											Party(Token.Author, FieldFlag.Multi),
 											new (Token.Series, flags: FieldFlag.Optional|FieldFlag.Multi, fields:

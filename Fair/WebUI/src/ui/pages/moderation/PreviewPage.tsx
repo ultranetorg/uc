@@ -7,7 +7,7 @@ import { useGetProductDetails, useGetPublicationDetails } from "entities"
 import { useResolveStoreId, useStoreTitle } from "hooks"
 import { Breadcrumbs, BreadcrumbsItemProps, ButtonPrimary } from "ui/components"
 import { PublicationHeader } from "ui/components/publication"
-import { getPublicationTitle, PublicationContentView } from "ui/views"
+import { PublicationContentView } from "ui/views"
 import { routes } from "utils"
 
 import { PreviewPageSkeleton } from "./PreviewPage.Skeleton"
@@ -56,7 +56,7 @@ export const PreviewPage = () => {
         />
       )}
       <PublicationHeader
-        title={(productOrPublication && getPublicationTitle(productOrPublication)) ?? ""}
+        title={productOrPublication?.title ?? ""}
         logoFileId={showLogo ? (product?.logoId ?? publication?.logoId) : undefined}
         components={
           previousPath && (

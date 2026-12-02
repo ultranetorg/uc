@@ -24,7 +24,6 @@ export const GameDetails = memo(({ t, fields }: GameDetailsProps) => {
       <div className="flex flex-col gap-4">
         <Row label={t("genre")}>{list(fields.genres)}</Row>
         <Row label={t("mode")}>{list(fields.modes)}</Row>
-        {fields.players !== undefined && <Row label={t("maxPlayers")}>{fields.players}</Row>}
         {fields.inputs.length > 0 && <Row label={t("input")}>{list(fields.inputs)}</Row>}
         {localization && <LanguagesTable t={t} localization={localization} />}
         {fields.ageRatings.length > 0 && (

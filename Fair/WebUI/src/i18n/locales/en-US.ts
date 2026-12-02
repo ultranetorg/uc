@@ -454,7 +454,6 @@ export const enUS = {
     deleteReview: "Delete Review",
     deleteReviewConfirm: "Are you sure you want to delete this review?",
     licenseType: "License Type",
-    maxPlayers: "Max Players",
     mode: "Mode",
     noRatings: "No ratings yet",
     noReleases: "No releases available",
