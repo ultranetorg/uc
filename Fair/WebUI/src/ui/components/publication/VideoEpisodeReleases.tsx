@@ -6,8 +6,7 @@ import { VideoEpisodeEntry, VideoRelease } from "types"
 import { DropdownSecondary } from "ui/components"
 import { buildFileUrl, formatDate, formatLanguageWithoutRegion, formatMinutes, pickByBrowserLanguage } from "utils"
 
-import { Row } from "./GameDetails/Row"
-import { LABEL_CLASSNAME } from "./GameDetails/styles"
+import { InfoRow } from "./InfoRow"
 
 const getEpisodeTitle = ({ episode }: VideoEpisodeEntry): string | undefined =>
   episode ? (pickByBrowserLanguage(episode.titles)?.text ?? episode.originalTitle) : undefined
@@ -25,7 +24,7 @@ type TracksTableProps = {
 
 const TracksTable = memo(({ label, columns, rows }: TracksTableProps) => (
   <div className="flex flex-col gap-2">
-    <span className={LABEL_CLASSNAME}>{label}</span>
+    <span className="text-2xs leading-4">{label}</span>
     <div className="overflow-x-auto rounded-lg border border-gray-300 bg-white">
       <table className="w-full text-left text-xs leading-4">
         <thead className="bg-gray-200 font-medium">
@@ -106,10 +105,10 @@ const ReleaseInfo = memo(({ t, release }: ReleaseInfoProps) => {
 
   return (
     <div className="flex flex-col gap-4">
-      <Row label={t("release")}>{release.name}</Row>
-      {release.date !== undefined && <Row label={t("releaseDate")}>{formatDate(release.date)}</Row>}
-      {release.duration !== undefined && <Row label={t("time")}>{formatMinutes(t, release.duration)}</Row>}
-      {stream && <Row label={t("video")}>{stream}</Row>}
+      <InfoRow label={t("release")}>{release.name}</InfoRow>
+      {release.date !== undefined && <InfoRow label={t("releaseDate")}>{formatDate(release.date)}</InfoRow>}
+      {release.duration !== undefined && <InfoRow label={t("time")}>{formatMinutes(t, release.duration)}</InfoRow>}
+      {stream && <InfoRow label={t("video")}>{stream}</InfoRow>}
       {release.audios.length > 0 && (
         <TracksTable
           label={t("audio")}

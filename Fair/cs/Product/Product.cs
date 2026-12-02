@@ -547,8 +547,8 @@ public static class ProductDefinition
 		[
 			Metadata(),
 			Uri(),
+			Localized(Token.DescriptionMinimal, FieldFlag.Multi, 1024),
 			Localized(Token.DescriptionMaximal, FieldFlag.Optional|FieldFlag.Multi),
-			//Localized(Token.DescriptionMinimal, FieldFlag.Multi, 1024),
 		];
 
 		return !eula ? fields : [.. fields, new(Token.EULA, FieldType.TextUtf8, FieldFlag.Optional, length: 65536)]; /// full text of EULA
@@ -832,4 +832,96 @@ public static class ProductDefinition
 	//																						new (Token.Source,  FieldType.StringAnsi, length: 32),
 	//																						new (Token.Value,   FieldType.StringAnsi, length: 128),
 	//																					]);
+
+	//public static readonly Field[] Software = [
+	//												new (Token.Metadata,
+	//												[
+	//													new (Token.Version, FieldType.StringUtf8, length: 16)
+	//												]),
+	//												new (Token.URI,         FieldType.URI, length: 1024),
+	//												new (Token.Tags,        FieldType.StringUtf8, FieldFlag.Optional, length: 128),
+	//												new (Token.UILanguages, flags : FieldFlag.Optional, fields:
+	//												[
+	//													new (Token.Language, flags: FieldFlag.Multi, type: FieldType.LanguageCode),
+	//												]),
+	//												new (Token.DescriptionMinimal, flags: FieldFlag.Multi, fields:
+	//												[
+	//													new (Token.Language,FieldType.LanguageCode, length: 8),
+	//													new (Token.Value,   FieldType.TextUtf8, length: 1024),
+	//												]),
+	//												new (Token.DescriptionMaximal, flags: FieldFlag.Multi, fields:
+	//												[
+	//													new (Token.Language,    FieldType.LanguageCode, length: 8),
+	//													new (Token.Value,       FieldType.TextUtf8, length: int.MaxValue),
+	//												]),
+	//												new (Token.Logo,                FieldType.FileId),
+	//												///new (Token.Logo16x16,			FieldType.FileId),
+	//												new (Token.LicenseType,         FieldType.StringUtf8, length: 256),
+	//												new (Token.LicensingDetailsUrl, FieldType.URL, FieldFlag.Optional, length: 256), /// a link to publisher website where various licensing details are described
+	//												new (Token.EULA,                FieldType.TextUtf8, length: 65536), /// full text of EULA
+	//												new (Token.Price,               FieldType.Money, FieldFlag.Optional), /// if  a price is fixed
+	//												new (Token.Art,
+	//												[
+	//													new (Token.Screenshot, flags: FieldFlag.Multi, fields:
+	//													[
+	//														new (Token.Id, FieldType.FileId),
+	//													]),
+	//													new (Token.Video, flags: FieldFlag.Optional|FieldFlag.Multi, fields:
+	//													[
+	//														new (Token.URI, FieldType.URI),
+	//													]),
+	//												]),
+	//												new (Token.Release, FieldType.StringUtf8, length: 16, flags: FieldFlag.Multi, fields: /// Any name that describes platform and functionality specifics
+	//												[
+	//													new (Token.Version, FieldType.StringUtf8, length: 16),
+	//													new (Token.Date,    FieldType.Date),
+
+	//													new (Token.Distributive, flags: FieldFlag.Multi, fields:		/// a form of distribution
+	//													[
+	//														new (Token.Type,    FieldType.DistributionType),			/// archive, exe/msi installer, torrent, rdn package etc.
+	//														new (Token.Source,  FieldType.URI,  flags: FieldFlag.Multi)	/// links
+	//													]),
+
+	//													new (Token.Requirements,
+	//													[
+	//														new (Token.Platform,
+	//														[
+	//															new (Token.Minimal,
+	//															[
+	//																new (Token.Hardware, flags: FieldFlag.Optional, fields:
+	//																[
+	//																	new (Token.CPU,             FieldType.StringAnsi,       FieldFlag.Optional),
+	//																	new (Token.GPU,             FieldType.StringAnsi,       FieldFlag.Optional),
+	//																	new (Token.NPU,             FieldType.StringAnsi,       FieldFlag.Optional),
+	//																	new (Token.RAM,             FieldType.StringAnsi,       FieldFlag.Optional),
+	//																	new (Token.HDD,             FieldType.StringAnsi,       FieldFlag.Optional),
+	//																]),
+	//																new (Token.Software, flags: FieldFlag.Optional, fields:
+	//																[
+	//																	new (Token.OS,              FieldType.StringAnsi),
+	//																	new (Token.Architecture,    FieldType.StringAnsi,       FieldFlag.Optional),
+	//																	new (Token.Version,         FieldType.StringAnsi,       FieldFlag.Optional),
+	//																])
+	//															]),
+	//															new (Token.Recommended, flags: FieldFlag.Optional, fields:
+	//															[
+	//																new (Token.Hardware, flags: FieldFlag.Optional, fields:
+	//																[
+	//																	new (Token.CPU,             FieldType.StringAnsi,       FieldFlag.Optional),
+	//																	new (Token.GPU,             FieldType.StringAnsi,       FieldFlag.Optional),
+	//																	new (Token.NPU,             FieldType.StringAnsi,       FieldFlag.Optional),
+	//																	new (Token.RAM,             FieldType.StringAnsi,       FieldFlag.Optional),
+	//																	new (Token.HDD,             FieldType.StringAnsi,       FieldFlag.Optional),
+	//																]),
+	//																new (Token.Software, flags: FieldFlag.Optional, fields:
+	//																[
+	//																	new (Token.OS,              FieldType.StringAnsi),
+	//																	new (Token.Architecture,    FieldType.StringAnsi,       FieldFlag.Optional),
+	//																	new (Token.Version,         FieldType.StringAnsi,       FieldFlag.Optional),
+	//																])
+	//															])
+	//														]),
+	//													]),
+	//												])
+	//											];
 }

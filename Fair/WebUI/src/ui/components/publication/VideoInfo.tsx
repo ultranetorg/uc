@@ -1,4 +1,4 @@
-import { memo, ReactNode, useMemo } from "react"
+import { memo, useMemo } from "react"
 import { TFunction } from "i18next"
 import { uniq } from "lodash"
 
@@ -10,28 +10,13 @@ import {
   formatCountryByBrowser,
   formatDate,
   formatLanguageByBrowser,
-  formatLanguageWithoutRegion,
   formatMinutes,
   formatMinutesRange,
   routes,
 } from "utils"
 
+import { InfoRow } from "./InfoRow"
 import { AuthorImageTitle } from "./SoftwareInfo/components"
-
-const LABEL_CLASSNAME = "w-28 shrink-0 text-2xs font-medium leading-4 sm:w-40"
-const VALUE_CLASSNAME = "min-w-0 text-2sm leading-5 wrap-break-word"
-
-type InfoRowProps = {
-  label: string
-  children: ReactNode
-}
-
-const InfoRow = ({ label, children }: InfoRowProps) => (
-  <div className="flex gap-3 py-1 sm:gap-6">
-    <span className={LABEL_CLASSNAME}>{label}:</span>
-    <span className={VALUE_CLASSNAME}>{children}</span>
-  </div>
-)
 
 export type VideoInfoProps = {
   t: TFunction
@@ -52,37 +37,27 @@ export const VideoInfo = memo(({ t, storeId, productOrPublication, fields, episo
 
   const quality = useMemo(() => uniq(releases.flatMap(x => x.video?.resolution ?? [])), [releases])
 
-  const audioLanguages = useMemo(() => uniq(releases.flatMap(x => x.audios.map(y => y.language))), [releases])
-
-  const subtitleLanguages = useMemo(() => uniq(releases.flatMap(x => x.subtitles.map(y => y.language))), [releases])
-
-  const languages = (values: string[]) => values.map(x => formatLanguageWithoutRegion(x, values)).join(", ")
-
   return (
     <div className="flex flex-col gap-4 rounded-lg border border-gray-300 bg-gray-100 p-4 sm:p-6">
       {/* Publisher (account with avatar) */}
-      <div className="flex items-center gap-3 py-1 sm:gap-6">
-        <span className={LABEL_CLASSNAME}>{t("publisher")}:</span>
+      <InfoRow label={t("publisher")} isCentered={true}>
         <LinkFullscreen className="min-w-0" to={routes.publisher(storeId, productOrPublication.authorId)}>
           <AuthorImageTitle title={productOrPublication.authorTitle} authorFileId={productOrPublication.authorLogoId} />
         </LinkFullscreen>
-      </div>
+      </InfoRow>
 
       {/* Ratings */}
       {"rating" in productOrPublication && productOrPublication.rating !== undefined && (
-        <div className="flex items-center gap-3 py-1 sm:gap-6">
-          <span className={LABEL_CLASSNAME}>{t("labels:rating")}</span>
-          <span className={`${VALUE_CLASSNAME} flex items-center gap-1 whitespace-nowrap`}>
-            {productOrPublication.rating > 0 ? (
-              <>
-                <span className="font-semibold">{formatAverageRating(productOrPublication.rating)}</span>
-                <SvgStarXxs className="fill-favorite" />
-              </>
-            ) : (
-              t("common:na")
-            )}
-          </span>
-        </div>
+        <InfoRow label={t("rating")} isCentered={true} valueClassName="flex items-center gap-1 whitespace-nowrap">
+          {productOrPublication.rating > 0 ? (
+            <>
+              <span className="font-semibold">{formatAverageRating(productOrPublication.rating)}</span>
+              <SvgStarXxs className="fill-favorite" />
+            </>
+          ) : (
+            t("common:na")
+          )}
+        </InfoRow>
       )}
 
       {fields.type && <InfoRow label={t("type")}>{fields.type}</InfoRow>}
