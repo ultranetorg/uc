@@ -303,6 +303,9 @@ Issue 2: https://app.notion.com/p/Anyone-can-create-an-account-with-God-key-and-
 **Direction:** Reject negative boost in `Valid` and check the signer's balance after charging it; remove the genesis-key exemption outside round 0 and forbid that key for accounts.
 
 #### B2. A member can be accused of double-voting by anyone, without a signature — **Critical** · Verified (the expulsion step: Likely)
+> Notes by @krs:  
+Issue: https://app.notion.com/p/Bug-allows-attacker-to-flag-any-member-as-forker-4254e2aecdb980f18385e2c32ca39221?v=1cb4e2aecdb980608e90000c6175ad16&source=copy_link
+
 **Where:** [Mcv.cs:347](../Net/Mcv/Mcv.cs#L347) (fork test) comes before [Mcv.cs:360](../Net/Mcv/Mcv.cs#L360) (membership) and [Mcv.cs:368](../Net/Mcv/Mcv.cs#L368) (signature); duplicates are recognised only by signature bytes ([Mcv.cs:321](../Net/Mcv/Mcv.cs#L321))
 **What:** When a second vote arrives for a generator that already voted in the round, the first vote is removed and the generator is added to `Forkers` — before the new vote's signature is looked at.
 **Abuse:** After member M's real vote has spread, an attacker sends any vote carrying M's id and 64 arbitrary signature bytes. Every node that sees it drops M's vote and proposes M as a violator ([Round.cs:310](../Net/Mcv/Round.cs#L310), [Round.cs:283](../Net/Mcv/Round.cs#L283)); with enough proposals M is removed from the member list ([Round.cs:491](../Net/Mcv/Round.cs#L491)). Even short of that, nodes now disagree about which votes count, so rounds fail. An honest member that restarts and re-votes is treated the same way.

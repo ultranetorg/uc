@@ -224,6 +224,9 @@ class Program
 		Console.WriteLine($"TOTAL TIME: {time}");
 
 		Reporter.Write("Result.xml");
+
+		// A node that aborted itself leaves a thread stuck joining itself, and that thread would keep the process alive.
+		Environment.Exit(Environment.ExitCode);
 	}
 
 	/// <summary>

@@ -79,7 +79,12 @@ abstract public class TestBase
 
 	protected static string Aor(ActionOnResult aor) => $"aor={aor.ToString().ToLower()}";
 
-	public virtual List<Os> CreateMinimalNetwork()
+	/// <summary>
+	/// Starts three nodes, U0..U2, each with two father keys as generators.
+	/// Genesis makes only Father0 (on U0) a member, so by default U1 and U2 do not vote.
+	/// </summary>
+	/// <param name="allMembers">Also make every other generator a member (see <see cref="MakeAllGeneratorsMembers"/>). Takes extra rounds.</param>
+	public virtual List<Os> CreateMinimalNetwork(bool allMembers = false)
 	{
 		List<Os> oses = [];
 
@@ -92,7 +97,57 @@ abstract public class TestBase
 
 		SyncAllPeering();
 
+		if(allMembers)
+			MakeAllGeneratorsMembers(oses);
+
 		return oses;
+	}
+
+	/// <summary>
+	/// Makes every generator in the nodes' memberships a member. A node declares candidacy by itself once its
+	/// generator has an account with at least <see cref="McvNet.DeclarationCost"/> energy, so this creates the
+	/// accounts, funds them from Father0 and then confirms transactions until all of them vote.
+	/// </summary>
+	protected void MakeAllGeneratorsMembers(List<Os> oses, int maxRounds = 100)
+	{
+		var generators = oses.SelectMany(os => GetNode(os).Settings.Mcv.Memberships.Select(m => (Os: os, Name: m.Generator)))
+							 .Where(i => i.Name != Net.Father0Name)
+							 .ToList();
+
+		foreach(var (os, name) in generators)
+		{
+			if(FindUser(name) == null)
+				UserCreate(os, name, os.Nexus.Vault.Find(name).Public);
+
+			// Twice the declaration cost: the declaration and the following votes need some energy too.
+			UtilityTransactionU2U(Oses[0], Net.Father0Id, Net.Father0Name, FindUser(name).Id, e: Net.DeclarationCost * 2);
+		}
+
+		// Rounds only advance while there is something to confirm, so keep a small transaction going until
+		// every generator has declared candidacy, joined the members and become a sender.
+		AutoId pinged = FindUser(generators.FirstOrDefault().Name ?? Net.Father0Name).Id;
+
+		for(int i = 0; !oses.All(IsMember); i++)
+		{
+			if(i >= maxRounds)
+				throw new Exception($"Not all generators became members after {maxRounds} transactions. Not members: {string.Join(", ", oses.Where(o => !IsMember(o)).Select(o => o.Name))}.");
+
+			UtilityTransactionU2U(Oses[0], Net.Father0Id, Net.Father0Name, pinged, e: 1);
+		}
+	}
+
+	/// <summary> True if every generator of the Os's node is in the next voting round's senders, i.e. the node accepts transactions as a member. </summary>
+	public bool IsMember(Os os)
+	{
+		McvNode node = GetNode(os);
+		Mcv mcv = node.Mcv;
+
+		lock(mcv.Lock)
+		{
+			var senders = mcv.NextVotingRound.Senders;
+
+			return node.Settings.Mcv.Memberships.All(m => m.GeneratorId != null && senders.Any(s => s.Generator == m.GeneratorId));
+		}
 	}
 
 	protected virtual void Configure(Os os, Xon args, McvNodeSettings settings) { }
