@@ -112,7 +112,7 @@ public abstract class Round : IBinarySerializable
 
 	public override string ToString()
 	{
-		return $"Id={Id}, Try={Try}, V/VoT/P={Votes.Count}({VotesOfTry.Count()}/{Payloads.Count()}), {(Confirmed ? "Confirmed, " : "")}Members={Members?.Count}, ConfirmedTime={ConsensusTime}, Hash={Hash?.ToHex()}";
+		return $"{nameof(Id)}={Id}, {nameof(Try)}={Try}, V/VoT/P={Votes.Count}({VotesOfTry.Count}/{Payloads.Count}, {nameof(Confirmed)}={Confirmed}, {nameof(Members)}={Members?.Count}, {nameof(ConsensusTime)}={ConsensusTime}, {nameof(Hash)}={Hash?.ToHex()}";
 	}
 
 	public void UpdateVoters()
@@ -724,7 +724,7 @@ public abstract class Round : IBinarySerializable
 
 		ConsensusTime			= reader.Read<Time>();
 		ConsensusOperationCost	= reader.Read7BitEncodedInt64();
-		OutworldTransactions		= reader.ReadList<OutworldTransaction>();
+		OutworldTransactions	= reader.ReadList<OutworldTransaction>();
 		IccTransactions			= reader.ReadOrderedDictionary(reader.ReadVirtual<IccpTransaction>,  reader.ReadASCII);
 	}
 

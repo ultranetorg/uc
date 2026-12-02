@@ -30,16 +30,16 @@ public static class Extentions
 
 		return s;
 	}
-
-	public static T NearestBy<T>(this IEnumerable<T> e, Func<T, PublicKey> by, PublicKey account, int nonce)
-	{
-		return e.MinBy(m => Cryptography.Hash(by(m).Bytes, [..account.Bytes, (byte)(nonce>>24), (byte)(nonce>>16), (byte)(nonce>>8), (byte)nonce]), Bytes.Comparer);
-	}
-
-	public static T NearestBy<T>(this IEnumerable<T> e, byte[] x, byte[] y, int nonce)
-	{
-		return e.MinBy(m => Cryptography.Hash([..x, ..y, (byte)(nonce>>24), (byte)(nonce>>16), (byte)(nonce>>8), (byte)nonce]), Bytes.Comparer);
-	}
+// 
+// 	public static T NearestBy<T>(this IEnumerable<T> e, Func<T, PublicKey> by, PublicKey account, int nonce)
+// 	{
+// 		return e.MinBy(m => Cryptography.Hash(by(m).Bytes, [..account.Bytes, (byte)(nonce>>24), (byte)(nonce>>16), (byte)(nonce>>8), (byte)nonce]), Bytes.Comparer);
+// 	}
+// 
+// 	public static T NearestBy<T>(this IEnumerable<T> e, byte[] x, byte[] y, int nonce)
+// 	{
+// 		return e.MinBy(m => Cryptography.Hash([..x, ..y, (byte)(nonce>>24), (byte)(nonce>>16), (byte)(nonce>>8), (byte)nonce]), Bytes.Comparer);
+// 	}
 
 	public static T NearestBy<T>(this IEnumerable<T> items, byte[] signature)
 	{
