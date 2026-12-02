@@ -127,17 +127,22 @@ abstract public class TestBase
 		// every generator has declared candidacy, joined the members and become a sender.
 		AutoId pinged = FindUser(generators.FirstOrDefault().Name ?? Net.Father0Name).Id;
 
-		for(int i = 0; !oses.All(IsMember); i++)
+		for(int i = 0; !oses.All(AreAllGeneratorsMembers); i++)
 		{
 			if(i >= maxRounds)
-				throw new Exception($"Not all generators became members after {maxRounds} transactions. Not members: {string.Join(", ", oses.Where(o => !IsMember(o)).Select(o => o.Name))}.");
+				throw new Exception($"Not all generators became members after {maxRounds} transactions. Not members: {string.Join(", ", oses.Where(o => !AreAllGeneratorsMembers(o)).Select(o => o.Name))}.");
 
 			UtilityTransactionU2U(Oses[0], Net.Father0Id, Net.Father0Name, pinged, e: 1);
 		}
 	}
 
-	/// <summary> True if every generator of the Os's node is in the next voting round's senders, i.e. the node accepts transactions as a member. </summary>
-	public bool IsMember(Os os)
+	/// <summary> True if any generator of the Os's node is in the next voting round's senders. That is the node's own check for accepting transactions as a member. </summary>
+	public bool IsMember(Os os) => CountMemberGenerators(os) > 0;
+
+	/// <summary> True if every generator of the Os's node is in the next voting round's senders. </summary>
+	public bool AreAllGeneratorsMembers(Os os) => CountMemberGenerators(os) == GetNode(os).Settings.Mcv.Memberships.Count;
+
+	int CountMemberGenerators(Os os)
 	{
 		McvNode node = GetNode(os);
 		Mcv mcv = node.Mcv;
@@ -146,7 +151,7 @@ abstract public class TestBase
 		{
 			var senders = mcv.NextVotingRound.Senders;
 
-			return node.Settings.Mcv.Memberships.All(m => m.GeneratorId != null && senders.Any(s => s.Generator == m.GeneratorId));
+			return node.Settings.Mcv.Memberships.Count(m => m.GeneratorId != null && senders.Any(s => s.Generator == m.GeneratorId));
 		}
 	}
 
@@ -282,6 +287,40 @@ abstract public class TestBase
 		{
 			return m.Users.Latest(name);
 		}
+	}
+
+	/// <summary>
+	/// Waits until the user's last confirmed nonce reaches <paramref name="nonce"/>, i.e. until their transaction with that nonce is executed.
+	/// Useful after sending a transaction that the usual helpers do not wait for, such as a raw one. Throws after <paramref name="timeout"/> (default 10 seconds).
+	/// </summary>
+	public User WaitForNonce(string username, int nonce, TimeSpan? timeout = null)
+	{
+		TimeSpan limit = timeout ?? TimeSpan.FromSeconds(10);
+		DateTime deadline = DateTime.UtcNow + limit;
+
+		while(true)
+		{
+			User u = FindUser(username);
+
+			if(u != null && u.LastNonce >= nonce)
+				return u;
+
+			if(DateTime.UtcNow > deadline)
+				throw new TimeoutException($"{username}'s transaction with nonce {nonce} was not confirmed within {limit}. Last nonce: {u?.LastNonce.ToString() ?? "no such user"}.");
+
+			Flow.Wait(100);
+		}
+	}
+
+	/// <summary>
+	/// Confirms <paramref name="count"/> transactions that change no test account: Father0 sends 1 energy to itself.
+	/// Rounds only advance while there is something to confirm, so use this to give a transaction you expect
+	/// to be rejected (or one accepted earlier) the chance to be executed before you check the result.
+	/// </summary>
+	public void ConfirmMoreRounds(int count = 2)
+	{
+		for(int i = 0; i < count; i++)
+			UtilityTransactionU2U(Oses[0], Net.Father0Id, Net.Father0Name, Net.Father0Id, e: 1);
 	}
 
 	protected static void Assert(bool condition, string failMessage = "Assertion failed.")

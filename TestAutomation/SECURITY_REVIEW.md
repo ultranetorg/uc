@@ -312,6 +312,10 @@ Issue: https://app.notion.com/p/Bug-allows-attacker-to-flag-any-member-as-forker
 **Direction:** Verify membership and signature first; require two validly signed, different votes as proof of a fork.
 
 #### B3. Transactions with an empty signature are treated as signed — **Critical** · Verified
+> Notes by @krs:  
+Issue: https://app.notion.com/p/Null-signature-can-cause-serious-issues-4294e2aecdb980d2a1b7f1f5350f4251?v=1cb4e2aecdb980608e90000c6175ad16&source=copy_link  
+✅Test Implemented (EmptySignatureTransaction.cs)
+
 **Where:** [Execution.cs:324](../Net/Mcv/Execution.cs#L324), [Transaction.cs:166](../Net/Mcv/Transaction.cs#L166), [McvPeering.cs:656](../Net/Mcv/McvPeering.cs#L656), [Extentions.cs:46](../Net/Extentions.cs#L46)
 **What:** The signature check is skipped when `Signature == null` ("means synchronization"), and a zero-length signature on the wire is read as null. Such a transaction for any existing user passes `Examine` and enters a member's pool.
 **Abuse:** (1) When the member next builds a vote, `NearestBy(null)` throws on the main thread and the node shuts itself down (B5) — one request per member stops the network. (2) A node synchronising from a hostile peer executes unsigned transactions for any account as genuine (C1).
