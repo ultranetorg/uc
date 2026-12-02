@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using System.Xml.Linq;
 
 namespace Uccs.Fair;
 
@@ -522,8 +523,6 @@ public static class ProductDefinition
 		return parse(definition, x.Nodes);
 	}
 
-	static Field Metadata() => new(Token.Metadata, [new(Token.Version, FieldType.StringUtf8, length: 16)]);
-
 	static Field Lang() => new(Token.Language, FieldType.LanguageCode, length: 8);
 
 	static Field Localized(Token name, FieldFlag flags, long length = int.MaxValue, FieldType type = FieldType.TextUtf8)
@@ -531,19 +530,12 @@ public static class ProductDefinition
 
 	static Field Uri(FieldFlag flag = FieldFlag.None) => new(Token.URI, FieldType.URI, flag, length: 1024);
 
-	/// an author, a studio, a developer, a publisher, an artist: a name and a page on the site, if there is one
-	static Field Party(Token name, FieldFlag flags)
-		=> new(name, flags: flags, fields: [
-												new (Token.Name,    FieldType.StringUtf8, length: 256),
-												Uri(FieldFlag.Optional),
-											]);
-
 	/// eula: add the full text of EULA after the license fields
 	static Field[] Common(bool eula = false)
 	{
 		Field[] fields =
 		[
-			Metadata(),
+			new(Token.Metadata, [new(Token.Version, FieldType.StringUtf8, length: 16)]),
 			Uri(),
 			Localized(Token.DescriptionMinimal, FieldFlag.Multi, 1024),
 			Localized(Token.DescriptionMaximal, FieldFlag.Optional|FieldFlag.Multi),
@@ -558,15 +550,6 @@ public static class ProductDefinition
 																						new (Token.Authority,   FieldType.StringAnsi, length: 16),
 																						new (Token.Value,       FieldType.StringAnsi, length: 16),
 																					]);
-
-	/// a person and what they did: crew, credits
-	static Field Credits(Token name, FieldFlag flags)
-		=> new(name, flags: flags, fields: [
-												new (Token.Role,    FieldType.StringAnsi, length: 32),
-												new (Token.Name,    FieldType.StringUtf8, length: 256),
-												Uri(FieldFlag.Optional),
-											]);
-
 	static Field Requirements(FieldFlag flags = FieldFlag.None)
 	{
 		Field[] requirement() => [
@@ -651,7 +634,11 @@ public static class ProductDefinition
 												new (Token.Subtitle,   FieldType.LanguageCode, FieldFlag.Optional|FieldFlag.Multi, length: 8),
 											]),
 											AgeRatings(),
-											Party(Token.Developer, FieldFlag.Multi),
+											new(Token.Developer, flags: FieldFlag.Multi, fields:
+											[
+												new (Token.Name, FieldType.StringUtf8, length: 256),
+												Uri(FieldFlag.Optional),
+											]),
 											new (Token.Logo,   FieldType.FileId),
 											new (Token.Cover,  FieldType.FileId, FieldFlag.Optional),
 											new (Token.Art,
@@ -677,21 +664,14 @@ public static class ProductDefinition
 											//new (Token.Players,      FieldType.Integer, FieldFlag.Optional), /// the maximum number of players if game not singleplayer
 										];
 
-	static Field Actors(FieldFlag flags)
-		=> new(Token.Cast, flags: flags, fields: [
-													new (Token.Name,        FieldType.StringUtf8, length: 256),
-													new (Token.Character,   FieldType.StringUtf8, FieldFlag.Optional, length: 256),
-													Uri(FieldFlag.Optional),
-												]);
-
 	static readonly Field[] Video = [
 											..Common(),
-											new (Token.Type, FieldType.StringAnsi, length: 16), /// Movie, Series, Miniseries, Short, Concert, Lecture, Clip
-											new (Token.ReleaseDate,       FieldType.Date), /// Premiere date
-											new (Token.OriginalLanguage,  FieldType.LanguageCode,  FieldFlag.Optional, length: 8), /// zxx for a silent film, empty for music video without voice.
-											new (Token.Country,           FieldType.StringAnsi,    FieldFlag.Multi, length: 4), /// ISO 3166-1 alpha-2, ISO 3166-3 for former countries (SUHH)
-											new (Token.Genre,             FieldType.StringUtf8,    FieldFlag.Multi, length: 64),
-											new (Token.Duration,          FieldType.Integer,       FieldFlag.Optional), /// minutes
+											new (Token.Type,				FieldType.StringAnsi,							length: 16), /// Movie, Series, Miniseries, Short, Concert, Lecture, Clip
+											new (Token.ReleaseDate,			FieldType.Date), /// Premiere date
+											new (Token.OriginalLanguage,	FieldType.LanguageCode,  FieldFlag.Optional,	length: 8), /// zxx for a silent film, empty for music video without voice.
+											new (Token.Country,				FieldType.StringAnsi,    FieldFlag.Multi,		length: 4), /// ISO 3166-1 alpha-2, ISO 3166-3 for former countries (SUHH)
+											new (Token.Genre,				FieldType.StringUtf8,    FieldFlag.Multi,		length: 64),
+											new (Token.Duration,			FieldType.Integer,       FieldFlag.Optional), /// minutes
 											AgeRatings(),
 											new (Token.OriginalPoster, FieldType.FileId),
 											new (Token.Poster, flags: FieldFlag.Optional|FieldFlag.Multi, fields:
@@ -754,78 +734,71 @@ public static class ProductDefinition
 											//Party(Token.Studio, FieldFlag.Optional|FieldFlag.Multi),
 											//Actors(FieldFlag.Optional|FieldFlag.Multi),
 											//Credits(Token.Crew, FieldFlag.Multi),
+											//Franchise()
 										];
 
 	static readonly Field[] Music = [
 											..Common(),
-											Party(Token.Artist, FieldFlag.Multi),
-											new (Token.Cover,    FieldType.FileId),
-											new (Token.Genre,    FieldType.StringUtf8, FieldFlag.Multi, length: 64),
-											new (Token.Type,     FieldType.StringAnsi, length: 16), /// Album, EP, Single, Compilation, Soundtrack, Live
-											new (Token.Release,  FieldType.StringUtf8, length: 64, flags: FieldFlag.Multi, fields: /// Original, 2011 Remaster, Deluxe Edition, Japan edition
-											[
-												new (Token.Cover,          FieldType.FileId, FieldFlag.Optional), /// if differs from the cover of the album
-												//Localized(Token.DescriptionMinimal, FieldFlag.Optional|FieldFlag.Multi, 1024),
-												Localized(Token.DescriptionMaximal, FieldFlag.Optional|FieldFlag.Multi),
-												new (Token.Date,           FieldType.Date),
-												new (Token.Barcode,        FieldType.StringAnsi, FieldFlag.Optional|FieldFlag.Multi, length: 16), /// UPC/EAN
-												new (Token.Label,          FieldType.StringUtf8, FieldFlag.Optional, length: 256),
-												new (Token.CatalogNumber,  FieldType.StringUtf8, FieldFlag.Optional, length: 64),
-												new (Token.Studio,         FieldType.StringUtf8, FieldFlag.Optional, length: 256),
-												new (Token.Track, flags: FieldFlag.Multi, fields:
-												[
-													new (Token.Disc,              FieldType.Integer),
-													new (Token.Number,            FieldType.Integer),
-													new (Token.Title,             FieldType.StringUtf8, length: 256),
-													new (Token.Duration,          FieldType.Integer), /// seconds
-													new (Token.RecordedDate,      FieldType.Date, FieldFlag.Optional),
-													Credits(Token.Credit, FieldFlag.Optional|FieldFlag.Multi), /// if differ from the artists of the album
-													new (Token.ISRC,              FieldType.StringAnsi, FieldFlag.Optional, length: 15),
-													new (Token.OriginalLanguage,  FieldType.LanguageCode, FieldFlag.Optional|FieldFlag.Multi, length: 8), /// empty for instrumental tracks
-													Localized(Token.Lyrics, FieldFlag.Optional|FieldFlag.Multi), /// the original and translations
-													new (Token.Genre,             FieldType.StringUtf8, FieldFlag.Optional|FieldFlag.Multi, length: 64), /// if differ from the genres of the album
-													new (Token.Explicit,          FieldType.Boolean),
-												]),
-												new (Token.Distributive, FieldType.URI, FieldFlag.Multi, length: 1024), /// links to files
-											]),
+											//Party(Token.Artist, FieldFlag.Multi),
+											//new (Token.Cover,    FieldType.FileId),
+											//new (Token.Genre,    FieldType.StringUtf8, FieldFlag.Multi, length: 64),
+											//new (Token.Type,     FieldType.StringAnsi, length: 16), /// Album, EP, Single, Compilation, Soundtrack, Live
+											//new (Token.Release,  FieldType.StringUtf8, length: 64, flags: FieldFlag.Multi, fields: /// Original, 2011 Remaster, Deluxe Edition, Japan edition
+											//[
+											//	new (Token.Cover,          FieldType.FileId, FieldFlag.Optional), /// if differs from the cover of the album
+											//	//Localized(Token.DescriptionMinimal, FieldFlag.Optional|FieldFlag.Multi, 1024),
+											//	Localized(Token.DescriptionMaximal, FieldFlag.Optional|FieldFlag.Multi),
+											//	new (Token.Date,           FieldType.Date),
+											//	new (Token.Barcode,        FieldType.StringAnsi, FieldFlag.Optional|FieldFlag.Multi, length: 16), /// UPC/EAN
+											//	new (Token.Label,          FieldType.StringUtf8, FieldFlag.Optional, length: 256),
+											//	new (Token.CatalogNumber,  FieldType.StringUtf8, FieldFlag.Optional, length: 64),
+											//	new (Token.Studio,         FieldType.StringUtf8, FieldFlag.Optional, length: 256),
+											//	new (Token.Track, flags: FieldFlag.Multi, fields:
+											//	[
+											//		new (Token.Disc,              FieldType.Integer),
+											//		new (Token.Number,            FieldType.Integer),
+											//		new (Token.Title,             FieldType.StringUtf8, length: 256),
+											//		new (Token.Duration,          FieldType.Integer), /// seconds
+											//		new (Token.RecordedDate,      FieldType.Date, FieldFlag.Optional),
+											//		Credits(Token.Credit, FieldFlag.Optional|FieldFlag.Multi), /// if differ from the artists of the album
+											//		new (Token.ISRC,              FieldType.StringAnsi, FieldFlag.Optional, length: 15),
+											//		new (Token.OriginalLanguage,  FieldType.LanguageCode, FieldFlag.Optional|FieldFlag.Multi, length: 8), /// empty for instrumental tracks
+											//		Localized(Token.Lyrics, FieldFlag.Optional|FieldFlag.Multi), /// the original and translations
+											//		new (Token.Genre,             FieldType.StringUtf8, FieldFlag.Optional|FieldFlag.Multi, length: 64), /// if differ from the genres of the album
+											//		new (Token.Explicit,          FieldType.Boolean),
+											//	]),
+											//	new (Token.Distributive, FieldType.URI, FieldFlag.Multi, length: 1024), /// links to files
+											//]),
 										];
 
 	static readonly Field[] Book = [
 											..Common(),
-											new (Token.OriginalLanguage,    FieldType.LanguageCode, length: 8),
-											Party(Token.Author, FieldFlag.Multi),
-											new (Token.Series, flags: FieldFlag.Optional|FieldFlag.Multi, fields:
-											[
-												Localized(Token.Name, FieldFlag.Multi, 256, FieldType.StringUtf8),
-												new (Token.Number,  FieldType.StringUtf8, FieldFlag.Optional, length: 16), /// a string: there are "0" (prequel) and "2.5"
-											]),
-											new (Token.ReleaseDate,         FieldType.Date, FieldFlag.Optional), /// the date of the first publication
-											new (Token.Genre,               FieldType.StringUtf8, FieldFlag.Multi, length: 64),
-											AgeRatings(),
-											new (Token.Cover,               FieldType.FileId),
-											new (Token.Release, FieldType.StringUtf8, length: 64, flags: FieldFlag.Multi, fields: /// an edition: a publisher and a year, an audiobook, ...
-											[
-												new (Token.Type,        FieldType.StringAnsi, length: 16), /// Ebook, Audiobook, Scan
-												Lang(), /// the language of the edition, i.e. of the translation
-												Credits(Token.Credit,   FieldFlag.Optional|FieldFlag.Multi), /// translator, editor, illustrator, narrator
-												new (Token.Publisher,   FieldType.StringUtf8, FieldFlag.Optional, length: 256),
-												new (Token.Date,        FieldType.Date, FieldFlag.Optional),
-												new (Token.ISBN,        FieldType.StringAnsi, FieldFlag.Optional, length: 13),
-												new (Token.Pages,       FieldType.Integer, FieldFlag.Optional),
-												new (Token.Duration,    FieldType.Integer, FieldFlag.Optional), /// minutes, audiobooks only
-												new (Token.Cover,       FieldType.FileId, FieldFlag.Optional), /// if differs from the cover of the book
-												new (Token.Preview,     FieldType.FileId, FieldFlag.Optional),
-												new (Token.Distributive, FieldType.URI, FieldFlag.Multi, length: 1024), /// links to files
-											]),
+											//new (Token.OriginalLanguage,    FieldType.LanguageCode, length: 8),
+											//Party(Token.Author, FieldFlag.Multi),
+											//new (Token.Series, flags: FieldFlag.Optional|FieldFlag.Multi, fields:
+											//[
+											//	Localized(Token.Name, FieldFlag.Multi, 256, FieldType.StringUtf8),
+											//	new (Token.Number,  FieldType.StringUtf8, FieldFlag.Optional, length: 16), /// a string: there are "0" (prequel) and "2.5"
+											//]),
+											//new (Token.ReleaseDate,         FieldType.Date, FieldFlag.Optional), /// the date of the first publication
+											//new (Token.Genre,               FieldType.StringUtf8, FieldFlag.Multi, length: 64),
+											//AgeRatings(),
+											//new (Token.Cover,               FieldType.FileId),
+											//new (Token.Release, FieldType.StringUtf8, length: 64, flags: FieldFlag.Multi, fields: /// an edition: a publisher and a year, an audiobook, ...
+											//[
+											//	new (Token.Type,        FieldType.StringAnsi, length: 16), /// Ebook, Audiobook, Scan
+											//	Lang(), /// the language of the edition, i.e. of the translation
+											//	Credits(Token.Credit,   FieldFlag.Optional|FieldFlag.Multi), /// translator, editor, illustrator, narrator
+											//	new (Token.Publisher,   FieldType.StringUtf8, FieldFlag.Optional, length: 256),
+											//	new (Token.Date,        FieldType.Date, FieldFlag.Optional),
+											//	new (Token.ISBN,        FieldType.StringAnsi, FieldFlag.Optional, length: 13),
+											//	new (Token.Pages,       FieldType.Integer, FieldFlag.Optional),
+											//	new (Token.Duration,    FieldType.Integer, FieldFlag.Optional), /// minutes, audiobooks only
+											//	new (Token.Cover,       FieldType.FileId, FieldFlag.Optional), /// if differs from the cover of the book
+											//	new (Token.Preview,     FieldType.FileId, FieldFlag.Optional),
+											//	new (Token.Distributive, FieldType.URI, FieldFlag.Multi, length: 1024), /// links to files
+											//]),
 										];
-
-	//static Field Franchise() => new(Token.Franchise, flags: FieldFlag.Optional | FieldFlag.Multi, fields: [Localized(Token.Name, FieldFlag.Multi, 256, FieldType.StringUtf8)]);
-
-	//static Field ExternalIds()
-	//	=> new(Token.ExternalId, flags: FieldFlag.Optional | FieldFlag.Multi, fields: [
-	//																						new (Token.Source,  FieldType.StringAnsi, length: 32),
-	//																						new (Token.Value,   FieldType.StringAnsi, length: 128),
-	//																					]);
 
 	//public static readonly Field[] Software = [
 	//												new (Token.Metadata,

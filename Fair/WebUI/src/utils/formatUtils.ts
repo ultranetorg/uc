@@ -28,14 +28,15 @@ export const formatLanguageByBrowser = (language: string): string => {
 
 export const formatUiLanguages = (languages: string[]): string => languages.map(formatLanguageByBrowser).join(", ")
 
-/** "English" instead of "American English"; the region is kept only if the list has several variants of the language */
 export const formatLanguageWithoutRegion = (language: string, languages: readonly string[] = []): string => {
   const base = (x: string): string => x.split(/[-_]/)[0].toLowerCase()
   const hasOtherVariants = languages.some(x => base(x) === base(language) && x.toLowerCase() !== language.toLowerCase())
   return formatLanguageByBrowser(hasOtherVariants ? language : base(language))
 }
 
-/** ISO 3166-1 alpha-2 code to a country name; any other code (e.g. a former country) is returned as is */
+export const formatUiLanguagesWithoutRegion = (languages: string[]): string =>
+  languages.map(x => formatLanguageWithoutRegion(x, languages)).join(", ")
+
 export const formatCountryByBrowser = (country: string): string => {
   const locale = navigator.language
   try {
@@ -65,7 +66,6 @@ export const formatMinutesRange = (t: TFunction, from: number, to: number): stri
   return to < 60 ? `${from}–${formatMinutes(t, to)}` : `${formatMinutes(t, from)} – ${formatMinutes(t, to)}`
 }
 
-/** S01E02, or E02 if the series has no seasons */
 export const formatEpisodeNumber = ({ season, number }: { season?: number; number: number }): string =>
   `${season !== undefined ? `S${String(season).padStart(2, "0")}` : ""}E${String(number).padStart(2, "0")}`
 

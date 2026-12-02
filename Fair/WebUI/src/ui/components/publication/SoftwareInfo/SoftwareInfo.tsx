@@ -9,7 +9,7 @@ import {
   formatDate,
   formatAverageRating,
   formatSupportedPlatforms,
-  formatUiLanguages,
+  formatUiLanguagesWithoutRegion,
   getValue,
   nameEq,
   routes,
@@ -203,7 +203,7 @@ export const SoftwareInfo = memo(
         {languages && languages.length > 0 && (
           <div className="flex flex-col gap-2">
             <span className={LABEL_CLASSNAME}>{languagesLabel}</span>
-            <span className="text-2sm leading-5 font-medium">{formatUiLanguages(languages)}</span>
+            <span className="text-2sm leading-5 font-medium">{formatUiLanguagesWithoutRegion(languages)}</span>
           </div>
         )}
 

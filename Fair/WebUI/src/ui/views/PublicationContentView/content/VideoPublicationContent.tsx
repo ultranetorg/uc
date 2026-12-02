@@ -59,24 +59,26 @@ export const VideoPublicationContent = memo(
 
     return (
       <>
-        {/* Left column: poster + download buttons */}
-        <div className="flex h-fit w-full flex-col gap-4 rounded-lg border border-gray-300 bg-gray-100 p-4 sm:p-6 lg:w-87.5 lg:shrink-0">
-          <div className="flex h-96 items-center justify-center overflow-hidden rounded-lg bg-gray-200 sm:h-112.5">
-            {posterSrc ? (
-              <img src={posterSrc} alt={productOrPublication.title} className="size-full object-cover" />
-            ) : (
-              <div className="size-full bg-gray-300" />
+        {/* Left column: poster + download buttons + site link button */}
+        <div className="flex flex-col gap-6">
+          <div className="flex h-fit w-full flex-col gap-4 rounded-lg border border-gray-300 bg-gray-100 p-4 sm:p-6 lg:w-87.5 lg:shrink-0">
+            <div className="flex h-96 items-center justify-center overflow-hidden rounded-lg bg-gray-200 sm:h-112.5">
+              {posterSrc ? (
+                <img src={posterSrc} alt={productOrPublication.title} className="size-full object-cover" />
+              ) : (
+                <div className="size-full bg-gray-300" />
+              )}
+            </div>
+
+            {activeRelease && activeRelease.sources.length > 0 && (
+              <div className="flex flex-col gap-4">
+                <DownloadLinks links={getLinks("rdn")} label={t("downloadFromRdn")} />
+                <DownloadLinks links={getLinks("torrent")} label={t("downloadFromTorrent")} />
+                <DownloadLinks links={getLinks("ipfs")} label={t("downloadFromIpfs")} />
+                <DownloadLinks links={getLinks("web")} label={t("downloadFromWeb")} />
+              </div>
             )}
           </div>
-
-          {activeRelease && activeRelease.sources.length > 0 && (
-            <div className="flex flex-col gap-4">
-              <DownloadLinks links={getLinks("rdn")} label={t("downloadFromRdn")} />
-              <DownloadLinks links={getLinks("torrent")} label={t("downloadFromTorrent")} />
-              <DownloadLinks links={getLinks("ipfs")} label={t("downloadFromIpfs")} />
-              <DownloadLinks links={getLinks("web")} label={t("downloadFromWeb")} />
-            </div>
-          )}
 
           {officialSite && <StoreLink to={officialSite} label={t("common:officialSite")} className="capitalize" />}
         </div>
