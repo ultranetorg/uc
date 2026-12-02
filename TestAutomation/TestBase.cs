@@ -279,6 +279,35 @@ abstract public class TestBase
 		return t;
 	}
 
+	/// <summary>
+	/// Sends operations once and waits until the transaction is either confirmed or has failed, then returns it.
+	/// Use it when either outcome is possible and you want to check which one happened: `NetExec` with a command
+	/// string returns the operation rather than the transaction, and the overloads above wait for one outcome only.
+	/// </summary>
+	public TransactionApe TransactUntilSettled(Os os, IEnumerable<Operation> operations, string username)
+	{
+		var t = new TransactApc
+		{
+			Operations = operations,
+			User = username,
+			ActionOnResult = ActionOnResult.CancelOnFailure
+		}
+		.Execute(GetNode(os), null, null, Flow) as TransactionApe;
+
+		byte[] tag = t.Tag;
+
+		while(t.Status != TransactionStatus.Confirmed && t.Status != TransactionStatus.FailedOrNotFound)
+		{
+			Flow.Wait(100);
+			t = new OutgoingTransactionApc { Tag = tag }.Execute(GetNode(os), null, null, Flow) as TransactionApe;
+		}
+
+		while(Group.Oses.SelectMany(i => i.Nodes).Where(i => i.Net == Net && i.Mcv != null && i.Peering.Synchronization == Synchronization.Synchronized).DistinctBy(i => i.Mcv.LastConfirmedRound.Id).Count() != 1)
+			Flow.Wait(10);
+
+		return t;
+	}
+
 	public User FindUser(string name)
 	{
 		var m = Oses[0].FindNode<McvNode>().Mcv;
