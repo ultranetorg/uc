@@ -295,7 +295,8 @@ Issue: https://app.notion.com/p/Ignoring-authorization-request-results-4234e2aec
 #### B1. Energy can be created out of nothing, in two ways — **Critical** · Verified
 > Notes by @krs:  
 Issue 1: https://app.notion.com/p/Minting-energy-using-negative-boost-4234e2aecdb980b4a7efce5acb32c69b?v=1cb4e2aecdb980608e90000c6175ad16&source=copy_link  
-Issue 2: https://app.notion.com/p/Anyone-can-create-an-account-with-God-key-and-mint-energy-4244e2aecdb980c29fb8ff79c1862d67?v=1cb4e2aecdb980608e90000c6175ad16&source=copy_link
+Issue 2: https://app.notion.com/p/Anyone-can-create-an-account-with-God-key-and-mint-energy-4244e2aecdb980c29fb8ff79c1862d67?v=1cb4e2aecdb980608e90000c6175ad16&source=copy_link  
+✅Tests implemented (Boost.cs, GodKeyTransfer.cs)
 
 **Where:** negative boost: [Round.cs:379](../Net/Mcv/Round.cs#L379), [Round.cs:389](../Net/Mcv/Round.cs#L389), validity check [Transaction.cs:44](../Net/Mcv/Transaction.cs#L44); genesis-key exemption: [UtilityTransfer.cs:97](../Net/Mcv/UtilityTransfer.cs#L97), [Mcv.cs:45](../Net/Mcv/Mcv.cs#L45), [UserCreation.cs:34](../Net/User/UserCreation.cs#L34)
 **What:** (a) `Boost` is a signed number read from the transaction. Execution does `u.Energy -= t.Boost` and nothing checks its sign or the resulting balance (the signer is not put on the "spenders" list that is checked for negative balances). (b) `UtilityTransfer` does not deduct energy from the source when the signer's key equals the genesis ("God") key: `if(User.Key != Mcv.God.Puplic) { s.Energy -= Energy; … }` — but the receiver is still credited. That key's private half is a constant in the source (`[1, 0, 0, …]`), and nothing stops an account from being created with it.
@@ -304,7 +305,8 @@ Issue 2: https://app.notion.com/p/Anyone-can-create-an-account-with-God-key-and-
 
 #### B2. A member can be accused of double-voting by anyone, without a signature — **Critical** · Verified (the expulsion step: Likely)
 > Notes by @krs:  
-Issue: https://app.notion.com/p/Bug-allows-attacker-to-flag-any-member-as-forker-4254e2aecdb980f18385e2c32ca39221?v=1cb4e2aecdb980608e90000c6175ad16&source=copy_link
+Issue: https://app.notion.com/p/Bug-allows-attacker-to-flag-any-member-as-forker-4254e2aecdb980f18385e2c32ca39221?v=1cb4e2aecdb980608e90000c6175ad16&source=copy_link  
+✅Test Implemented (ForgedForkVote.cs)
 
 **Where:** [Mcv.cs:347](../Net/Mcv/Mcv.cs#L347) (fork test) comes before [Mcv.cs:360](../Net/Mcv/Mcv.cs#L360) (membership) and [Mcv.cs:368](../Net/Mcv/Mcv.cs#L368) (signature); duplicates are recognised only by signature bytes ([Mcv.cs:321](../Net/Mcv/Mcv.cs#L321))
 **What:** When a second vote arrives for a generator that already voted in the round, the first vote is removed and the generator is added to `Forkers` — before the new vote's signature is looked at.
