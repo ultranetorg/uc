@@ -5,16 +5,38 @@ using NBitcoin.Secp256k1;
 
 namespace Uccs.Net;
 
-public class SecretKey
+public enum SigningFeatures
+{
+	None = 0,
+	Deterministic
+}
+
+public enum SignatureAlgorithm : byte
+{
+	None = 0,
+	Secp256k1
+}
+
+public interface ISecretKey
+{
+	SignatureAlgorithm	SignatureAlgorithm => SignatureAlgorithm.Secp256k1;
+	PublicKey			Public { get; }
+	byte[]				Sign(byte[] hash, SigningFeatures features);
+}
+
+public class SecretKey : ISecretKey
 {
 	readonly ECPrivKey				Private;
 	PublicKey						_Public;
 
 	public byte[]					Secret { get; protected set; }
-	public PublicKey				Puplic => _Public ??= new PublicKey(Private.CreateXOnlyPubKey().ToBytes(), Tag);
+	public PublicKey				Public => _Public ??= new PublicKey(Private.CreateXOnlyPubKey().ToBytes(), Tag);
 	public string					Tag { get; protected set; }
 			
-	readonly BIP340NonceFunction	Deterministic = new BIP340NonceFunction(new byte[32]);
+	readonly BIP340NonceFunction	Deterministic = new (new byte[32]);
+
+	public virtual int				SignatureLength => 64;
+	public static readonly byte[]	ZeroSignature = new byte[1 + 64];
 
 	public SecretKey(byte[] secret, string tag = null)
 	{
@@ -41,12 +63,12 @@ public class SecretKey
 		return s.ToBytes();
 	}
 
-	public static bool Verify(byte[] publickey,  byte[] signature, byte[] hash)
+	public static bool Verify(PublicKey publickey,  byte[] signature, byte[] hash)
 	{
 		if(!SecpSchnorrSignature.TryCreate(signature, out var s))
 			return false;
 
-		return ECXOnlyPubKey.Create(publickey).SigVerifyBIP340(s, hash);
+		return ECXOnlyPubKey.Create(publickey.Bytes).SigVerifyBIP340(s, hash);
 	}
 
 	public override string ToString()

@@ -159,7 +159,7 @@ public class Vote : IBinarySerializable
 	{
 		writer.Write7BitEncodedInt(RoundId);
 		writer.Write(Generator);
-		writer.Write(Signature);
+		writer.WriteBytes(Signature);
 		writer.WriteBytes(RawPayload);
 	}
 
@@ -167,7 +167,7 @@ public class Vote : IBinarySerializable
 	{
 		RoundId		= reader.Read7BitEncodedInt();
 		Generator	= reader.Read<AutoId>();
-		Signature	= reader.ReadSignature();
+		Signature	= reader.ReadBytes();
 		_RawPayload	= reader.ReadBytes();
 	}
 

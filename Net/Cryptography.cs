@@ -6,12 +6,6 @@ using Org.BouncyCastle.Security;
 
 namespace Uccs.Net;
 
-public enum SigningFeatures
-{
-	None = 0,
-	Deterministic
-}
-
 public abstract class Cryptography
 {
 	public static readonly Cryptography		No = new NoCryptography();
@@ -19,14 +13,13 @@ public abstract class Cryptography
 	public static readonly Cryptography		Iccp = new IccpCryptography();
 
 	public const int						HashLength = 32;
-	public const int						SignatureLength = 64;
 	public const int						SignatureLengthMaximum = 4096;
 	public const int						PrivateKeyLength = 32;
 	public const int						PasswordSaltLength = 16;
-	public virtual byte[]					ZeroSignature => new byte[SignatureLength];
+	//public virtual byte[]					ZeroSignature => new byte[SignatureLength];
 	public virtual byte[]					ZeroHash  => new byte[HashLength];
 
-	public abstract byte[]					Sign(SecretKey key, byte[] hash, SigningFeatures deterministic);
+	public abstract byte[]					Sign(ISecretKey key, byte[] hash, SigningFeatures deterministic);
 	public abstract bool					Verify(PublicKey key, byte[] hash, byte[] signature);
     public abstract byte[]					HashifyPassword(string password, byte[] salt);
 
@@ -141,28 +134,28 @@ public abstract class Cryptography
 
 public class NoCryptography : Cryptography
 {
-	public override CryptographyType Type => CryptographyType.No;
+	public override CryptographyType	Type => CryptographyType.No;
 
-	public override byte[] Sign(SecretKey k, byte[] h, SigningFeatures deterministic)
+	public override byte[] Sign(ISecretKey k, byte[] h, SigningFeatures deterministic)
 	{
-		var s = new byte[SignatureLength];
+		var s = new byte[1 + 32 + 32];
 
 		if(deterministic.HasFlag(SigningFeatures.Deterministic))
-			Array.Copy(h, 0, s, 0, h.Length);
+			Array.Copy(h, 0, s, 1, h.Length);
 		else
 		{	
-			Array.Copy(h, 0, s, 0, h.Length/2);
-			Random.NextBytes(s, h.Length/2, h.Length/2);
+			Array.Copy(h, 0, s, 1, h.Length/2);
+			Random.NextBytes(s, 1 + h.Length/2, h.Length/2);
 		}
 
-		Array.Copy(k.Puplic.Bytes, 0, s, 32, k.Puplic.Bytes.Length);
+		Array.Copy(k.Public.Bytes, 0, s, 1 + 32, k.Public.Bytes.Length);
 
 		return s;
 	}
 
 	public override bool Verify(PublicKey key, byte[] hash, byte[] signature)
 	{
-		return Bytes.EqualityComparer.Equals(hash.AsSpan(0, 16), signature.AsSpan(0, 16)) && Bytes.EqualityComparer.Equals(key.Bytes, signature.AsSpan(32, 32));
+		return Bytes.EqualityComparer.Equals(hash.AsSpan(0, 16), signature.AsSpan(1, 16)) && Bytes.EqualityComparer.Equals(key.Bytes, signature.AsSpan(1 + 32, 32));
 	}
 
 	public override byte[] HashifyPassword(string password, byte[] salt)
@@ -173,25 +166,30 @@ public class NoCryptography : Cryptography
 
 public class McvCryptography : Cryptography
 {
-	public override CryptographyType Type => CryptographyType.Mcv;
-	static readonly Argon2Parameters Parameters =	new Argon2Parameters
-													{
+	public override CryptographyType	Type => CryptographyType.Mcv;
+	static readonly Argon2Parameters	Parameters = new()
+													 {
 														MemorySize = 1024 * 1024,
 														NumberOfPasses = 4,
 														DegreeOfParallelism = 1
-														
-													};
+													 };
 
 	static readonly PasswordBasedKeyDerivationAlgorithm Kdf =  PasswordBasedKeyDerivationAlgorithm.Argon2id(Parameters);
 
-	public override byte[] Sign(SecretKey k, byte[] h, SigningFeatures deterministic)
+	public override byte[] Sign(ISecretKey k, byte[] h, SigningFeatures deterministic)
 	{
-		return k.Sign(h, deterministic);
+		return [(byte)SignatureAlgorithm.Secp256k1, ..k.Sign(h, deterministic)];
 	}
 
 	public override bool Verify(PublicKey key, byte[] hash, byte[] signature)
 	{
-		return SecretKey.Verify(key.Bytes, signature, hash);
+		switch((SignatureAlgorithm)signature[0])
+		{
+			case SignatureAlgorithm.Secp256k1:
+				return SecretKey.Verify(key, signature[1..], hash);
+			default:
+				return false;
+		}
 	}
 
 	public override byte[] HashifyPassword(string password, byte[] salt)
@@ -199,7 +197,7 @@ public class McvCryptography : Cryptography
         int maxByteCount = Encoding.UTF8.GetMaxByteCount(password.Length);
         Span<byte> passwordBytes = stackalloc byte[maxByteCount];
         int actualBytes	= Encoding.UTF8.GetBytes(password, passwordBytes);
-        Span<byte> cleanPasswordBytes = passwordBytes.Slice(0, actualBytes);
+        var cleanPasswordBytes = passwordBytes.Slice(0, actualBytes);
 
         byte[] derivedKey = new byte[HashLength];
 

@@ -15,7 +15,7 @@ public class TransferRequestIcca : IccpArgumentation
 	public override void Read(Reader reader)
 	{
 		Hash		= reader.ReadBytes(Cryptography.HashLength);
-		Signature	= reader.ReadBytes(Cryptography.SignatureLength);
+		Signature	= reader.ReadBytes();
 		//Peers		= reader.ReadArray<Endpoint>();
  		///Operations	= reader.ReadArray(() => {
  		///										var o = Net.Constructor.Construct(typeof(Operation), reader.ReadUInt32()) as Operation;
@@ -28,7 +28,7 @@ public class TransferRequestIcca : IccpArgumentation
 	public override void Write(Writer writer)
 	{
 		writer.Write(Hash);
-		writer.Write(Signature);
+		writer.WriteBytes(Signature);
 		//writer.Write(Peers);
 		///writer.Write(Operations, i =>	{
 		///									writer.Write(Net.Constructor.TypeToCode(i.GetType())); 

@@ -23,10 +23,10 @@ public class SecretKeyTests
 		var sd = Cryptography.Mcv.Sign(k, h, SigningFeatures.Deterministic);
 
 
-		Assert.True(k.Puplic == PublicKey.Parse(k.Puplic.ToString()));
-		Assert.True(Cryptography.Mcv.Verify(k.Puplic, h, s));
-		Assert.True(Cryptography.Mcv.Verify(k.Puplic, h, sd));
-		Assert.False(Cryptography.Mcv.Verify(kk.Puplic, h, s));
+		Assert.True(k.Public == PublicKey.Parse(k.Public.ToString()));
+		Assert.True(Cryptography.Mcv.Verify(k.Public, h, s));
+		Assert.True(Cryptography.Mcv.Verify(k.Public, h, sd));
+		Assert.False(Cryptography.Mcv.Verify(kk.Public, h, s));
 					
 		var v = new Vault(Zone.Test, new VaultSettings{}, new Flow());
 

@@ -59,7 +59,7 @@ public class WalletKey : IBinarySerializable
 {
 	public string						Alias { get; set; } 
 	public SecretKey					Secret { get; set; }
-	public PublicKey					Public  => Secret.Puplic;
+	public PublicKey					Public  => Secret.Public;
 	public List<Authentication>			Authentications = [];
 	public Wallet						Wallet;
 	public List<Authentication>			PendingAuthentications = [];

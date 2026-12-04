@@ -630,7 +630,7 @@ public abstract class McvPeering : HomoPeering
 						var pp = r.Target.Previous;
 									
 						var cs = new CountStream();
-						v.Signature = Net.Cryptography.ZeroSignature;
+						v.Signature = SecretKey.ZeroSignature;
 						v.Write(new Writer(cs, Constructor));
 						v.RawPayload = null;
 	
