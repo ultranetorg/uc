@@ -20,6 +20,7 @@ public abstract class Cryptography
 
 	public const int						HashLength = 32;
 	public const int						SignatureLength = 64;
+	public const int						SignatureLengthMaximum = 4096;
 	public const int						PrivateKeyLength = 32;
 	public const int						PasswordSaltLength = 16;
 	public virtual byte[]					ZeroSignature => new byte[SignatureLength];

@@ -46,6 +46,7 @@ public class Transaction : IBinarySerializable
 				Bonus >= 0 &&
 				Nonce >= 0 &&
 				Expiration > 0 &&
+				Signature != null && Signature.Length > 0 && Signature.Length <= Cryptography.SignatureLengthMaximum &&
 				(Tag == null || Tag.Length <= TagLengthMaximum) &&
 				(Pow == null || Pow.Length == McvNet.PoWLength) &&
 				Operations.Any() && Operations.All(i => i.IsValid(mcv.Net)) && Operations.Length <= mcv.Net.OperationsPerTransactionMaximum;

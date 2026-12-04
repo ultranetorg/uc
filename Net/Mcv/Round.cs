@@ -387,6 +387,12 @@ public abstract class Round : IBinarySerializable
 			
 			u.Energy -= t.Bonus;
 
+			if(u.Energy < 0)
+			{
+				t.Error = Operation.NotEnoughEnergy;
+				break;
+			}
+
 			foreach(var o in t.Operations)
 			{
 				o.User = u;
