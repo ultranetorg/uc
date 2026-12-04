@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using NativeImport;
-using O;
 using Uccs.Fair;
 using Uccs.Net;
 using static System.Net.Mime.MediaTypeNames;
@@ -48,7 +47,7 @@ class FeeValidation : FairTest
 		siteCreator = CreateActor(topUp: true);
 	}
 
-	public void Logic()
+	public override void Logic()
 	{
 		// Site creation, 1 year.
 		var diff = GetSpacetimeDiff(siteCreator.User, () => CreateStore(siteCreator, "Site", 1));

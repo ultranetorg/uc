@@ -2,11 +2,13 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Reflection;
+using System.Threading;
 using System.Threading.Tasks;
+using CommonUtils;
 using CommonUtils.Ext;
 using JunitReporter;
-using O;
 using TestAutomation.Tests;
 using TestAutomation.Tests.Fair;
 using TestAutomation.Tests.Rdn;
@@ -45,7 +47,7 @@ namespace TestAutomation;
 /// class AccountUtilityTransfer : FairTest		<br/>
 /// {											<br/>
 /// 	public override void Init() { .. }		<br/>
-/// 	public void Logic() { .. }				<br/>
+/// 	public override void Logic() { .. }		<br/>
 /// }											<br/>
 /// 
 /// <br/><br/>
@@ -56,13 +58,124 @@ namespace TestAutomation;
 /// launcher detects everything that indirectly inherits 'TestBase' as a test. We implement 
 /// `Init()` and `Logic()` methods that our test launcher expectes test classes to have.
 /// </summary>
+/// 
+//InvalidResourceDownload PASSED
+//PackagesTest PASSED
+//WalletCreation PASSED
+//WalletLock PASSED
+//AuthorInfo PASSED
+//StoreCreation FAILED
+//DiscussedProposalCloseFail PASSED
+//FeeValidation FAILED
+//MiscTest FAILED
+//PublicationRemoval PASSED
+//ReviewCreationAndEdit PASSED
+//StoreCategoryCreation PASSED
+//StoreModerators PASSED
+//StorePolicyChange PASSED
+//StoreTextChange PASSED
+//StoreVoting PASSED
+//UnanimousProposalFail PASSED
+//VariadicProposal FAILED
+//FairUserNameUpdate PASSED
+//DomainCreation PASSED
+//DomainEntity FAILED
+//DomainNameMigrate PASSED
+//DomainPolicyUpdate FAILED
+//DomainRenew FAILED
+//DomainSecurity FAILED
+//EconomyCost FAILED
+//LinkCreate FAILED
+//LinkDeletion FAILED
+//LinkListInbounds FAILED
+//LinkListOutbounds FAILED
+//RdnUserCreation PASSED
+//RdnUserEntity PASSED
+//RdnUserNameUpdate PASSED
+//RdnUserUtilityTransfer FAILED
+//ResourceCreation PASSED
+//ResourceDestroy FAILED
+//ResourceDownloadCancellation FAILED
+//ResourceEntity FAILED
+//ResourceLocal FAILED
+//ResourceLocalSearch FAILED
+//ResourceUpdate FAILED
+//SubDomainCreation FAILED
+//UserBandwidthAllocation PASSED
+//WalletAccountAdd FAILED
+//WalletImport PASSED
+//WalletImportAccountByKey FAILED
+//WalletUnlock FAILED
+//AuthorExpiration PASSED
+//AccountListAuthors FAILED
+//AuthorAvatar FAILED
+//AuthorCreation PASSED
+//AuthorDomainVerification PASSED
+//AuthorEntity PASSED
+//AuthorName PASSED
+//AuthorRenewal FAILED
+//AuthorSecurity PASSED
+//FairUserCreation PASSED
+//FairUserEntity PASSED
+//FairUserUtilityTransfer FAILED
+//FileCreation PASSED
+//FileDestroy PASSED
+//FileEntity FAILED
+//ProductCreation FAILED
+//ProductEntity FAILED
+//StoreEntity FAILED
+//StoreRenewal FAILED
+//StoreExpiration PASSED
+//DirectorySharing FAILED
+//DomainAcquisitionConflict FAILED
+//DomainExpiration FAILED
+//FileSharing FAILED
+//OutsiderAnalysisPublication FAILED
+//SoloCreator FAILED
+//Dependencies PASSED
+//Impersonation PASSED
+//TransactionIntegrity FAILED
+//WrongResourceDataType FAILED
+
 class Program
 {
-	//static List<Type> Only = [];
-	static List<Type> Only = [typeof(FeeValidation)];
+	static List<Type> Only = [];
+	//static List<Type> Only = [typeof(FeeValidation)];
 	static List<Type> TestsToSkip = [];
 
 	static int TimeoutSec = 60;
+
+	/// <summary> A test class together with the values of its [TestType] and [TestNetwork] attributes. </summary>
+	record TestInfo(Type Class, TestType TestType, TestNetwork Network);
+
+	/// <summary> Finds all test classes: non-abstract classes that indirectly inherit `TestBase`. </summary>
+	static List<TestInfo> FindTests(Assembly assembly)
+	{
+		List<TestInfo> tests = [];
+
+		foreach(Type t in assembly.GetTypes())
+		{
+			if(!t.IsSubclassOf(typeof(TestBase)) || t.IsAbstract)
+				continue;
+
+			TestTypeAttribute type = t.GetCustomAttribute<TestTypeAttribute>()
+				?? throw new Exception($"Test class '{t.Name}' has no [TestType] attribute.");
+
+			TestNetworkAttribute network = t.GetCustomAttribute<TestNetworkAttribute>()
+				?? throw new Exception($"Test class '{t.Name}' has no [TestNetwork] attribute.");
+
+			tests.Add(new TestInfo(t, type.TestType, network.TestNetwork));
+		}
+
+		return tests;
+	}
+
+	static void PrintGroup(string groupName, IEnumerable<TestInfo> tests)
+	{
+		Console.WriteLine($"{tests.Count()} {groupName} tests:");
+		Console.WriteLine(string.Join(' ', tests.Select(t => t.Class.Name)));
+		Console.WriteLine();
+	}
 
 	static void Main(string[] args)
 	{
@@ -72,112 +185,138 @@ class Program
 			int.TryParse(timeout, out TimeoutSec);
 
 		/* Ultranet network nodes and vault needs a place to store it's data.
-		It is stored in the `G.Developer.Tmp` path, so before we run new 
+		It is stored in the `TaEnvironment.Tmp` path, so before we run new
 		iteration of tests - we want to clean old data to prevent conflicts. */
-		new DirectoryInfo(G.Developer.Tmp).Empty();
+		new DirectoryInfo(TaEnvironment.Tmp).Empty();
+
+		// The TA networks get a test Father0 whose private key is public. Must run before any node starts.
+		TaEnvironment.UseTestFather0();
 		Assembly a = Assembly.GetAssembly(typeof(Program)) ?? throw new Exception("Could not acquaire current assembly");
 
-		// Select only classes that are tests - ones that are indirectly inherited from `TestBase` class.
-		List<Type> tests = [];
-		foreach(Type t in a.GetTypes())
+		List<TestInfo> tests = FindTests(a);
+
+		// Print which tests were found, by test type and by network.
+		foreach(var group in tests.GroupBy(t => t.TestType))
+			PrintGroup(group.Key.ToString(), group);
+
+		foreach(var group in tests.GroupBy(t => t.Network))
+			PrintGroup(group.Key.ToString(), group);
+
+		if(!SelectTests(args, tests))
 		{
-			if(t.IsSubclassOf(typeof(TestBase)) && !t.IsAbstract)
-				tests.Add(t);
+			Environment.ExitCode = 1;
+			return;
 		}
 
-		// Sort tests by TestType.
-		Dictionary<TestType, List<Type>> testsByType = [];
-		foreach(TestType tt in Enum.GetValues<TestType>()) testsByType.Add(tt, []); // Init dictionary of lists.
-		foreach(Type t in tests)
-		{
-			TestTypeAttribute tta = t.GetCustomAttribute<TestTypeAttribute>() ??
-				throw new Exception($"Could not check test type attribute of a test class '{t.Name}'. Maybe attribute is not set?");
-			testsByType[tta.TestType].Add(t);
-		}
-		foreach(var keyval in testsByType) // Print which test were found to be of which test type.
-		{
-			Console.WriteLine($"{keyval.Value.Count} {keyval.Key} tests:");
-			foreach(Type t in keyval.Value) Console.Write(t.Name + " ");
-			Console.Write("\n\n");
-		}
+		List<TestInfo> toRun = tests.Where(t => (Only.Count == 0 || Only.Contains(t.Class)) && !TestsToSkip.Contains(t.Class)).ToList();
+		PrintGroup("selected", toRun);
 
-		// Sort tests by tested network.
-		Dictionary<TestNetwork, List<Type>> testsByNet = [];
-		foreach(TestNetwork tt in Enum.GetValues(typeof(TestNetwork))) testsByNet.Add(tt, []); // Init dictionary of lists.
-		foreach(Type t in tests)
-		{
-			TestNetworkAttribute tta = t.GetCustomAttribute<TestNetworkAttribute>() ??
-				throw new Exception($"Could not check test network attribute of a test class '{t.Name}'. Maybe attribute is not set?");
-			testsByNet[tta.TestNetwork].Add(t);
-		}
-		foreach(var p in testsByNet) // Print which tests were found to be related to which network.
-		{
-			Console.WriteLine($"{p.Value.Count} {p.Key} tests:");
-			foreach(Type t in p.Value) Console.Write(t.Name + " ");
-			Console.Write("\n\n");
-		}
-
-		GetTestsToRunAndSkipFromEnv();
-
-		// Run tests, grouping by test type.
+		// Run tests, one suite per test type.
 		DateTime startTime = DateTime.Now;
-		foreach(TestType tt in Enum.GetValues<TestType>())
+		foreach(var group in toRun.GroupBy(t => t.TestType).OrderBy(g => g.Key))
 		{
-			Reporter.BeginSuite(tt.ToString());
-			foreach(Type t in testsByType[tt])
-				RunTest(t);
+			Reporter.BeginSuite(group.Key.ToString());
+
+			foreach(TestInfo test in group)
+				RunTest(test.Class);
 		}
 		TimeSpan time = DateTime.Now - startTime;
 		Console.WriteLine($"TOTAL TIME: {time}");
 
 		Reporter.Write("Result.xml");
+
+		// A node that aborted itself leaves a thread stuck joining itself, and that thread would keep the process alive.
+		Environment.Exit(Environment.ExitCode);
 	}
 
-	///<summary> This gets tests to skip and to run only from environment variables UO_TA_SKIP and UO_TA_ONLY
-	/// and populates `TestsToSkip` and `Only` lists with them accordingly. </summary>
-	static void GetTestsToRunAndSkipFromEnv()
+	/// <summary>
+	/// Fills `Only` and `TestsToSkip` from command line arguments or environment variables.
+	/// <br/><br/>
+	/// Command line: `TestAutomation [Test1 Test2 ...] [--skip Test3 Test4 ...]` <br/>
+	/// Names before `--skip` are the tests to run, names after it are the tests to skip.
+	/// <br/><br/>
+	/// Environment variables (space separated names): `UO_TA_ONLY`, `UO_TA_SKIP`.
+	/// <br/><br/>
+	/// For each list the first non-empty source wins: command line, then environment variable,
+	/// then the hardcoded list in this file. A name is a test class name, short (`FeeValidation`)
+	/// or full (`TestAutomation.Tests.Fair.FeeValidation`), case-insensitive.
+	/// Returns `false` if an argument or a test name is not valid.
+	/// </summary>
+	static bool SelectTests(string[] args, List<TestInfo> tests)
 	{
-		string toSkip = Environment.GetEnvironmentVariable("UO_TA_SKIP");
-		if(toSkip != null)
+		List<string> onlyArgs = [];
+		List<string> skipArgs = [];
+		List<string> current = onlyArgs;
+
+		foreach(string arg in args)
 		{
-			string[] toSkipArr = toSkip.Split(' ');
-			foreach(string t in toSkipArr)
+			if(arg.Equals("--skip", StringComparison.OrdinalIgnoreCase))
+				current = skipArgs;
+			else if(arg.StartsWith('-'))
 			{
-				Type testType = Type.GetType(t);
-				if(testType == null) continue;
-				TestsToSkip.Add(testType);
+				Console.Error.WriteLine($"Unknown option '{arg}'. Usage: TestAutomation [Test1 Test2 ...] [--skip Test3 Test4 ...]");
+				return false;
+			}
+			else
+				current.Add(arg);
+		}
+
+		static List<string> FromEnv(string name) =>
+			Environment.GetEnvironmentVariable(name)?.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList() ?? [];
+
+		if(onlyArgs.Count == 0) onlyArgs = FromEnv("UO_TA_ONLY");
+		if(skipArgs.Count == 0) skipArgs = FromEnv("UO_TA_SKIP");
+
+		bool ok = true;
+
+		if(onlyArgs.Count != 0)
+			ok &= ResolveTests(onlyArgs, tests, out Only);
+
+		if(skipArgs.Count != 0)
+			ok &= ResolveTests(skipArgs, tests, out TestsToSkip);
+
+		if(!ok)
+			Console.Error.WriteLine($"Available tests: {string.Join(' ', tests.Select(t => t.Class.Name).Order())}");
+
+		return ok;
+	}
+
+	/// <summary> Maps test names to test classes. Returns `false` if any name is unknown or matches more than one test. </summary>
+	static bool ResolveTests(List<string> names, List<TestInfo> tests, out List<Type> result)
+	{
+		result = [];
+		bool ok = true;
+
+		foreach(string name in names)
+		{
+			List<Type> matches = tests.Select(t => t.Class)
+									  .Where(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase) ||
+												  c.FullName.Equals(name, StringComparison.OrdinalIgnoreCase))
+									  .ToList();
+
+			if(matches.Count == 1)
+				result.Add(matches[0]);
+			else
+			{
+				ok = false;
+				Console.Error.WriteLine(matches.Count == 0 ? $"Unknown test '{name}'."
+														   : $"Test name '{name}' is ambiguous: {string.Join(", ", matches.Select(m => m.FullName))}. Use the full name.");
 			}
 		}
 
-		string only = Environment.GetEnvironmentVariable("UO_TA_ONLY");
-		if(only != null)
-		{
-			string[] onlyArr = only.Split(' ');
-			foreach(string t in onlyArr)
-			{
-				Type testType = Type.GetType(t);
-				if(testType == null) continue;
-				Only.Add(testType);
-			}
-		}
+		return ok;
 	}
 
 	static void RunTest(Type testClass)
 	{
-		if(Only.Count != 0 && !Only.Contains(testClass)) return;
-		if(TestsToSkip.Contains(testClass)) return;
-
-		ConstructorInfo constructor = testClass.GetConstructor(BindingFlags.Instance | BindingFlags.Public, null, CallingConventions.HasThis, [], null) ??
-			throw new Exception("Could not get constructor info");
-		TestBase test = constructor.Invoke(null) as TestBase ??
-			throw new Exception("Failed to construct test class.");
+		TestBase test = (TestBase)Activator.CreateInstance(testClass);
 
 		Reporter.BeginTest(test.Name, testClass.Name, test.Description);
 
 		try
 		{
 			int timeout = Debugger.IsAttached ? int.MaxValue : TimeoutSec;
-			bool first = RunTimed(test.Init, timeout);
+			bool first = RunTimed(test, test.Init, timeout);
 
 			if(!first) throw new Exception($"Test initialization timeout. Init() execution time exceeded {timeout} seconds.");
 		}
@@ -185,18 +324,14 @@ class Program
 		{
 			string msg = "Failed to initalize test class.";
 			Reporter.Report(e, msg);
-			test.Abort();
+			AbortTest(test);
 
 			return;
 		}
 
 		try
 		{
-			MethodInfo method = testClass.GetMethod("Logic") ?? throw new Exception("Could not acquire method info");
-			bool first = RunTimed(() =>
-			{
-				method.Invoke(test, null);
-			}, Debugger.IsAttached ? int.MaxValue : TimeoutSec);
+			bool first = RunTimed(test, test.Logic, Debugger.IsAttached ? int.MaxValue : TimeoutSec);
 
 			if(!first) throw new Exception($"Test execution timeout. Test execution time exceeded {TimeoutSec} seconds.");
 
@@ -207,19 +342,68 @@ class Program
 			Reporter.Report(e, e.Message);
 		}
 
-		// This should kill uoses and their underliyng tcp listeners if any, and free all the locks/ports, etc.
-		test.Abort();
+		AbortTest(test);
 	}
 
-	/// <summary> Returns `true` if an action ended execution earlier than a timeout, `false` otherwise </summary>
-	static bool RunTimed(Action action, int timeoutSec)
+	/// <summary>
+	/// Kills uoses and their underliyng tcp listeners if any, and frees all the locks/ports, etc.
+	/// A failure here is reported to the test output instead of ending the whole run.
+	/// </summary>
+	static void AbortTest(TestBase test)
 	{
-		Task mainTask = Task.Run(action);
-		Task<Task> race = Task.WhenAny(mainTask, Task.Delay(timeoutSec <= 0 ? int.MaxValue : (timeoutSec > int.MaxValue / 1000 ? int.MaxValue : timeoutSec * 1000)));
-		race.Wait();
-		if(race.Result != mainTask) return false;
-		if(race.Result.IsFaulted) throw race.Result.Exception;
-		return true;
+		try
+		{
+			test.Abort();
+		}
+		catch(Exception e)
+		{
+			Reporter.Message(StandardOutputStreamType.Err, $"Failed to clean up '{test.Name}':{e.GetFullStack()}");
+		}
+	}
+
+	/// <summary> How long to wait for a timed out test thread to react to cancellation before giving up on it. </summary>
+	const int StopGraceSec = 10;
+
+	/// <summary>
+	/// Returns `true` if an action ended execution earlier than a timeout, `false` otherwise.
+	/// On timeout the test's `Flow` is aborted, which also cancels its nodes, and we wait for the
+	/// test thread to exit. The caller cleans up afterwards, so cleanup never runs while the test
+	/// thread is still creating nodes.
+	/// </summary>
+	static bool RunTimed(TestBase test, Action action, int timeoutSec)
+	{
+		Task task = Task.Run(action);
+		int ms = timeoutSec <= 0 || timeoutSec > int.MaxValue / 1000 ? Timeout.Infinite : timeoutSec * 1000;
+
+		if(task.Wait(ms)) // Throws if the action failed.
+			return true;
+
+		test.Flow.Abort();
+
+		if(!WaitEnded(task, StopGraceSec))
+		{
+			// Something ignores cancellation. Stopping the nodes may unblock it.
+			Reporter.Message(StandardOutputStreamType.Err, $"WARNING: '{test.Name}' did not stop within {StopGraceSec} seconds after cancellation. Stopping its nodes while it runs.");
+			AbortTest(test);
+
+			if(!WaitEnded(task, StopGraceSec))
+				Reporter.Message(StandardOutputStreamType.Err, $"WARNING: '{test.Name}' is still running in the background.");
+		}
+
+		return false;
+	}
+
+	/// <summary> Waits for a task to end, successfully or not. Returns `false` if it is still running. </summary>
+	static bool WaitEnded(Task task, int timeoutSec)
+	{
+		try
+		{
+			return task.Wait(TimeSpan.FromSeconds(timeoutSec));
+		}
+		catch(AggregateException)
+		{
+			return true; // Expected: a cancelled test ends with OperationCanceledException or a failure caused by it.
+		}
 	}
 }
 

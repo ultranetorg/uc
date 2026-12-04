@@ -10,7 +10,11 @@
     <ProjectReference Include="../Fair/cs/Uccs.Fair.csproj" />
     <ProjectReference Include="../Rdn.CLI/Uccs.Rdn.CLI.csproj" />
     <ProjectReference Include="../CS/Uccs.csproj" />
-    <ProjectReference Include="../../CS/O.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The TestAutomation folder, read by TaEnvironment.TaDir. -->
+    <AssemblyMetadata Include="TaDir" Value="$(MSBuildProjectDirectory)" />
   </ItemGroup>
 
 	<ItemGroup>
