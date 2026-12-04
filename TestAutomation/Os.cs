@@ -1,9 +1,10 @@
-﻿using System.Net;
+﻿using System;
+using System.Net;
 using System.Collections.Generic;
+using System.Threading;
 
 using Uccs.Net;
 using Uccs.Nexus;
-using O;
 using System.IO;
 using Uccs.Rdn;
 
@@ -45,7 +46,7 @@ public class Os
 
 	public string GetProfileDirPath(TestBase test)
 	{
-		return Path.Combine(G.Developer.Tmp, test.GetType().Name, Name);
+		return Path.Combine(TaEnvironment.Tmp, test.GetType().Name, Name);
 	}
 
 	//public LocalResource GetLocalResourceByUra(string ura)
@@ -68,12 +69,65 @@ public class Os
 		return FindNode<RdnNode>().ResourceHub.Find(urn);
 	}
 
+	/// <summary> How long one node or Nexus may take to stop before we give up on it. </summary>
+	public static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(30);
+
+	/// <summary>
+	/// Stops all nodes and the Nexus. Keeps going if one of them fails or hangs and throws the collected errors at the end.
+	/// A node that aborted itself hangs in Stop() (its thread joins itself), so every Stop() runs with <see cref="StopTimeout"/>.
+	/// </summary>
 	public void Stop()
 	{
-		foreach(var j in Nodes) j.Stop();
+		List<Exception> errors = [];
 
-		Nexus?.Stop();
+		foreach(var j in Nodes)
+			StopWithTimeout($"node {j.GetType().Name}", j.Stop, errors);
+
+		if(Nexus != null && !StopWithTimeout("Nexus", Nexus.Stop, errors))
+		{
+			// Nexus.Stop() stops its API server and then hangs in RdnNode.Stop(). Stop what comes after that ourselves.
+			StopWithTimeout("Nexus ICCP peering", () => Nexus.IccpPeering?.Stop(), errors);
+			StopWithTimeout("Nexus vault", Nexus.Vault.Stop, errors);
+		}
 
 		Stopped?.Invoke(this);
+
+		if(errors.Count > 0)
+			throw new AggregateException($"Failed to stop {Name}.", errors);
+	}
+
+	/// <summary>
+	/// Runs a Stop() on a background thread, so a hung one cannot keep the process alive.
+	/// Returns false and records an error if it failed or did not end within <see cref="StopTimeout"/>.
+	/// </summary>
+	bool StopWithTimeout(string what, Action stop, List<Exception> errors)
+	{
+		Exception error = null;
+
+		var t = new Thread(() =>
+		{
+			try { stop(); }
+			catch(Exception e) { error = e; }
+		})
+		{
+			IsBackground = true,
+			Name = $"Stop {Name} {what}"
+		};
+
+		t.Start();
+
+		if(!t.Join(StopTimeout))
+		{
+			errors.Add(new TimeoutException($"{Name}: {what} did not stop within {StopTimeout.TotalSeconds} seconds. It is left running in the background."));
+			return false;
+		}
+
+		if(error != null)
+		{
+			errors.Add(error);
+			return false;
+		}
+
+		return true;
 	}
 }

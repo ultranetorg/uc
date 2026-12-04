@@ -1,7 +1,6 @@
 using System;
 using System.Diagnostics;
 using System.IO;
-using O;
 using TestAutomation.ParamProber;
 
 namespace TestAutomation.Tests.Rdn;
@@ -21,7 +20,7 @@ class WalletCreation : RdnTest
 		CreateMinimalNetwork();
 	}
 
-	public void Logic()
+	public override void Logic()
 	{
 		// TODO: Test "accounts" parameter. (Why does it even exists? ?)
 
