@@ -103,14 +103,14 @@ public class Vault
 		if(Wallets.Any(i => i.Name == name))
 			throw new VaultException(VaultError.AlreadyExists);
 
-		var w = new Wallet(this, name, Enumerable.Range(0, accounts).ToDictionary(i => SecretKey.Create(), i => (string)null), password);
+		var w = new Wallet(this, name, Enumerable.Range(0, accounts).ToDictionary(i => Secp256k1Key.Create(), i => (string)null), password);
 
 		Wallets.Add(w);
 
 		return w;
 	}
 
-	public Wallet CreateWallet(string name, IDictionary<SecretKey, string> keys, string password)
+	public Wallet CreateWallet(string name, IDictionary<Secp256k1Key, string> keys, string password)
 	{
 		var w = new Wallet(this, name, keys, password);
 
@@ -135,7 +135,7 @@ public class Vault
 		w.Save();
 	}
 
-	public Wallet AddWallet(string name, IDictionary<SecretKey, string> keys, string password)
+	public Wallet AddWallet(string name, IDictionary<Secp256k1Key, string> keys, string password)
 	{
 		if(FindWallet(name) != null)
 			throw new VaultException(VaultError.AlreadyExists);

@@ -16,8 +16,8 @@ public class SecretKeyTests
 		var h = new byte[32];
 		r.NextBytes(h);
 
-		var k = SecretKey.Create();
-		var kk = SecretKey.Create();
+		var k = Secp256k1Key.Create();
+		var kk = Secp256k1Key.Create();
 
 		var s = Cryptography.Mcv.Sign(k, h, SigningFeatures.None);
 		var sd = Cryptography.Mcv.Sign(k, h, SigningFeatures.Deterministic);

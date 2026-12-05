@@ -186,7 +186,7 @@ public class McvCryptography : Cryptography
 		switch((SignatureAlgorithm)signature[0])
 		{
 			case SignatureAlgorithm.Secp256k1:
-				return SecretKey.Verify(key, signature[1..], hash);
+				return Secp256k1Key.Verify(key, signature[1..], hash);
 			default:
 				return false;
 		}

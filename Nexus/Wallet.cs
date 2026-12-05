@@ -58,7 +58,7 @@ public class Authentication : IBinarySerializable
 public class WalletKey : IBinarySerializable
 {
 	public string						Alias { get; set; } 
-	public SecretKey					Secret { get; set; }
+	public Secp256k1Key					Secret { get; set; }
 	public PublicKey					Public  => Secret.Public;
 	public List<Authentication>			Authentications = [];
 	public Wallet						Wallet;
@@ -73,7 +73,7 @@ public class WalletKey : IBinarySerializable
 		Wallet = vault;
 	}
 
-	public WalletKey(Wallet vault, string alias, SecretKey key)
+	public WalletKey(Wallet vault, string alias, Secp256k1Key key)
 	{
 		Wallet = vault;
 		Alias = alias;
@@ -142,7 +142,7 @@ public class WalletKey : IBinarySerializable
 	public void Read(Reader reader)
 	{
 		Alias			= reader.ReadUtf8();
-		Secret				= new SecretKey(reader.ReadBytes(Cryptography.PrivateKeyLength));
+		Secret				= new Secp256k1Key(reader.ReadBytes(Cryptography.PrivateKeyLength));
 		Authentications	= reader.ReadList<Authentication>();
 	}
 }
@@ -173,7 +173,7 @@ public class Wallet
 		Encrypted			 = r.ReadBytes();
 	}
 
-	public Wallet(Vault vault, string name, IDictionary<SecretKey, string> keys, string password)
+	public Wallet(Vault vault, string name, IDictionary<Secp256k1Key, string> keys, string password)
 	{
 		Name = name ?? Default;
 		Vault = vault;
@@ -222,7 +222,7 @@ public class Wallet
 		if(key != null && Keys.Any(i => Bytes.Equal(i.Secret.Secret, key)))
 			throw new VaultException(VaultError.AlreadyExists);
 
-		var a = new WalletKey(this, alias, key == null ? SecretKey.Create(tag) : new SecretKey(key, tag));
+		var a = new WalletKey(this, alias, key == null ? Secp256k1Key.Create(tag) : new Secp256k1Key(key, tag));
 		
 		Keys.Add(a);
 

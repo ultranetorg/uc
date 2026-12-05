@@ -160,7 +160,7 @@ public class AuthorCommand : FairCommand
 		a.Execute = () =>	{
 								Flow.CancelAfter(Cli.Settings.TransactingTimeout);
 
-								return new AuthorModerationReward {AuthorId = Id, Energy = GetLong(energy)};
+								return new AuthorModerationReward {AuthorId = Id, Reward = GetLong(energy)};
 							};
 		return a;
 	}

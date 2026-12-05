@@ -61,7 +61,7 @@ public class Transaction : IBinarySerializable
 		return $"{nameof(User)}={User}, {nameof(Nonce)}={Nonce}, {Status}, {nameof(Operations)}={(Operations != null ? (Operations.Length == 1 ?  $"{Operations.First()}" : $"{{{Operations.Length}}}") : null)}, {nameof(Expiration)}={Expiration}, {nameof(Signature)}={Signature?.ToHexPrefix()}";
 	}
 
-	public void Sign(McvNet net, SecretKey signer, SigningFeatures deterministic)
+	public void Sign(McvNet net, Secp256k1Key signer, SigningFeatures deterministic)
 	{
 		//Signer = signer.Address;
 		Signature = net.Cryptography.Sign(signer, Hashify(net), deterministic);

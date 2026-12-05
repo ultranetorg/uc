@@ -96,7 +96,7 @@ public class Vote : IBinarySerializable
 		Transactions = Transactions.Prepend(t).ToArray();
 	}
 	
-	public void Sign(SecretKey generator, SigningFeatures deterministic)
+	public void Sign(Secp256k1Key generator, SigningFeatures deterministic)
 	{
 		Signature = Mcv.Net.Cryptography.Sign(generator, Hashify(), deterministic);
 	}

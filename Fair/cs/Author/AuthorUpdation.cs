@@ -52,9 +52,9 @@ public class AuthorRenewal : FairOperation
 public class AuthorModerationReward : FairOperation
 {
 	public AutoId				AuthorId { get; set; }
-	public long					Energy { get; set; }
+	public long					Reward { get; set; }
 
-	public override string		Explanation => $"{AuthorId}, {Energy}";
+	public override string		Explanation => $"{AuthorId}, {Reward}";
 	
 	public AuthorModerationReward()
 	{
@@ -62,19 +62,19 @@ public class AuthorModerationReward : FairOperation
 	
 	public override bool IsValid(McvNet net)
 	{ 
-		return true;
+		return Reward >= 0;
 	}
 
 	public override void Read(Reader reader)
 	{
 		AuthorId	= reader.Read<AutoId>();
-		Energy		= reader.Read7BitEncodedInt64();
+		Reward		= reader.Read7BitEncodedInt64();
 	}
 
 	public override void Write(Writer writer)
 	{
 		writer.Write(AuthorId);
-		writer.Write7BitEncodedInt64(Energy);
+		writer.Write7BitEncodedInt64(Reward);
 	}
 
 	public override void Execute(FairExecution execution)
@@ -84,7 +84,7 @@ public class AuthorModerationReward : FairOperation
 		
 		a = execution.Authors.Affect(AuthorId);
 
-		a.ModerationReward = Energy;
+		a.ModerationReward = Reward;
 
 		execution.DecreaseEnergyRating(a);
 	}
