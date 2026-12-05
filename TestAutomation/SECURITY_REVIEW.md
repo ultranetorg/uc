@@ -1,6 +1,10 @@
 # Ultranet UC — Security Review
 
+**Code name**: Vipassana (means "insight," the practice of seeing things clearly)
+
 **Reviewed revision:** `d26c61700` (branch `claude/code-security-review-2c2752`), 23 November 2026
+
+**Model**: Fable 5.2 | Max effort | Claude
 
 **Type of review:** manual source-code reading. No code was changed, built, run or tested against a live network, and no finding below has been exercised with a working exploit. This file is the only thing that was added.
 
@@ -294,9 +298,11 @@ Issue: https://app.notion.com/p/Ignoring-authorization-request-results-4234e2aec
 
 #### B1. Energy can be created out of nothing, in two ways — **Critical** · Verified
 > Notes by @krs:  
-Issue 1: https://app.notion.com/p/Minting-energy-using-negative-boost-4234e2aecdb980b4a7efce5acb32c69b?v=1cb4e2aecdb980608e90000c6175ad16&source=copy_link  
-Issue 2: https://app.notion.com/p/Anyone-can-create-an-account-with-God-key-and-mint-energy-4244e2aecdb980c29fb8ff79c1862d67?v=1cb4e2aecdb980608e90000c6175ad16&source=copy_link  
-✅Tests implemented (Boost.cs, GodKeyTransfer.cs)
+Issue 1: [Minting-energy-using-negative-boost](https://app.notion.com/p/Minting-energy-using-negative-boost-4234e2aecdb980b4a7efce5acb32c69b?v=1cb4e2aecdb980608e90000c6175ad16&source=copy_link)  
+Issue 2: [Anyone-can-create-an-account-with-God-key-and-mint-energy](https://app.notion.com/p/Anyone-can-create-an-account-with-God-key-and-mint-energy-4244e2aecdb980c29fb8ff79c1862d67?v=1cb4e2aecdb980608e90000c6175ad16&source=copy_link)  
+Issue 3: [No-balance-check-when-using-boost](https://app.notion.com/p/No-balance-check-when-using-boost-42a4e2aecdb98055a3ccc0679a99e3e2?v=1cb4e2aecdb980608e90000c6175ad16&source=copy_link)  
+Tests implemented (Boost.cs, GodKeyTransfer.cs)
+Issues 1,2 looking like fixed. GodKeyTransfer is passing. Waiting for issue 3 fix.
 
 **Where:** negative boost: [Round.cs:379](../Net/Mcv/Round.cs#L379), [Round.cs:389](../Net/Mcv/Round.cs#L389), validity check [Transaction.cs:44](../Net/Mcv/Transaction.cs#L44); genesis-key exemption: [UtilityTransfer.cs:97](../Net/Mcv/UtilityTransfer.cs#L97), [Mcv.cs:45](../Net/Mcv/Mcv.cs#L45), [UserCreation.cs:34](../Net/User/UserCreation.cs#L34)
 **What:** (a) `Boost` is a signed number read from the transaction. Execution does `u.Energy -= t.Boost` and nothing checks its sign or the resulting balance (the signer is not put on the "spenders" list that is checked for negative balances). (b) `UtilityTransfer` does not deduct energy from the source when the signer's key equals the genesis ("God") key: `if(User.Key != Mcv.God.Puplic) { s.Energy -= Energy; … }` — but the receiver is still credited. That key's private half is a constant in the source (`[1, 0, 0, …]`), and nothing stops an account from being created with it.
