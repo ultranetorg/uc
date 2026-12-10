@@ -23,7 +23,7 @@ export const dropdownTertiaryStyle: StylesConfig<DropdownItem, boolean> = {
   }),
   option: (base, props) => ({
     ...dropdownStyle.option?.(base, props),
-    textAlign: "center",
+    textAlign: "left",
   }),
   valueContainer: base => ({
     ...base,
