@@ -5,7 +5,6 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 
-using O;
 
 using Uccs.Net;
 using Uccs.Nexus;
@@ -31,10 +30,11 @@ public class OsGroup
 	public string WorkPath;
 	public Flow Flow;
 
-	public OsGroup(string workpath, IPAddress[] initials)
+	/// <param name="flow"> The test's flow. Aborting it also cancels every Nexus of this group. </param>
+	public OsGroup(string workpath, IPAddress[] initials, Flow flow)
 	{
 		WorkPath = workpath;
-		Flow = new Flow("TA Simulation", new Log());
+		Flow = flow.CreateNested("TA Simulation", new Log());
 
 		ExeDirectory = Path.GetDirectoryName(Assembly.GetEntryAssembly().Location);
 		Initials = initials;
@@ -42,7 +42,8 @@ public class OsGroup
 
 	public Father ReserveFather()
 	{
-		var a = G.Fathers.Keys.First(i => !Fathers.Any(j => j.Key.Puplic == i.Key.Puplic));
+		var a = TaEnvironment.Fathers.FirstOrDefault(i => !Fathers.Contains(i))
+				?? throw new Exception($"All {TaEnvironment.FatherCount} TA father keys are reserved: raise {nameof(TaEnvironment)}.{nameof(TaEnvironment.FatherCount)}.");
 
 		Fathers.Add(a);
 
@@ -51,6 +52,8 @@ public class OsGroup
 
 	public Os CreateOs(string name, string args, IPAddress ip)
 	{
+		Flow.ThrowIfAborted();
+
 		var x = new Xon(args);
 
 		var profile = Path.Join(WorkPath, name);
@@ -97,14 +100,15 @@ public class OsGroup
 
 		nf.WorkDirectory = os.Profile;
 
-		os.Nexus = new Nexus(new NetBoot { Zone = Zone, Profile = os.Profile }, ns, vs, nf);
+		os.Nexus = new Nexus(new NetBoot {Zone = Zone, Profile = os.Profile}, ns, vs, nf);
 		os.Nexus.Vault.AuthenticationRequested = 
 			(application, logo, net, user, key) => 
-			new AuthenticationChoice { PublickKey = key ?? os.Nexus.Vault.Find(user).Public, Trust = Trust.AlwaysAllow };
+				new AuthenticationChoice {PublickKey = key ?? os.Nexus.Vault.Find(user).Public, Trust = Trust.AlwaysAllow};
+		os.Nexus.Vault.AuthorizationRequested = (address, a, o) => true;
 
 		if(os.Nexus.Vault.Wallets.Count == 0)
 		{
-			var w = os.Nexus.Vault.AddWallet(null, new Dictionary<SecretKey, string>(), G.Developer.Secrets.Password);
+			var w = os.Nexus.Vault.AddWallet(null, new Dictionary<SecretKey, string>(), TaEnvironment.Password);
 			foreach(var i in fs)
 			{
 				w.AddKey(i.Name, i.Key.Secret, i.Name);

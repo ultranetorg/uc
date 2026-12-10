@@ -19,12 +19,12 @@ public abstract class IccpTransaction : IBinarySerializable, ITypeCode
 
 	public virtual void Write(Writer writer)
 	{
-		writer.Write(Signature);
+		writer.WriteBytes(Signature);
 	}
 
 	public virtual void Read(Reader reader)
 	{
-		Signature = reader.ReadBytes(Cryptography.SignatureLength);
+		Signature = reader.ReadBytes();
 	}
 }
 

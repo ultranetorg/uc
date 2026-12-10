@@ -2,8 +2,6 @@ using System;
 using System.Text.RegularExpressions;
 using System.IO;
 
-using O;
-
 namespace TestAutomation
 {
 	class ShouldFailException : Exception

@@ -69,7 +69,7 @@ public class DevCommand : RdnCommand
 		var a = new CommandAction(this, MethodBase.GetCurrentMethod());
 
 		a.Execute = () =>	{
-								var k = SecretKey.Create();
+								var k = Secp256k1Key.Create();
 
 								Report("Public Address - " + k.ToString()); 
 								Report("Private Key    - " + k.Secret.ToHex());

@@ -387,6 +387,12 @@ public abstract class Round : IBinarySerializable
 			
 			u.Energy -= t.Bonus;
 
+			if(u.Energy < 0)
+			{
+				t.Error = Operation.NotEnoughEnergy;
+				break;
+			}
+
 			foreach(var o in t.Operations)
 			{
 				o.User = u;
@@ -528,7 +534,6 @@ public abstract class Round : IBinarySerializable
 			
 			if(d > 0) /// day switched
 			{
-				
 				foreach(var i in Members.Select(i => e.AffectUser(i.Beneficiary)))
 				{
 					i.EnergyNext += d * Net.EnergyDailyEmission / Members.Count;

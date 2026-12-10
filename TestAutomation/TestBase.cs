@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -7,7 +7,6 @@ using System.Text;
 using System.Threading;
 using CommonUtils;
 using JunitReporter;
-using O;
 
 using Uccs;
 using Uccs.Fair;
@@ -41,29 +40,24 @@ abstract public class TestBase
 	protected abstract McvNode GetNode(Os os);
 	protected abstract McvNodeSettings CreateSettings(Os os);
 	protected abstract McvCli GetCli(Os os);
-	public abstract List<Os> CreateMinimalNetwork();
 
 	public static string UO_TA_LOGECHO;
 
 
 	public TestBase(string testName)
 	{
+		if(string.IsNullOrEmpty(testName))
+			throw new Exception("Test name is mandatory. Pass it to the base constructor.");
+
 		Name = testName;
 
-		NodeGlobals.NoWait = true;
-		NodeGlobals.InfiniteTimeouts = true;
-		NodeGlobals.TimeoutAfterTransactingError = 1;
-		NodeGlobals.ForceApproveOutworlds = true;
+		NodeGlobals.NoWait							= true;
+		NodeGlobals.InfiniteTimeouts				= true;
+		NodeGlobals.TimeoutAfterTransactingError	= 1;
+		NodeGlobals.CatchCorrupted					= false;
+		NodeGlobals.ForceApproveOutworlds			= true;
 
 		Flow = new Flow("Simulation", new Log());
-	}
-
-	public virtual void Init()
-	{
-		if(string.IsNullOrEmpty(Name))
-			throw new Exception("Test class field 'Name' is mandatory. Set it in the constructor.");
-
-		//ProfileFolderPrefix = this.GetType().Name + "Profile-";
 
 		UO_TA_LOGECHO = Environment.GetEnvironmentVariable("UO_TA_LOGECHO");
 
@@ -75,7 +69,90 @@ abstract public class TestBase
 					Reporter.Message(StandardOutputStreamType.Out, s);
 			};
 		}
+	}
 
+	/// <summary> Test preparation step: set up the network, actors and data. Runs before <see cref="Logic"/>. </summary>
+	public virtual void Init() { }
+
+	/// <summary> The test itself. Throw to fail. </summary>
+	public abstract void Logic();
+
+	protected static string Aor(ActionOnResult aor) => $"aor={aor.ToString().ToLower()}";
+
+	/// <summary>
+	/// Starts three nodes, U0..U2, each with two father keys as generators.
+	/// Genesis makes only Father0 (on U0) a member, so by default U1 and U2 do not vote.
+	/// </summary>
+	/// <param name="allMembers">Also make every other generator a member (see <see cref="MakeAllGeneratorsMembers"/>). Takes extra rounds.</param>
+	public virtual List<Os> CreateMinimalNetwork(bool allMembers = false)
+	{
+		List<Os> oses = [];
+
+		oses.Add(Group.CreateOs("U0", "f=2 nn", Net.Father0EP.IP));
+		CreateNode(oses[^1], "mcv chain g=2 s run");
+		oses.Add(Group.CreateOs("U1", "f=2 nn", Group.Initials[1]));
+		CreateNode(oses[^1], "mcv chain g=2 s run");
+		oses.Add(Group.CreateOs("U2", "f=2 nn", Group.Initials[2]));
+		CreateNode(oses[^1], "mcv chain g=2 s run");
+
+		SyncAllPeering();
+
+		if(allMembers)
+			MakeAllGeneratorsMembers(oses);
+
+		return oses;
+	}
+
+	/// <summary>
+	/// Makes every generator in the nodes' memberships a member. A node declares candidacy by itself once its
+	/// generator has an account with at least <see cref="McvNet.DeclarationCost"/> energy, so this creates the
+	/// accounts, funds them from Father0 and then confirms transactions until all of them vote.
+	/// </summary>
+	protected void MakeAllGeneratorsMembers(List<Os> oses, int maxRounds = 100)
+	{
+		var generators = oses.SelectMany(os => GetNode(os).Settings.Mcv.Memberships.Select(m => (Os: os, Name: m.Generator)))
+							 .Where(i => i.Name != Net.Father0Name)
+							 .ToList();
+
+		foreach(var (os, name) in generators)
+		{
+			if(FindUser(name) == null)
+				UserCreate(os, name, os.Nexus.Vault.Find(name).Public);
+
+			// Twice the declaration cost: the declaration and the following votes need some energy too.
+			UtilityTransactionU2U(Oses[0], Net.Father0Id, Net.Father0Name, FindUser(name).Id, e: Net.DeclarationCost * 2);
+		}
+
+		// Rounds only advance while there is something to confirm, so keep a small transaction going until
+		// every generator has declared candidacy, joined the members and become a sender.
+		AutoId pinged = FindUser(generators.FirstOrDefault().Name ?? Net.Father0Name).Id;
+
+		for(int i = 0; !oses.All(AreAllGeneratorsMembers); i++)
+		{
+			if(i >= maxRounds)
+				throw new Exception($"Not all generators became members after {maxRounds} transactions. Not members: {string.Join(", ", oses.Where(o => !AreAllGeneratorsMembers(o)).Select(o => o.Name))}.");
+
+			UtilityTransactionU2U(Oses[0], Net.Father0Id, Net.Father0Name, pinged, e: 1);
+		}
+	}
+
+	/// <summary> True if any generator of the Os's node is in the next voting round's senders. That is the node's own check for accepting transactions as a member. </summary>
+	public bool IsMember(Os os) => CountMemberGenerators(os) > 0;
+
+	/// <summary> True if every generator of the Os's node is in the next voting round's senders. </summary>
+	public bool AreAllGeneratorsMembers(Os os) => CountMemberGenerators(os) == GetNode(os).Settings.Mcv.Memberships.Count;
+
+	int CountMemberGenerators(Os os)
+	{
+		McvNode node = GetNode(os);
+		Mcv mcv = node.Mcv;
+
+		lock(mcv.Lock)
+		{
+			var senders = mcv.NextVotingRound.Senders;
+
+			return node.Settings.Mcv.Memberships.Count(m => m.GeneratorId != null && senders.Any(s => s.Generator == m.GeneratorId));
+		}
 	}
 
 	protected virtual void Configure(Os os, Xon args, McvNodeSettings settings) { }
@@ -84,6 +161,8 @@ abstract public class TestBase
 
 	public Node CreateNode(Os os, string args, Action<McvNodeSettings> configure = null)
 	{
+		Flow.ThrowIfAborted();
+
 		McvNode node = null;
 		var x = new Xon(args);
 
@@ -117,12 +196,13 @@ abstract public class TestBase
 		{
 			node = StartNode(os, settings);
 
+			// Register the node right away so that Abort() stops it even if we are cancelled below.
+			os.Nodes.Add(node);
+
 			if(x.Has("s"))
 				foreach(var i in settings.Mcv.Memberships)
 					lock(node.Peering.Lock)
 						node.Peering.CreateSession(os.Name, i.Generator, null);
-
-			os.Nodes.Add(node);
 		}
 
 		os.NodeStarted?.Invoke(node);
@@ -132,8 +212,8 @@ abstract public class TestBase
 
 	protected void SyncAllPeering()
 	{
-		while(Flow.Active && McvPeering.All.Any(i => !i.MinimalPeersReached) && !McvPeering.All.Where(i => i.Mcv != null).Any(i => i.Synchronization == Synchronization.Synchronized))
-			Thread.Sleep(100);
+		while(McvPeering.All.Any(i => !i.MinimalPeersReached) && !McvPeering.All.Where(i => i.Mcv != null).Any(i => i.Synchronization == Synchronization.Synchronized))
+			Flow.Wait(100);
 	}
 
 	protected object VaultExec(Os os, string cmd)
@@ -189,11 +269,41 @@ abstract public class TestBase
 				t = transact();
 			}
 
-			Thread.Sleep(100);
+			Flow.Wait(100);
 		}
 		while(t.Status != (expectFailure ? TransactionStatus.FailedOrNotFound : TransactionStatus.Confirmed));
 
-		while(Group.Oses.SelectMany(i => i.Nodes).Where(i => i.Net == Net && i.Mcv != null && i.Peering.Synchronization == Synchronization.Synchronized).DistinctBy(i => i.Mcv.LastConfirmedRound.Id).Count() != 1) ;
+		while(Group.Oses.SelectMany(i => i.Nodes).Where(i => i.Net == Net && i.Mcv != null && i.Peering.Synchronization == Synchronization.Synchronized).DistinctBy(i => i.Mcv.LastConfirmedRound.Id).Count() != 1)
+			Flow.Wait(10);
+
+		return t;
+	}
+
+	/// <summary>
+	/// Sends operations once and waits until the transaction is either confirmed or has failed, then returns it.
+	/// Use it when either outcome is possible and you want to check which one happened: `NetExec` with a command
+	/// string returns the operation rather than the transaction, and the overloads above wait for one outcome only.
+	/// </summary>
+	public TransactionApe TransactUntilSettled(Os os, IEnumerable<Operation> operations, string username)
+	{
+		var t = new TransactApc
+		{
+			Operations = operations,
+			User = username,
+			ActionOnResult = ActionOnResult.CancelOnFailure
+		}
+		.Execute(GetNode(os), null, null, Flow) as TransactionApe;
+
+		byte[] tag = t.Tag;
+
+		while(t.Status != TransactionStatus.Confirmed && t.Status != TransactionStatus.FailedOrNotFound)
+		{
+			Flow.Wait(100);
+			t = new OutgoingTransactionApc { Tag = tag }.Execute(GetNode(os), null, null, Flow) as TransactionApe;
+		}
+
+		while(Group.Oses.SelectMany(i => i.Nodes).Where(i => i.Net == Net && i.Mcv != null && i.Peering.Synchronization == Synchronization.Synchronized).DistinctBy(i => i.Mcv.LastConfirmedRound.Id).Count() != 1)
+			Flow.Wait(10);
 
 		return t;
 	}
@@ -208,6 +318,40 @@ abstract public class TestBase
 		}
 	}
 
+	/// <summary>
+	/// Waits until the user's last confirmed nonce reaches <paramref name="nonce"/>, i.e. until their transaction with that nonce is executed.
+	/// Useful after sending a transaction that the usual helpers do not wait for, such as a raw one. Throws after <paramref name="timeout"/> (default 10 seconds).
+	/// </summary>
+	public User WaitForNonce(string username, int nonce, TimeSpan? timeout = null)
+	{
+		TimeSpan limit = timeout ?? TimeSpan.FromSeconds(10);
+		DateTime deadline = DateTime.UtcNow + limit;
+
+		while(true)
+		{
+			User u = FindUser(username);
+
+			if(u != null && u.LastNonce >= nonce)
+				return u;
+
+			if(DateTime.UtcNow > deadline)
+				throw new TimeoutException($"{username}'s transaction with nonce {nonce} was not confirmed within {limit}. Last nonce: {u?.LastNonce.ToString() ?? "no such user"}.");
+
+			Flow.Wait(100);
+		}
+	}
+
+	/// <summary>
+	/// Confirms <paramref name="count"/> transactions that change no test account: Father0 sends 1 energy to itself.
+	/// Rounds only advance while there is something to confirm, so use this to give a transaction you expect
+	/// to be rejected (or one accepted earlier) the chance to be executed before you check the result.
+	/// </summary>
+	public void ConfirmMoreRounds(int count = 2)
+	{
+		for(int i = 0; i < count; i++)
+			UtilityTransactionU2U(Oses[0], Net.Father0Id, Net.Father0Name, Net.Father0Id, e: 1);
+	}
+
 	protected static void Assert(bool condition, string failMessage = "Assertion failed.")
 	{
 		if(condition) return;
@@ -217,23 +361,23 @@ abstract public class TestBase
 	/// <summary> In RDN user creation is free: user creates itself. </summary>
 	public User UserCreate(Os creatorOs, string username, PublicKey owner, ActionOnResult aor = ActionOnResult.RetryUntilConfirmed)
 	{
-		NetExec(creatorOs, $"user create owner={owner} by={username} aor={aor.ToString().ToLower()}");
+		NetExec(creatorOs, $"user create owner={owner} by={username} {Aor(aor)}");
 		return FindUser(username);
 	}
 
 	protected DomainNameAcquisition AcquireDomainName(Os os, string name, string username, uint years, ActionOnResult aor = ActionOnResult.RetryUntilConfirmed)
 	{
-		return NetExec(os, $"domainname a name={name} years={years} by={username} aor={aor.ToString().ToLower()}") as DomainNameAcquisition;
+		return NetExec(os, $"domainname a name={name} years={years} by={username} {Aor(aor)}") as DomainNameAcquisition;
 	}
 
 	protected DomainNameAcquisition AcquireDomainName(Actor a, string name, uint years, ActionOnResult aor = ActionOnResult.RetryUntilConfirmed)
 	{
-		return NetExec(a.Os, $"domainname a name={name} years={years} by={a.User.Name} aor={aor.ToString().ToLower()}") as DomainNameAcquisition;
+		return NetExec(a.Os, $"domainname a name={name} years={years} by={a.User.Name} {Aor(aor)}") as DomainNameAcquisition;
 	}
 
 	public DomainCreation CreateDomain(Os os, string address, string username, uint years, ActionOnResult aor = ActionOnResult.RetryUntilConfirmed)
 	{
-		return NetExec(os, $"domain c name={address} years={years} by={username} aor={aor.ToString().ToLower()}") as DomainCreation;
+		return NetExec(os, $"domain c name={address} years={years} by={username} {Aor(aor)}") as DomainCreation;
 	}
 
 	public DomainCreation CreateDomain(Actor a, string address, uint years, ActionOnResult aor = ActionOnResult.RetryUntilConfirmed)
@@ -249,7 +393,7 @@ abstract public class TestBase
 
 	public DomainCreation SubDomainRegistration(Os os, string address, string newSubdomainOwnerUsername, string domainOwnerUsername, uint years, OwnershipPolicy policy = OwnershipPolicy.FullOwnership, ActionOnResult aor = ActionOnResult.RetryUntilConfirmed)
 	{
-		return NetExec(os, $"domain a address={address} years={years} policy={policy} for={newSubdomainOwnerUsername} by={domainOwnerUsername} aor={aor.ToString().ToLower()}") as DomainCreation;
+		return NetExec(os, $"domain a address={address} years={years} policy={policy} for={newSubdomainOwnerUsername} by={domainOwnerUsername} {Aor(aor)}") as DomainCreation;
 	}
 
 	public DomainCreation SubDomainRegistration(Actor a, string address, uint years, OwnershipPolicy policy = OwnershipPolicy.FullOwnership, ActionOnResult aor = ActionOnResult.RetryUntilConfirmed)
@@ -259,7 +403,7 @@ abstract public class TestBase
 
 	public void SubDomainPolicyUpdate(Os os, string address, string username, OwnershipPolicy newPolicy, ActionOnResult aor = ActionOnResult.RetryUntilConfirmed)
 	{
-		NetExec(os, $"domain up address={address} by={username} policy={newPolicy} aor={aor.ToString().ToLower()}");
+		NetExec(os, $"domain up address={address} by={username} policy={newPolicy} {Aor(aor)}");
 	}
 
 	public ResourceCreation CreateResource(Os os, string address, string data, string username, bool dependable = false, ActionOnResult aor = ActionOnResult.RetryUntilConfirmed)
@@ -267,7 +411,7 @@ abstract public class TestBase
 		string cmd = $"resource create address={address} ";
 		if(!string.IsNullOrEmpty(data)) cmd += $"data={data} ";
 		if(dependable) cmd += "dependable ";
-		cmd += $"by={username} aor={aor.ToString().ToLower()}";
+		cmd += $"by={username} {Aor(aor)}";
 		return NetExec(os, cmd) as ResourceCreation;
 	}
 
@@ -293,7 +437,7 @@ abstract public class TestBase
 
 	protected PackageApe CreatePackage(Actor a, string address, string source, bool publish = true, ActionOnResult aor = ActionOnResult.RetryUntilConfirmed)
 	{
-		return (PackageApe)NexusExec(a.Os, $"package c address={address} source={source} {(publish ? "publish" : "")} aor={aor.ToString().ToLower()} by={a.User.Name}");
+		return (PackageApe)NexusExec(a.Os, $"package c address={address} source={source} {(publish ? "publish" : "")} {Aor(aor)} by={a.User.Name}");
 	}
 
 	/// <summary> Get user's spacetime and energy balance.</summary>
@@ -364,7 +508,7 @@ abstract public class TestBase
 						ResourceLinkType type = ResourceLinkType.None,
 						ActionOnResult aor = ActionOnResult.RetryUntilConfirmed)
 	{
-		NetExec(os, $"link create from={from} to={to} type={type} by={username} aor={aor.ToString().ToLower()}");
+		NetExec(os, $"link create from={from} to={to} type={type} by={username} {Aor(aor)}");
 	}
 
 	/// <summary> Sugar wrapper to use with 'class Actor'</summary>
@@ -589,16 +733,29 @@ abstract public class TestBase
 
 	public virtual void Abort()
 	{
-		try
+		Flow.Abort();
+
+		List<Exception> errors = [];
+
+		// Stop every Os even if some fail, so that nothing is left running.
+		foreach(Os os in Oses.ToList())
 		{
-			while(Oses.Count > 0) Oses[0].Stop();
-		}
-		catch(Exception e)
-		{
-			throw new Exception("Failed to abort the test.", e);
+			try
+			{
+				os.Stop();
+			}
+			catch(Exception e)
+			{
+				errors.Add(e);
+			}
+
+			Oses.Remove(os);
 		}
 
 		Flow.Log.Messages.Clear();
+
+		if(errors.Count > 0)
+			throw new AggregateException("Failed to abort the test.", errors);
 	}
 
 	// This variable is used to generate account address hex strings.
@@ -739,7 +896,7 @@ abstract public class TestBase
 				}
 			}
 
-			if(t == null || !synced) Thread.Sleep(100);
+			if(t == null || !synced) Flow.Wait(100);
 			else break;
 		}
 		return t;
@@ -748,17 +905,17 @@ abstract public class TestBase
 
 public static class Extensions
 {
-	public static void WaitSync(this Os os)
+	public static void WaitSync(this Os os, Flow flow)
 	{
 		while(true)
 		{
 			bool synced = os.FindNode<FairNode>().Peering.Synchronization == Synchronization.Synchronized;
 			if(synced) return;
-			Thread.Sleep(100);
+			flow.Wait(100);
 		}
 	}
 
-	public static T McvFind<T>(this Os os, AutoId id) where T : class
+	public static T McvFind<T>(this Os os, AutoId id, Flow flow) where T : class
 	{
 		McvNode node = os.Nodes[0];
 		T? t = null;
@@ -781,7 +938,7 @@ public static class Extensions
 					if(typeof(T) == typeof(ProposalComment)) t = fairMcv.ProposalComments.Latest(id) as T;
 				}
 			}
-			if(t == null || !synced) Thread.Sleep(100);
+			if(t == null || !synced) flow.Wait(100);
 			else break;
 		}
 		return t;

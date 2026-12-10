@@ -96,7 +96,7 @@ public class Vote : IBinarySerializable
 		Transactions = Transactions.Prepend(t).ToArray();
 	}
 	
-	public void Sign(SecretKey generator, SigningFeatures deterministic)
+	public void Sign(Secp256k1Key generator, SigningFeatures deterministic)
 	{
 		Signature = Mcv.Net.Cryptography.Sign(generator, Hashify(), deterministic);
 	}
@@ -159,7 +159,7 @@ public class Vote : IBinarySerializable
 	{
 		writer.Write7BitEncodedInt(RoundId);
 		writer.Write(Generator);
-		writer.Write(Signature);
+		writer.WriteBytes(Signature);
 		writer.WriteBytes(RawPayload);
 	}
 
@@ -167,7 +167,7 @@ public class Vote : IBinarySerializable
 	{
 		RoundId		= reader.Read7BitEncodedInt();
 		Generator	= reader.Read<AutoId>();
-		Signature	= reader.ReadSignature();
+		Signature	= reader.ReadBytes();
 		_RawPayload	= reader.ReadBytes();
 	}
 

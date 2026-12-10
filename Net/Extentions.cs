@@ -86,11 +86,6 @@ public static class Extentions
 		return r.ReadBytes(Cryptography.HashLength);
 	}
 
-	public static byte[] ReadSignature(this Reader r)
-	{
-		return r.ReadBytes(Cryptography.SignatureLength);
-	}
-
 	public static T[] RemoveAt<T>(this T[] s, int index)
 	{
 		T[] dest = new T[s.Length - 1];

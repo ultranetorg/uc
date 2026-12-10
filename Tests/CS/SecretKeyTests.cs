@@ -16,17 +16,17 @@ public class SecretKeyTests
 		var h = new byte[32];
 		r.NextBytes(h);
 
-		var k = SecretKey.Create();
-		var kk = SecretKey.Create();
+		var k = Secp256k1Key.Create();
+		var kk = Secp256k1Key.Create();
 
 		var s = Cryptography.Mcv.Sign(k, h, SigningFeatures.None);
 		var sd = Cryptography.Mcv.Sign(k, h, SigningFeatures.Deterministic);
 
 
-		Assert.True(k.Puplic == PublicKey.Parse(k.Puplic.ToString()));
-		Assert.True(Cryptography.Mcv.Verify(k.Puplic, h, s));
-		Assert.True(Cryptography.Mcv.Verify(k.Puplic, h, sd));
-		Assert.False(Cryptography.Mcv.Verify(kk.Puplic, h, s));
+		Assert.True(k.Public == PublicKey.Parse(k.Public.ToString()));
+		Assert.True(Cryptography.Mcv.Verify(k.Public, h, s));
+		Assert.True(Cryptography.Mcv.Verify(k.Public, h, sd));
+		Assert.False(Cryptography.Mcv.Verify(kk.Public, h, s));
 					
 		var v = new Vault(Zone.Test, new VaultSettings{}, new Flow());
 
