@@ -49,7 +49,7 @@ public class UnpublishedStoreProductsService
 		{
 			Id = product.Id,
 			Type = product.Type,
-			Title = PublicationUtils.GetLatestTitle(product),
+			Title = product.Title,
 			LogoId = PublicationUtils.GetLatestLogo(product),
 			Updated = product.Updated,
 			Fields = mappedFields,
