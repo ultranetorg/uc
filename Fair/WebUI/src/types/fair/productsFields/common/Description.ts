@@ -1,4 +1,4 @@
-export type Description = {
+export interface Description {
   language: string
   text: string
 }

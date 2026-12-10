@@ -11,7 +11,7 @@ import {
   renderProposalProgress,
   renderYourVote,
 } from "ui/renderers"
-import { buildCreatorLink, getOpenFor, formatDate, calculateVotesRequiredToWinProposal } from "utils"
+import { buildCreatorLink, getOpenFor, formatDateInSecs, calculateVotesRequiredToWinProposal } from "utils"
 
 type InfoRowBaseProps = {
   label: string
@@ -53,7 +53,7 @@ export const ProposalInfo = memo(({ className, store, proposal, policies, voterI
         </LinkFullscreen>
       </InfoRow>
       <InfoRow label={t("labels:createdAt")}>
-        <span>{formatDate(proposal.creationTime)}</span>
+        <span>{formatDateInSecs(proposal.creationTime)}</span>
       </InfoRow>
       <InfoRow label={t("labels:action")}>{renderActionName(t, proposal.operation)}</InfoRow>
       <InfoRow label={t("labels:leadingOption")}>{renderLeadingOption(t, proposal)}</InfoRow>

@@ -1,28 +1,33 @@
 import { memo } from "react"
 
-import { formatDate } from "utils"
+import { formatDate, parseDate } from "utils"
 
 import { ProductFieldViewProp } from "./types"
 import { getAdded, getRemoved } from "./utils"
 
+const formatValue = (value: unknown): string => {
+  const date = parseDate(value)
+  return date ? formatDate(date) : String(value ?? "")
+}
+
 export const ProductFieldViewDate = memo(({ value, oldValue, status }: ProductFieldViewProp) => {
   switch (status) {
     case "added": {
-      return getAdded(value)
+      return getAdded(formatValue(value))
     }
     case "removed": {
-      return getRemoved(oldValue ?? value)
+      return getRemoved(formatValue(oldValue ?? value))
     }
     case "changed": {
       return (
         <div>
-          {getRemoved(oldValue ?? value)}
-          {getAdded(value)}
+          {getRemoved(formatValue(oldValue ?? value))}
+          {getAdded(formatValue(value))}
         </div>
       )
     }
     default: {
-      return <div>{formatDate(Number(value))}</div>
+      return <div>{formatValue(value)}</div>
     }
   }
 })

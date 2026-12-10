@@ -2,7 +2,7 @@ import { TFunction } from "i18next"
 
 import { BaseVotableOperation } from "types"
 
-const OS_DIVIDER = " | "
+const PLATFORM_DIVIDER = " | "
 const SOFTWARE_DELIMITER = ", "
 const THREE_DOTS = "..."
 
@@ -11,18 +11,53 @@ export const formatAr = (t: TFunction, approved: number, rejected: number) =>
 
 export const formatArShort = (approved: number, rejected: number) => `${approved} / ${rejected}`
 
-export const formatDate = (seconds: number): string =>
-  new Intl.DateTimeFormat(undefined).format(new Date(Date.UTC(2026, 0, 1) + seconds * 1000))
+// The node counts time in seconds since 2026-01-01 UTC
+export const secondsToDate = (seconds: number): Date => new Date(Date.UTC(2026, 0, 1) + seconds * 1000)
 
-export const formatSupportedPlatforms = (platforms: string[]): string => platforms.join(" / ")
+export const parseDate = (value: unknown): Date | undefined => {
+  if (typeof value !== "string") return undefined
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? undefined : date
+}
 
-const languageNames = new Intl.DisplayNames(["en"], {
+export const formatDate = (date: Date): string => new Intl.DateTimeFormat(undefined).format(date)
+
+export const formatDateInSecs = (seconds: number): string =>
+  new Intl.DateTimeFormat(undefined).format(secondsToDate(seconds))
+
+export const formatSupportedPlatforms = (platforms: string[], maxItems: number = 3): string =>
+  platforms.length > maxItems
+    ? platforms.slice(0, maxItems).join(PLATFORM_DIVIDER) + " " + THREE_DOTS
+    : platforms.join(PLATFORM_DIVIDER)
+
+const languageNames = new Intl.DisplayNames(navigator.language ? [navigator.language, "en"] : ["en"], {
   type: "language",
+  fallback: "none",
 })
 
-export const formatUiLanguages = (languages: string[]): string => languages.map(x => languageNames.of(x)).join(", ")
+const formatLanguageByCode_ = (languageCode: string): string | undefined => {
+  try {
+    const name = languageNames.of(languageCode)
+    return name ? name.charAt(0).toLocaleUpperCase(navigator.language || undefined) + name.slice(1) : undefined
+  } catch {
+    return undefined
+  }
+}
 
-export const formatLanguage = (language: string): string | undefined => languageNames.of(language)
+export const formatLanguagesByCode = (languageCodes: string[]): string | undefined => {
+  const names = languageCodes
+    .map(x => formatLanguageByCode(x, languageCodes))
+    .filter((x): x is string => x !== undefined)
+  return names.length > 0 ? names.join(", ") : undefined
+}
+
+export const formatLanguageByCode = (languageCode: string, languages: readonly string[] = []): string | undefined => {
+  const base = (x: string): string => x.split(/[-_]/)[0].toLowerCase()
+  const hasOtherVariants = languages.some(
+    x => base(x) === base(languageCode) && x.toLowerCase() !== languageCode.toLowerCase(),
+  )
+  return formatLanguageByCode_(hasOtherVariants ? languageCode : base(languageCode))
+}
 
 export const formatDuration = (t: TFunction, durationInHours: number): string => {
   const HOURS_IN_DAY = 24
@@ -59,9 +94,6 @@ export const formatDuration = (t: TFunction, durationInHours: number): string =>
 export const formatOption = (option: BaseVotableOperation, t: TFunction) => {
   return t(`operations:${option.$type}`)
 }
-
-export const formatOSes = (oses: string[], maxItems: number = 3): string =>
-  oses.length > maxItems ? oses.slice(0, maxItems).join(OS_DIVIDER) + " " + THREE_DOTS : oses.join(OS_DIVIDER)
 
 export const formatPercents = (value?: number): string | undefined => (value !== undefined ? `${value} %` : undefined)
 

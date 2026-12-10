@@ -2,18 +2,24 @@ import { memo, useMemo } from "react"
 import { twMerge } from "tailwind-merge"
 
 import { SvgStarXxs } from "assets"
+import { FieldValue } from "types"
 import { LinkFullscreen } from "ui/components"
 import { ReviewsList } from "ui/components/specific"
 import { AuthorImageTitle } from "ui/components/publication/SoftwareInfo/components"
-import { buildFileUrl, formatAverageRating, routes } from "utils"
+import { buildFileUrl, formatAverageRating, getDescriptions, routes } from "utils"
 
 import { ContentProps } from "../types"
 
-import { buildVideoFields, getMaxDescription } from "./utils"
+import { buildVideoFields } from "./utils"
 
 const LABEL_CLASSNAME = "w-28 shrink-0 text-2xs font-medium leading-4 sm:w-40"
 const VALUE_CLASSNAME = "min-w-0 truncate text-2sm leading-5"
 const LONG_VALUE_CLASSNAME = "line-clamp-3 text-2sm leading-5"
+
+const getAboutText = (fields: FieldValue[] | undefined): string | undefined => {
+  const descriptions = getDescriptions(fields ?? [], "description-maximal")
+  return (descriptions.find(x => x.language === "EN") ?? descriptions[0])?.text
+}
 
 export const VideoPublicationContent = memo(
   ({
@@ -33,7 +39,7 @@ export const VideoPublicationContent = memo(
 
     const posterSrc = useMemo(() => buildFileUrl(videoFields.posterId), [videoFields.posterId])
 
-    const aboutText = useMemo(() => videoFields.about ?? getMaxDescription(fields), [videoFields.about, fields])
+    const aboutText = useMemo(() => videoFields.about ?? getAboutText(fields), [videoFields.about, fields])
 
     const publisherAccountName = productOrPublication.authorTitle
 

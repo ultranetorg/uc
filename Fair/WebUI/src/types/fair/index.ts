@@ -1,3 +1,5 @@
+export * from "./productsFields"
+
 export * from "./fairOperations"
 export * from "./proposals"
 export * from "./votableOperations"

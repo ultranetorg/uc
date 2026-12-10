@@ -32,6 +32,7 @@ public enum Token : uint
 	Minimal,
 	Name,
 	NPU,
+	OfficialReleaseDate,
 	OS,
 	Platform,
 	Price,
@@ -87,9 +88,10 @@ public enum FieldType : int
 public enum FieldFlag
 {
 	None, 
-	Optional = 0b000_0001, 
-	Multi = 0b000_0010,
-	ThisOrAnother = 0b000_0100 /// Single selection
+	Optional		= 0b000_0001, 
+	Multi			= 0b000_0010,
+	Tree			= 0b000_0100, // Has nested elements of the same type
+	ThisOrAnother	= 0b000_1000 /// Single selection
 }
 
 public class Field
@@ -112,6 +114,11 @@ public class Field
 		Flags = flags;
 		Length = length;
 	}
+
+	public bool HasChildren => Fields != null || Flags.HasFlag(FieldFlag.Tree);
+
+	/// A declaration of a nested element: one of own Fields or, for a Tree, the field itself (nested elements of the same type)
+	public Field FindChild(Token name) => Fields?.FirstOrDefault(i => i.Name == name) ?? (Flags.HasFlag(FieldFlag.Tree) && Name == name ? this : null);
 }
 
 public class FieldValue : IBinarySerializable
@@ -272,26 +279,26 @@ public class ProductVersion  : IBinarySerializable
 
 	public FieldValue Find(Field[] definition, Func<Field, FieldValue, bool> action, out string error)
 	{
-		FieldValue go(Field[] defs, FieldValue[] fields, out string error)
+		FieldValue go(Field parent, FieldValue[] fields, out string error)
 		{
 			error = null;
 
 			foreach(var i in fields)
 			{
-				var d = defs.FirstOrDefault(j => j.Name == i.Name);
+				var d = parent == null ? definition.FirstOrDefault(j => j.Name == i.Name) : parent.FindChild(i.Name);
 
 				if(d != null)
 				{
 					if(action(d, i))
 						return i;
-	
-					if(d.Fields != null)
+
+					if(d.HasChildren)
 					{
-						var r = go(d.Fields, i.Fields, out error);
-	
+						var r = go(d, i.Fields, out error);
+
 						if(r != null) 
 							return r;
-						
+
 						if(error != null) 
 							return null;
 					}
@@ -306,7 +313,7 @@ public class ProductVersion  : IBinarySerializable
 			return null;
 		}
 
-		return go(definition, Fields, out error);
+		return go(null, Fields, out error);
 	}
 
 	public void ForEach(Action<FieldValue> action)
@@ -326,22 +333,23 @@ public class ProductVersion  : IBinarySerializable
 
 	public void ForEach(Field[] definition, Action<Field, FieldValue> action)
 	{
-		void go(Field[] defs, FieldValue[] fields)
+		void go(Field parent, FieldValue[] fields)
 		{
 			foreach(var i in fields)
 			{
-				var d = defs.FirstOrDefault(j => j.Name == i.Name);
+				var d = parent == null ? definition.FirstOrDefault(j => j.Name == i.Name) : parent.FindChild(i.Name);
 
 				if(d != null)
 				{
 					action(d, i);
-	
-					go(d.Fields, i.Fields);
+
+					if(d.HasChildren)
+						go(d, i.Fields);
 				}
 			}
 		}
 
-		go(definition, Fields);
+		go(null, Fields);
 	}
 }
 
@@ -432,22 +440,22 @@ public class Product : IBinarySerializable, ITableEntry<AutoId>
 	{
 		var x = new Xon(text);
 
-		FieldValue[] parse(Field[] definition, List<Xon> nodes)
+		FieldValue[] parse(Field parent, List<Xon> nodes)
 		{
 			var a = new List<FieldValue>();
 
 			foreach(var i in nodes)
 			{
 				var t = Enum.Parse<Token>(i.Name);
-				var d = definition.First(j => j.Name.ToString() == i.Name);
+				var d = (parent == null ? definition.FirstOrDefault(j => j.Name == t) : parent.FindChild(t)) ?? throw new ArgumentException($"Unknown field {i.Name}");
 
-				a.Add(new FieldValue(t, d.Type != FieldType.None ? FieldValue.Parse(d.Type, i.Get<string>()) : null, parse(d.Fields, i.Nodes)));
+				a.Add(new FieldValue(t, d.Type != FieldType.None ? FieldValue.Parse(d.Type, i.Get<string>()) : null, parse(d, i.Nodes)));
 			}
 
 			return a.ToArray();
 		}
 
-		return parse(definition, x.Nodes);
+		return parse(null, x.Nodes);
 	}
 
 
@@ -519,8 +527,8 @@ public class Product : IBinarySerializable, ITableEntry<AutoId>
 													]),
 													new (Token.DescriptionMinimal, flags: FieldFlag.Multi, fields:
 													[
-														new (Token.Language,FieldType.LanguageCode, length: 8),
-														new (Token.Value,   FieldType.TextUtf8, length: 1024),
+														new (Token.Language,	FieldType.LanguageCode,	length: 8),
+														new (Token.Value,		FieldType.TextUtf8,		length: 1024),
 													]),
 													new (Token.DescriptionMaximal, flags: FieldFlag.Multi, fields:
 													[
@@ -530,71 +538,59 @@ public class Product : IBinarySerializable, ITableEntry<AutoId>
 													new (Token.Logo,				FieldType.FileId),
 													///new (Token.Logo16x16,			FieldType.FileId),
 													new (Token.LicenseType,			FieldType.StringUtf8, length: 256),
-													new (Token.LicensingDetailsUrl, FieldType.URL, FieldFlag.Optional, length: 256), /// a link to publisher website where various licensing details are described
+													new (Token.LicensingDetailsUrl,	FieldType.URL, FieldFlag.Optional, length: 256), /// a link to publisher website where various licensing details are described
 													new (Token.EULA,				FieldType.TextUtf8, length: 65536), /// full text of EULA
 													new (Token.Price,				FieldType.Money, FieldFlag.Optional), /// if  a price is fixed
 													new (Token.Art, 
 													[
-														new (Token.Screenshot, flags: FieldFlag.Multi, fields:	
+														new (Token.Screenshot, fields:	
 														[
-															new (Token.Id, FieldType.FileId),
+															new (Token.Id, FieldType.FileId, FieldFlag.Multi),
 														]),
-														new (Token.Video, flags: FieldFlag.Optional|FieldFlag.Multi, fields:
+														new (Token.Video, flags: FieldFlag.Optional, fields:
 														[
-															new (Token.URI,	FieldType.URI),
+															new (Token.URI,	FieldType.URI, FieldFlag.Multi),
 														]),
 													]),
-													new (Token.Release, FieldType.StringUtf8, length: 16, flags: FieldFlag.Multi, fields: /// Any name that describes platform and functionality specifics
+													new (Token.OfficialReleaseDate, FieldType.Date, FieldFlag.Optional), // 1999 for StarCraft
+
+													new (Token.Release, FieldType.StringUtf8, length: 64, flags: FieldFlag.Multi, fields: /// Windows | Linux | macOS | HarmonyOS - human readable string
 													[
-														new (Token.Version,	FieldType.StringUtf8, length: 16),
-														new (Token.Date,	FieldType.Date),
-														
-														new (Token.Distributive, flags: FieldFlag.Multi, fields:		/// a form of distribution
+														new (Token.Date,	FieldType.Date, FieldFlag.Optional), // 1999 for StarCraft
+														new (Token.Version, FieldType.StringUtf8, length: 16),
+
+														new (Token.Distributive, FieldType.StringUtf8, flags: FieldFlag.Multi | FieldFlag.Tree, fields:		/// a form of distribution
 														[
-															new (Token.Type,	FieldType.DistributionType),			/// archive, exe/msi installer, torrent, rdn package etc.
-															new (Token.Source,	FieldType.URI,	flags: FieldFlag.Multi)	/// links
+															new (Token.Type,	FieldType.DistributionType),		/// archive, exe/msi installer, torrent, rdn package etc.
+															new (Token.Source,	FieldType.URI, FieldFlag.Optional),	/// links
 														]),
-														
+
 														new (Token.Requirements,
 														[
-															new (Token.Platform,
+															new (Token.Software, flags: FieldFlag.Optional, fields: // Can be windows or direct x or dotnet runtime.
 															[
-																new (Token.Minimal,	
+																new (Token.Name, FieldType.StringAnsi,	FieldFlag.Optional | FieldFlag.Multi),
+															]),
+															new (Token.Hardware,
+															[
+																new (Token.Minimal, flags: FieldFlag.Optional, fields:
 																[
-																	new (Token.Hardware, flags: FieldFlag.Optional, fields:
-																	[
-																		new (Token.CPU,				FieldType.StringAnsi,		FieldFlag.Optional),
-																		new (Token.GPU,				FieldType.StringAnsi,		FieldFlag.Optional),
-																		new (Token.NPU,				FieldType.StringAnsi,		FieldFlag.Optional),
-																		new (Token.RAM,				FieldType.StringAnsi,		FieldFlag.Optional),
-																		new (Token.HDD,				FieldType.StringAnsi,		FieldFlag.Optional),
-																	]),
-																	new (Token.Software, flags: FieldFlag.Optional, fields:
-																	[
-																		new (Token.OS,				FieldType.StringAnsi),
-																		new (Token.Architecture,	FieldType.StringAnsi,		FieldFlag.Optional),
-																		new (Token.Version,			FieldType.StringAnsi,		FieldFlag.Optional),
-																	])
+																	new (Token.CPU,		FieldType.StringAnsi,	FieldFlag.Optional),
+																	new (Token.GPU,		FieldType.StringAnsi,	FieldFlag.Optional),
+																	new (Token.NPU,		FieldType.StringAnsi,	FieldFlag.Optional),
+																	new (Token.RAM,		FieldType.StringAnsi,	FieldFlag.Optional),
+																	new (Token.HDD,		FieldType.StringAnsi,	FieldFlag.Optional),
 																]),
 																new (Token.Recommended, flags: FieldFlag.Optional, fields:
 																[
-																	new (Token.Hardware, flags: FieldFlag.Optional, fields:
-																	[
-																		new (Token.CPU,				FieldType.StringAnsi,		FieldFlag.Optional),
-																		new (Token.GPU,				FieldType.StringAnsi,		FieldFlag.Optional),
-																		new (Token.NPU,				FieldType.StringAnsi,		FieldFlag.Optional),
-																		new (Token.RAM,				FieldType.StringAnsi,		FieldFlag.Optional),
-																		new (Token.HDD,				FieldType.StringAnsi,		FieldFlag.Optional),
-																	]),
-																	new (Token.Software, flags: FieldFlag.Optional, fields:
-																	[
-																		new (Token.OS,				FieldType.StringAnsi),
-																		new (Token.Architecture,	FieldType.StringAnsi,		FieldFlag.Optional),
-																		new (Token.Version,			FieldType.StringAnsi,		FieldFlag.Optional),
-																	])
-																])
+																	new (Token.CPU,		FieldType.StringAnsi,	FieldFlag.Optional),
+																	new (Token.GPU,		FieldType.StringAnsi,	FieldFlag.Optional),
+																	new (Token.NPU,		FieldType.StringAnsi,	FieldFlag.Optional),
+																	new (Token.RAM,		FieldType.StringAnsi,	FieldFlag.Optional),
+																	new (Token.HDD,		FieldType.StringAnsi,	FieldFlag.Optional),
+																]),
 															]),
 														]),
-													])
+													]),
 												];
 }

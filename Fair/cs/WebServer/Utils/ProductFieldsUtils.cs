@@ -43,13 +43,13 @@ internal static class ProductFieldsUtils
 		return MapValues(declaration, fields);
 	}
 
-	static IEnumerable<FieldValueModel> MapValues(Field[] declarationFields, FieldValue[] productFields)
+	static IEnumerable<FieldValueModel> MapValues(Field[] declarationFields, FieldValue[] productFields, Field parent = null)
 	{
 		var result = new List<FieldValueModel>();
 
 		foreach(FieldValue value in productFields)
 		{
-			var declarationField = declarationFields.FirstOrDefault(d => d.Name == value.Name);
+			var declarationField = parent == null ? declarationFields.FirstOrDefault(d => d.Name == value.Name) : parent.FindChild(value.Name);
 			if(declarationField == null)
 				continue;
 
@@ -59,7 +59,7 @@ internal static class ProductFieldsUtils
 				Type = declarationField?.Type,
 				Value = ConvertValue(declarationField?.Type, value),
 				Children = value.Fields != null && value.Fields.Length > 0
-					? MapValues(declarationField?.Fields ?? [], value.Fields)
+					? MapValues(declarationFields, value.Fields, declarationField)
 					: null
 			};
 
@@ -102,7 +102,7 @@ internal static class ProductFieldsUtils
 				return field.AsAutoId.ToString();
 
 			case FieldType.Date:
-				return BinaryPrimitives.ReadInt32LittleEndian(field.Value);
+				return DateTimeOffset.FromUnixTimeSeconds(BinaryPrimitives.ReadInt64LittleEndian(field.Value)).UtcDateTime;
 		}
 
 		return null;
