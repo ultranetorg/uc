@@ -156,14 +156,14 @@ public class FieldValue : IBinarySerializable
 	public FieldValue(Token name, string value) : this(name)
 	{
 		Name	= name;
-		Value	= Encoding.UTF8.GetBytes(value);;
+		Value	= Encoding.UTF8.GetBytes(value);
 		Fields	= [];
 	}
 
 	public FieldValue(Token name, byte[] value, byte _ = default) : this(name)
 	{
 		Name	= name;
-		Value	= value;;
+		Value	= value;
 		Fields	= [];
 	}
 
