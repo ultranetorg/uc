@@ -58,6 +58,12 @@ public class PublicationUpdation : VotableOperation
 			return false;
 		}
 
+		if(p.ProductVersion == Version)
+		{
+			Error = InvalidVersion;
+			return false;
+		}
+
 		return true;
 	}
 
