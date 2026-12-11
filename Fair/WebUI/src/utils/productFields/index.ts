@@ -4,4 +4,4 @@ export * from "./buildMusicFields"
 export * from "./buildSoftwareFields"
 export * from "./buildVideoFields"
 
-export * from "./productFieldsUtils"
+export * from "./commonUtils"

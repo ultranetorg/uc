@@ -9,9 +9,9 @@ import { buildSoftwareFields } from "utils"
 
 import { ContentProps } from "../types"
 
-import { buildMediaItems, getSupportedPlatforms } from "./utils"
+import { buildMediaItems, getSupportedOSes } from "./utils"
 
-export const GameSoftwarePublicationContent = memo(
+export const SoftwarePublicationContent = memo(
   ({
     t,
     storeId,
@@ -32,8 +32,8 @@ export const GameSoftwarePublicationContent = memo(
       [productOrPublication.fields],
     )
     const sliderItems = useMemo(() => buildMediaItems(productOrPublication.fields), [productOrPublication.fields])
-    const supportedOSes = useMemo(
-      () => (softwareFields.releases !== undefined ? getSupportedPlatforms(softwareFields.releases) : undefined),
+    const supportedOSes = useMemo<string | undefined>(
+      () => getSupportedOSes(softwareFields.releases),
       [softwareFields.releases],
     )
 

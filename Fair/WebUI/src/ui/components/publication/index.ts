@@ -1,3 +1,5 @@
+export * from "./GameDetails"
+export * from "./GameInfo"
 export * from "./ReleasesInfo"
 export * from "./SoftwareInfo"
 

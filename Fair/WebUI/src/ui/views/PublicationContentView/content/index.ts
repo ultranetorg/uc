@@ -1,5 +1,6 @@
 export * from "./BookPublicationContent"
 export * from "./DefaultPublicationContent"
-export * from "./GameSoftwarePublicationContent"
+export * from "./GamePublicationContent"
+export * from "./SoftwarePublicationContent"
 export * from "./MusicPublicationContent"
 export * from "./VideoPublicationContent"

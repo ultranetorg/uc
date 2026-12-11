@@ -1,26 +1,11 @@
-import { compact, uniq } from "lodash"
+import { uniq } from "lodash"
 
 import { FieldValue, SoftwareFields } from "types"
 
 import { ensureHttp, parseDate } from "../formatUtils"
-import { isValidUrl } from "../urlUtils"
 
 import { getReleases } from "./getReleases"
-import { getChildren, getDescriptions, getValue, nameEq } from "./productFieldsUtils"
-
-const getText = (fields: FieldValue[] | undefined, name: string): string | undefined =>
-  getValue(fields, name)?.trim() || undefined
-
-const getUrl = (fields: FieldValue[], name: string): string | undefined => {
-  const url = getText(fields, name)
-  return url && isValidUrl(url) ? ensureHttp(url) : undefined
-}
-
-const getTexts = (fields: FieldValue[], name: string): string[] =>
-  compact(fields.filter(x => nameEq(x.name, name)).map(x => (x.value as string | undefined)?.trim()))
-
-const getAllChildren = (fields: FieldValue[], name: string): FieldValue[] =>
-  fields.filter(x => nameEq(x.name, name)).flatMap(x => x.children ?? [])
+import { getAllChildren, getChildren, getDescriptions, getText, getTexts, getUrl, getValue } from "./commonUtils"
 
 export const buildSoftwareFields = (fields: FieldValue[]): SoftwareFields => {
   const art = getAllChildren(fields, "art")

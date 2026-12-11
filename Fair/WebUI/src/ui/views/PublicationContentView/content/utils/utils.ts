@@ -1,5 +1,5 @@
-import { FieldValue, Release } from "types"
-import { formatSupportedPlatforms, getValue } from "utils"
+import { FieldValue } from "types"
+import { getValue } from "utils"
 
 type BookFields = {
   author?: string
@@ -57,9 +57,4 @@ export function buildVideoFields(fields: FieldValue[] | undefined): VideoFieldMa
     posterId: getValue(fields, "cover-id"),
     about: getValue(fields, "about"),
   }
-}
-
-export const getSupportedPlatforms = (releases: Release[]): string => {
-  const uniq = [...new Set(releases.map(release => release.name))]
-  return formatSupportedPlatforms(uniq)
 }

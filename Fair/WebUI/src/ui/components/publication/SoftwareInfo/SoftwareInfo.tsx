@@ -3,7 +3,7 @@ import { twMerge } from "tailwind-merge"
 import { Link } from "react-router-dom"
 
 import { SvgBoxArrowUpRight, SvgStarXxs } from "assets"
-import { DownloadSource, ProductDetails, PublicationDetails } from "types"
+import { ProductDetails, PublicationDetails } from "types"
 import { LinkFullscreen } from "ui/components"
 import { formatDateInSecs, formatAverageRating, formatLanguagesByCode, routes, formatDate } from "utils"
 
@@ -11,11 +11,6 @@ import { AuthorImageTitle } from "./components"
 
 const LABEL_CLASSNAME = "leading-4 text-gray-500 text-2xs"
 const VALUE_CLASSNAME = "overflow-hidden text-ellipsis whitespace-nowrap text-2sm font-medium leading-5"
-
-export interface SoftwareDownload {
-  source: DownloadSource
-  link: string
-}
 
 export type SoftwareInfoProps = {
   storeId: string

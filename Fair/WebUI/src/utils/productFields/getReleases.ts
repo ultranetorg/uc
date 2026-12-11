@@ -2,7 +2,7 @@ import { Distributive, FieldValue, Hardware, Release } from "types"
 
 import { parseDate } from "../formatUtils"
 
-import { getChildren, getValue, nameEq } from "./productFieldsUtils"
+import { getChildren, getValue, nameEq } from "./commonUtils"
 
 const buildHardware = (fields: FieldValue[]): Hardware | undefined => {
   const hardware: Hardware = {}
