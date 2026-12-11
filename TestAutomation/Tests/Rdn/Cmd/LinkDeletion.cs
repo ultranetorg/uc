@@ -25,7 +25,7 @@ class LinkDeletion : RdnTest
 
 		a = CreateActor(topUp: true);
 
-		CreateDomain(a, domain, 1);
+		AcquireDomainWithDomainName(a, domain, 1);
 		CreateResource(a, $"/{domain}/testResource1", $"{Meaning.Raw}{{hex={data}}}");
 		CreateResource(a, $"/{domain}/testResource2", $"{Meaning.Raw}{{hex={data}}}");
 		CreateLink(a, $"/{domain}/testResource1", $"/{domain}/testResource2");

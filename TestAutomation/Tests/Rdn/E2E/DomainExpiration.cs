@@ -27,7 +27,7 @@ class DomainExpiration : RdnTest
 		Actor a = CreateActor(topUp: true);
 
 		// 2. Actor acquires domain for the duration of 1 year.
-		CreateDomain(a, domain, years: 1);
+		AcquireDomainWithDomainName(a, domain, years: 1);
 
 		// 3. Year pases.
 		TimeFastForward(TimeSpan.FromDays(365 + 1));
@@ -35,6 +35,6 @@ class DomainExpiration : RdnTest
 		// 4. Actor attempts to use expired domain: create a resource and renew it.
 		// Both expected to fail.
 		CreateResource(a, $"/{domain}/testResource", $"{Meaning.Raw}{{hex=123456}}", aor: ActionOnResult.ExpectFailure);
-		NetExec(a.Os, $"domain renew {domain} years=3 by={a.User.Name} aor=expectfailure");
+		NetExec(a.Os, $"domain renewal name={domain} years=3 by={a.User.Name} aor=expectfailure");
 	}
 }

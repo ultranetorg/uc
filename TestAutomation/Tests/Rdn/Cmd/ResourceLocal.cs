@@ -30,7 +30,7 @@ class ResourceLocal : RdnTest
 
 		a = CreateActor(topUp: true);
 
-		CreateDomain(a, domain, 1);
+		AcquireDomainWithDomainName(a, domain, 1);
 		CreateResource(a, $"/{domain}/testResource", $"{Meaning.Raw}{{hex={data}}}");
 
 		releaseFile = CreateTestFile("file.txt");

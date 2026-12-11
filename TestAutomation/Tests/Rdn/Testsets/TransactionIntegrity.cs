@@ -80,29 +80,29 @@ class TransactionIntegrity : RdnTest
 		*/
 		string domainFree = "qwertyui"; // 8 chars.
 		(long stDiff, _) = GetUserActionTokenDiff(a.User.Name, () => 
-			CreateDomain(a, domainFree, years: 1));
+			AcquireDomainWithDomainName(a, domainFree, years: 1));
 		// Free plan domain rent.
 		// For domains longer or equal to 8 chars and rented only for 1 year.
 		Assert(stDiff == 0); // 8 chars long for a year.
 
 		string domain0 = "aboba"; // 5 chars.
 		(stDiff, _) = GetUserActionTokenDiff(a.User.Name, () => 
-			CreateDomain(a, domain0, years: 1));
+			AcquireDomainWithDomainName(a, domain0, years: 1));
 		Assert(stDiff == -16000); // 5 chars long for a year.
 
 		string domain1 = "qwertyuy"; // 8 chars.
 		(stDiff, _) = GetUserActionTokenDiff(a.User.Name, () => 
-			CreateDomain(a, domain1, years: 2));
+			AcquireDomainWithDomainName(a, domain1, years: 2));
 		Assert(stDiff == 2 * -2441); // 8 chars long for 2 years.
 
 		string domain2 = "qwertyuiopasdf"; // 14 chars.
 		(stDiff, _) = GetUserActionTokenDiff(a.User.Name, () => 
-			CreateDomain(a, domain2, years: 3));
+			AcquireDomainWithDomainName(a, domain2, years: 3));
 		Assert(stDiff == -1000 * 3); // 14 chars long for 3 years.
 
 		string domain3 = "zazzz"; // 5 chars.
 		(stDiff, _) = GetUserActionTokenDiff(a.User.Name, () => 
-			CreateDomain(a, domain3, years: 5));
+			AcquireDomainWithDomainName(a, domain3, years: 5));
 		Assert(stDiff == -16000 * 5); // 5 chars long for 5 years.
 
 		/* Resource creation. When resource is created, signer pays right-away 
@@ -317,18 +317,18 @@ class TransactionIntegrity : RdnTest
 
 		// Domain migration. Consumes additional 100 energy rating.
 		int erBefore = FindUser(a.User.Name).EnergyRating;
-		NetExec(a.Os, $"domain migrate ultranet wtld=org by={a.User.Name}");
+		NetExec(a.Os, $"domainname m name=ultranet wtld=org by={a.User.Name}");
 		int erAfter = FindUser(a.User.Name).EnergyRating;
 		Assert(erBefore - erAfter == 100 + 1);
 
 		// Actor passes ownership of the domain to another actor.
 		string domain = GetUnusedLongDomainName();
-		CreateDomain(a, domain, 3);
+		AcquireDomainWithDomainName(a, domain, 3);
 		CreateResource(a, $"/{domain}/resource");
 
 		(long bActorBeforeSt, _) = GetBalance(b.User.Name);
 		(stDiff, _) = GetUserActionTokenDiff(a.User.Name, () => 
-			NetExec(a.Os, $"domain s {domain} owner={b.User.Name} by={a.User.Name}"));
+			NetExec(a.Os, $"domain s name={domain} owner={b.User.Name} by={a.User.Name}"));
 		(long bActorAfterSt, _) = GetBalance(b.User.Name);
 
 		// Assert ownership transfer.

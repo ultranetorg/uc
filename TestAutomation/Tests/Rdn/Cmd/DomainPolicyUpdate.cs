@@ -32,7 +32,7 @@ class DomainPolicyUpdate : RdnTest
 
 		a = CreateActor(topUp: true);
 
-		CreateDomain(a, domain, 1);
+		AcquireDomainWithDomainName(a, domain, 1);
 		SubDomainRegistration(a, $"{subdomain1}.{domain}", 1);
 		SubDomainRegistration(a, $"{subdomain2}.{domain}", 1);
 	}
@@ -63,9 +63,9 @@ class DomainPolicyUpdate : RdnTest
 	{
 		void f(string s, ProbeType pt) { ExpectException(() => NetExec(Oses[0], s)); };
 
-		Prober.Probe($"domain up {{0}} by={a.User.Name} policy={OwnershipPolicy.FullOwnership} aor=retryuntilconfirmed", f);
-		Prober.Probe($"domain up {subdomain1}.{domain} by={{0}} policy={OwnershipPolicy.FullOwnership} aor=retryuntilconfirmed", f);
-		Prober.Probe($"domain up {subdomain1}.{domain} by={a.User.Name} policy={{0}} aor=retryuntilconfirmed", f);
-		Prober.Probe($"domain up {subdomain1}.{domain} by={a.User.Name} policy={OwnershipPolicy.FullOwnership}  aor={{0}}", f);
+		Prober.Probe($"domain up name={{0}} by={a.User.Name} policy={OwnershipPolicy.FullOwnership} aor=retryuntilconfirmed", f);
+		Prober.Probe($"domain up name={subdomain1}.{domain} by={{0}} policy={OwnershipPolicy.FullOwnership} aor=retryuntilconfirmed", f);
+		Prober.Probe($"domain up name={subdomain1}.{domain} by={a.User.Name} policy={{0}} aor=retryuntilconfirmed", f);
+		Prober.Probe($"domain up name={subdomain1}.{domain} by={a.User.Name} policy={OwnershipPolicy.FullOwnership}  aor={{0}}", f);
 	}
 }

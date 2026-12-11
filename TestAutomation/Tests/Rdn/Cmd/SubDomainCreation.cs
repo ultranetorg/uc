@@ -6,7 +6,7 @@ using TestAutomation.ParamProber;
 namespace TestAutomation.Tests.Rdn;
 
 /// <summary>
-/// Tests subdomain creation command `domain cs`. Basic smoke testing; Nested sub-domains; Command parameters input tested.
+/// Tests subdomain creation command `domain c`. Basic smoke testing; Nested sub-domains; Command parameters input tested.
 /// </summary>
 [TestType(TestType.CommandLine)]
 class SubDomainCreation : RdnTest
@@ -23,30 +23,35 @@ class SubDomainCreation : RdnTest
 		CreateMinimalNetwork();
 
 		u = CreateUserAccount(Oses[1], topUp: true);
-		CreateDomain(Oses[1], domain, u.Name, 1);
+		AcquireDomainWithDomainName(Oses[1], domain, u.Name, 1);
 	}
 
 	public override void Logic()
 	{
-		NetExec(Oses[1], $"domain a address={subdomain}.{domain} for={u.Name} by={u.Name} years=1 aor=retryuntilconfirmed");
-		AssertStatusConfirmedOutput();
+		CreateSubDomain($"{subdomain}.{domain}");
 
 		// Nested sub-domains
-		NetExec(Oses[1], $"domain a address=subsub.{subdomain}.{domain} for={u.Name} by={u.Name} years=1 aor=retryuntilconfirmed");
-		AssertStatusConfirmedOutput();
-		NetExec(Oses[1], $"domain a address=subsub.subsub.{subdomain}.{domain} for={u.Name} by={u.Name} years=1 aor=retryuntilconfirmed");
-		AssertStatusConfirmedOutput();
+		CreateSubDomain($"subsub.{subdomain}.{domain}");
+		CreateSubDomain($"subsub.subsub.{subdomain}.{domain}");
 
 		ParamsTest();
+	}
+
+	/// <summary> A subdomain needs its own domain name, acquired by the owner of the parent domain name. </summary>
+	void CreateSubDomain(string name)
+	{
+		AcquireDomainName(Oses[1], name, u.Name, 1);
+		NetExec(Oses[1], $"domain c name={name} for={u.Name} by={u.Name} years=1 aor=retryuntilconfirmed");
+		AssertStatusConfirmedOutput();
 	}
 
 	void ParamsTest()
 	{
 		void a(string s, ProbeType pt) { ExpectException(() => NetExec(Oses[1], s)); };
 
-		Prober.Probe($"domain a address={subdomain}.{domain} for={{0}} by={u.Name} years=1", a);
-		Prober.Probe($"domain a address={subdomain}.{domain} for={u.Name} by={{0}} years=1", a);
-		Prober.Probe($"domain a address={subdomain}.{domain} for={u.Name} by={u.Name} years={{0}}", a);
-		Prober.Probe($"domain a address={subdomain}.{domain} for={u.Name} by={u.Name} years=1 aor={{0}}", a);
+		Prober.Probe($"domain c name={subdomain}.{domain} for={{0}} by={u.Name} years=1", a);
+		Prober.Probe($"domain c name={subdomain}.{domain} for={u.Name} by={{0}} years=1", a);
+		Prober.Probe($"domain c name={subdomain}.{domain} for={u.Name} by={u.Name} years={{0}}", a);
+		Prober.Probe($"domain c name={subdomain}.{domain} for={u.Name} by={u.Name} years=1 aor={{0}}", a);
 	}
 }

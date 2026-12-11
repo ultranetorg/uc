@@ -385,15 +385,26 @@ abstract public class TestBase
 		return CreateDomain(a.Os, address, a.User.Name, years, aor);
 	}
 
-	public void AcquireDomainWithDomainName(Actor a, string domainName, uint years)
+	/// <summary> Acquires a domain name and then creates a domain with that name: a domain can only be created by the owner of its name. </summary>
+	public DomainCreation AcquireDomainWithDomainName(Os os, string domainName, string username, uint years)
 	{
-		AcquireDomainName(a, domainName, years);
-		CreateDomain(a, domainName, years);
+		AcquireDomainName(os, domainName, username, years);
+		return CreateDomain(os, domainName, username, years);
 	}
 
+	public DomainCreation AcquireDomainWithDomainName(Actor a, string domainName, uint years)
+	{
+		return AcquireDomainWithDomainName(a.Os, domainName, a.User.Name, years);
+	}
+
+	/// <summary>
+	/// Creates a subdomain: the owner of the parent domain name first acquires the subdomain name, then creates the subdomain with it.
+	/// <paramref name="aor"/> applies to the subdomain creation only, the name acquisition is always expected to be confirmed.
+	/// </summary>
 	public DomainCreation SubDomainRegistration(Os os, string address, string newSubdomainOwnerUsername, string domainOwnerUsername, uint years, OwnershipPolicy policy = OwnershipPolicy.FullOwnership, ActionOnResult aor = ActionOnResult.RetryUntilConfirmed)
 	{
-		return NetExec(os, $"domain a address={address} years={years} policy={policy} for={newSubdomainOwnerUsername} by={domainOwnerUsername} {Aor(aor)}") as DomainCreation;
+		AcquireDomainName(os, address, domainOwnerUsername, years);
+		return NetExec(os, $"domain c name={address} years={years} policy={policy} for={newSubdomainOwnerUsername} by={domainOwnerUsername} {Aor(aor)}") as DomainCreation;
 	}
 
 	public DomainCreation SubDomainRegistration(Actor a, string address, uint years, OwnershipPolicy policy = OwnershipPolicy.FullOwnership, ActionOnResult aor = ActionOnResult.RetryUntilConfirmed)
@@ -403,7 +414,7 @@ abstract public class TestBase
 
 	public void SubDomainPolicyUpdate(Os os, string address, string username, OwnershipPolicy newPolicy, ActionOnResult aor = ActionOnResult.RetryUntilConfirmed)
 	{
-		NetExec(os, $"domain up address={address} by={username} policy={newPolicy} {Aor(aor)}");
+		NetExec(os, $"domain up name={address} by={username} policy={newPolicy} {Aor(aor)}");
 	}
 
 	public ResourceCreation CreateResource(Os os, string address, string data, string username, bool dependable = false, ActionOnResult aor = ActionOnResult.RetryUntilConfirmed)
@@ -450,7 +461,7 @@ abstract public class TestBase
 
 	public DateTime GetDomainExpirationDate(string domainAddress)
 	{
-		NetExec(Oses[0], $"domain entity {domainAddress}");
+		NetExec(Oses[0], $"domain entity name={domainAddress}");
 		string expirationStr = LogContains("Expiration :")!;
 		uint exp = uint.Parse(expirationStr.Split().Last());
 
@@ -705,6 +716,12 @@ abstract public class TestBase
 	{
 		string addressStr = LogContains("Address : ") ?? throw new Exception("Output contains no \"Address\" entry.");
 		if(!addressStr.Contains(expected)) throw new Exception($"Address value do not match with the expected value: \"{expected}\".");
+	}
+
+	public void AssertNameOutput(string expected)
+	{
+		string nameStr = LogContains("Name : ") ?? throw new Exception("Output contains no \"Name\" entry.");
+		if(!nameStr.Contains(expected)) throw new Exception($"Name value do not match with the expected value: \"{expected}\".");
 	}
 
 	public void AssertSignerOutput(string expected)

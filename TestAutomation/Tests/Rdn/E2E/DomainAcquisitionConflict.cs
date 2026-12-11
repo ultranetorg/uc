@@ -25,9 +25,11 @@ class DomainAcquisitionConflict : RdnTest
 		Actor a = CreateActor(topUp: true);
 		Actor b = CreateActor(topUp: true);
 		// 2. User A acquires domain.
-		CreateDomain(a, domain, years: 1);
+		AcquireDomainWithDomainName(a, domain, years: 1);
 
 		// 3. User B attempts to acquire domain already acquired by user A earlier and fails.
+		// Neither the name can be acquired, nor the domain can be created with the name owned by user A.
+		AcquireDomainName(b, domain, years: 1, ActionOnResult.ExpectFailure);
 		CreateDomain(b, domain, years: 1, ActionOnResult.ExpectFailure);
 	}
 }

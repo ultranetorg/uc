@@ -32,7 +32,7 @@ class WrongResourceDataType : RdnTest
 	{
 		Actor a1 = CreateActor();
 		string domain = GetUnusedLongDomainName();
-		CreateDomain(a1, domain, years: 1);
+		AcquireDomainWithDomainName(a1, domain, years: 1);
 
 		// ExternalContent/File with hex.
 		ExpectException(() => CreateResource(a1, $"/{domain}/hexInFile", 

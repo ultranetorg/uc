@@ -35,9 +35,9 @@ class OutsiderAnalysisPublication : RdnTest
 		Actor a3 = CreateActor(topUp: true);
 
 		// Domain where counsil lives.
-		CreateDomain(a1, domain1, 1);
+		AcquireDomainWithDomainName(a1, domain1, 1);
 		// Domain for resource to analise and analysis resource.
-		CreateDomain(a2, domain2, 1);
+		AcquireDomainWithDomainName(a2, domain2, 1);
 
 		// Counsil creation
 		NetExec(a1.Os, $"resource c /{domain1}/consil data={Meaning.Ampp_Council}{{analyzers={Net.Father0Signer},{a1.User.Key} sefm=1 refm=1 rstfm=1}} by={a1.User.Name}");

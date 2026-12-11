@@ -41,7 +41,7 @@ class FileSharing : RdnTest
 		Actor b = CreateActor(topUp: true);
 
 		// 3. User A creates a local personal domain to locate his file.
-		CreateDomain(a, domain, years: 1);
+		AcquireDomainWithDomainName(a, domain, years: 1);
 		// 4. User A creates a release attaching a text file as a source.
 		var lra = CreateRelease(a.Os, fileSendPath);
 		// 5. User A creates a resource, linking it to a just created release.

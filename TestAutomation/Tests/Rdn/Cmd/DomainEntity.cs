@@ -26,16 +26,16 @@ class DomainEntity : RdnTest
 		CreateMinimalNetwork();
 
 		a = CreateActor(topUp: true);
-		CreateDomain(a, domain, 1);
+		AcquireDomainWithDomainName(a, domain, 1);
 	}
 
 	public override void Logic()
 	{
-		NetExec(a.Os, $"domain entity address={domain}");
-		AssertAddressOutput(domain);
+		NetExec(a.Os, $"domain entity name={domain}");
+		AssertNameOutput(domain);
 
 		// Case with nonexistent domain, exception expected.
-		ExpectException(() => NetExec(a.Os, $"domain entity address=nosuchdomain"));
+		ExpectException(() => NetExec(a.Os, $"domain entity name=nosuchdomain"));
 
 		CmdFuzzTests();
 	}
@@ -44,6 +44,6 @@ class DomainEntity : RdnTest
 	{
 		void f(string s, ProbeType pt) => ExpectException(() => NetExec(a.Os, s));
 
-		Prober.Probe($"domain entity address={{0}}", f);
+		Prober.Probe($"domain entity name={{0}}", f);
 	}
 }

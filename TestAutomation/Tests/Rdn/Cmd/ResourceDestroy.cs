@@ -29,7 +29,7 @@ class ResourceDestroy : RdnTest
 
 		a = CreateActor(topUp: true);
 
-		CreateDomain(a, domain, 1);
+		AcquireDomainWithDomainName(a, domain, 1);
 		CreateResource(a, resUra.ToString(), $"{Meaning.Raw}{{hex={data}}}");
 	}
 
