@@ -27,7 +27,6 @@ public abstract class McvCli : NetCli
 		Commands.Add(typeof(LogCommand));
 		Commands.Add(typeof(UserCommand));
 		Commands.Add(typeof(AssetCommand));
-		Commands.Add(typeof(UtilityCommand));
 	}
 
 	public override void PostExecute(IEnumerable<Xon> args, Command command, object result, Flow flow)
