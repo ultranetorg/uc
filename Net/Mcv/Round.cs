@@ -25,6 +25,7 @@ public abstract class Round : IBinarySerializable
 	public Dictionary<int, int>[]						NextEids;
 	public ImmutableDictionary<MetaId, MetaEntity>		AffectedMetas = ImmutableDictionary<MetaId, MetaEntity>.Empty;
 	public ImmutableDictionary<AutoId, User>			AffectedUsers = ImmutableDictionary<AutoId, User>.Empty;
+	public TableState<StringId, Asset, AssetTable>		Assets;
 	public TableState<StringId, Friend, FriendTable>	Friends;
 	public long[]										Spacetimes;
 	public long[]										Bandwidths;
@@ -107,6 +108,7 @@ public abstract class Round : IBinarySerializable
 	{
 		Mcv = c;
 		NextEids	= Mcv.Tables.Select(i => new Dictionary<int, int>()).ToArray();
+		Assets		= new (c.Assets);
 		Friends		= new (c.Friends);
 	}
 
@@ -159,8 +161,9 @@ public abstract class Round : IBinarySerializable
 
 	public virtual IDictionary AffectedByTable(TableBase table)
 	{
-		if(table == Mcv.Users)		return AffectedUsers;
 		if(table == Mcv.Metas)		return AffectedMetas;
+		if(table == Mcv.Users)		return AffectedUsers;
+		if(table == Mcv.Assets)		return Assets.Affected;
 		if(table == Mcv.Friends)	return Friends.Affected;
 
 		throw new IntegrityException();
@@ -170,11 +173,13 @@ public abstract class Round : IBinarySerializable
 	{
 		AffectedMetas = ImmutableDictionary<MetaId, MetaEntity>.Empty;
 		AffectedUsers = ImmutableDictionary<AutoId, User>.Empty;
+		Assets.Affected.Clear();
 		Friends.Affected.Clear();
 	}
 
 	public virtual S FindState<S>(TableBase table) where S : TableStateBase
 	{
+		if(table == Mcv.Assets)		return Assets as S;
 		if(table == Mcv.Friends)	return Friends as S;
 
 		return null;
@@ -276,21 +281,25 @@ public abstract class Round : IBinarySerializable
 		{
 			var svotes = Id < Mcv.JoinToVote ? [] : Selected.ToArray();
 
-			ConsensusMemberLeavers = svotes	.SelectMany(i => i.Leavers).Distinct()
+			ConsensusMemberLeavers = svotes	.SelectMany(i => i.Leavers)
+											.Distinct()
 											.Where(x => Members.Any(j => j.Generator == x) && svotes.Count(b => b.Leavers.Contains(x)) >= min)
 											.Order().ToArray();
 
-			ConsensusViolators = svotes	.SelectMany(i => i.Violators).Distinct()
+			ConsensusViolators = svotes	.SelectMany(i => i.Violators)
+										.Distinct()
 										.Where(x => svotes.Count(b => b.Violators.Contains(x)) >= min)
 										.Order().ToArray();
 
-			ConsensusIncomingTransfers = svotes.SelectMany(i => i.FriendTransferRequests).Distinct(Bytes.EqualityComparer)
-													.Where(v => svotes.Count(i => i.FriendTransferRequests.Contains(v, Bytes.EqualityComparer)) >= min)
-													.Order(Bytes.Comparer).ToArray();
+			ConsensusIncomingTransfers = svotes	.SelectMany(i => i.FriendTransferRequests)
+												.Distinct(Bytes.EqualityComparer)
+												.Where(v => svotes.Count(i => i.FriendTransferRequests.Contains(v, Bytes.EqualityComparer)) >= min)
+												.Order(Bytes.Comparer).ToArray();
 
-			ConsensusOutgoingTransfers = svotes.SelectMany(i => i.FriendTransferConfirmations).Distinct()
-														 .Where(v => svotes.Count(i => i.FriendTransferConfirmations.Contains(v)) >= min)
-														 .Order().ToArray();
+			ConsensusOutgoingTransfers = svotes	.SelectMany(i => i.FriendTransferConfirmations)
+												.Distinct()
+												.Where(v => svotes.Count(i => i.FriendTransferConfirmations.Contains(v)) >= min)
+												.Order().ToArray();
 
 			ConsensusOutworlds = svotes	.SelectMany(i => i.OutworldResults)
 										.Distinct()
@@ -376,22 +385,12 @@ public abstract class Round : IBinarySerializable
 		{
 			var e = CreateExecution(t);
 			
-			e.EnergySpenders	= [];
-			e.SpacetimeSpenders	= [];
 			e.OperationCost		= ConsensusOperationCost;
 
 			var u = e.AffectSigner();
 
 			if(u == null)
 				continue;
-			
-			u.Energy -= t.Bonus;
-
-			if(u.Energy < 0)
-			{
-				t.Error = Operation.NotEnoughEnergy;
-				break;
-			}
 
 			foreach(var o in t.Operations)
 			{
@@ -400,39 +399,17 @@ public abstract class Round : IBinarySerializable
 				o.Execute(e);
 
 				if(o.Error != null)
-					break;
-
-				foreach(var i in e.EnergySpenders)
-				{
-					if(i.Energy < 0)
-					{
-						o.Error = Operation.NotEnoughEnergy;
-						break;
-					}
-				
-					if(i.EnergyNext < 0)
-					{
-						o.Error = Operation.NotEnoughEnergyNext;
-						break;
-					}
-				}
-
-				foreach(var i in e.SpacetimeSpenders)
-				{
-					if(i.Spacetime < 0)
-					{
-						o.Error = Operation.NotEnoughSpacetime;
-						break;
-					}
-				}
+					goto error;
 			}
 			
-			if(t.OverallError == null && !examine)
+			if(!examine)
 			{
 				u.LastNonce++;
 	
 				Absorb(e);
 			}
+
+			error:;
 		}
 
 		FinishExecution();
@@ -444,14 +421,15 @@ public abstract class Round : IBinarySerializable
 			foreach(var i in execution.NextEids[t])
 				NextEids[t][i.Key] = i.Value;
 
-		AffectedMetas		= AffectedMetas.SetItems(execution.AffectedMetas);
-		AffectedUsers		= AffectedUsers.SetItems(execution.AffectedUsers);
-		Candidates			= execution.Candidates;
-		Spacetimes			= execution.Spaces;
-		Bandwidths			= execution.Bandwidths;
+		AffectedMetas			= AffectedMetas.SetItems(execution.AffectedMetas);
+		AffectedUsers			= AffectedUsers.SetItems(execution.AffectedUsers);
+		Candidates				= execution.Candidates;
+		Spacetimes				= execution.Spaces;
+		Bandwidths				= execution.Bandwidths;
 		OutworldTransactions	= execution.OutworldTransactions;
-		IccTransactions		= execution.IccTransactions;
+		IccTransactions			= execution.IccTransactions;
 
+		Assets.Absorb(execution.Assets);
 		Friends.Absorb(execution.Friends);
 	}
 
@@ -536,8 +514,8 @@ public abstract class Round : IBinarySerializable
 			{
 				foreach(var i in Members.Select(i => e.AffectUser(i.Beneficiary)))
 				{
-					i.EnergyNext += d * Net.EnergyDailyEmission / Members.Count;
-					i.Spacetime	 += d * (McvNet.SpacetimeDayEmission + e.Spaces.Skip(ConsensusTime.Days).Take(d).Sum()) / Members.Count;
+					string _e = null;
+					e.AffectBalance(i, Asset.Spacetime, d * (McvNet.SpacetimeDayEmission + e.Spaces.Skip(ConsensusTime.Days).Take(d).Sum()) / Members.Count, ref _e);
 				}
 			}
 		}

@@ -28,9 +28,9 @@ public class ReviewDeletion : VotableOperation
 		return (other as ReviewDeletion).Review == Review;
 	}
 
-	public override bool ValidateProposal(FairExecution execution, out string error)
+	public override bool ValidateProposal(FairExecution execution, ref string error)
 	{
-		if(!ReviewExists(execution, Review, out var r, out error))
+		if(!ReviewExists(execution, Review, out var r, ref error))
 			return false;
 
 		return true;
@@ -53,6 +53,6 @@ public class ReviewDeletion : VotableOperation
 		var a = execution.Authors.Affect(r.Author);
 		
 		execution.Free(Store, a, execution.Net.EntityLength + Encoding.UTF8.GetByteCount(v.Text));
-		execution.RewardForModeration(Store, a, out Error);
+		execution.RewardForModeration(Store, a, ref Error);
 	}
 }

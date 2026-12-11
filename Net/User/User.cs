@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -6,7 +7,7 @@ namespace Uccs.Net;
 
 public interface IHolder
 {
-	bool		IsPermitted(Execution executions, uint operation, AutoId signer);
+	bool		IsPermitted(Execution executions, Type operation, AutoId signer);
 }
 
 public interface IExpirable
@@ -39,27 +40,23 @@ public interface IExpirable
 	}
 }
 
-public interface ISpacetimeHolder : IHolder
+public interface ISpacetimeHolder : IHolder, IAssetHolder
 {
-	long		Spacetime { get; set; }
 	bool		Free { get; set; }
 
-	public void WriteSpaceConsumer(Writer writer)
+	public void WriteSpacetimeHolder(Writer writer)
 	{
-		writer.Write7BitEncodedInt64(Spacetime);
 		writer.Write(Free);
 	}
 
-	public void ReadSpaceConsumer(Reader reader)
+	public void ReadSpacetimeHolder(Reader reader)
 	{
-		Spacetime	= reader.Read7BitEncodedInt64();
-		Free	 	= reader.ReadBoolean();
+		Free = reader.ReadBoolean();
 	}
 
 	public void Copy(ISpacetimeHolder a)
 	{ 
-		a.Spacetime	= Spacetime;
-		a.Free		= Free;
+		a.Free = Free;
 	}
 }
 
@@ -88,73 +85,25 @@ public interface ISpaceConsumer : IExpirable
 
 public interface IEnergyHolder : IHolder
 {
-	long		Energy { get; set; }
-	byte		EnergyThisPeriod { get; set; }
-	long		EnergyNext { get; set; }
-	int			EnergyPeriod { get; set; } ///  1 hour
 	int			EnergyRating { get; set; }
-	
-	int			Bandwidth { get; set; }
-	int			BandwidthExpiration { get; set; }
 
 	public void Copy(IEnergyHolder a)
 	{ 
-		a.Energy				= Energy;
-		a.EnergyThisPeriod      = EnergyThisPeriod;
-		a.EnergyNext            = EnergyNext;
-		a.EnergyPeriod			= EnergyPeriod;
-		a.EnergyRating			= EnergyRating;
-			
-		a.Bandwidth				= Bandwidth;
-		a.BandwidthExpiration	= BandwidthExpiration;
+		a.EnergyRating = EnergyRating;
 	}
 
 	public void WriteEnergyHolder(Writer writer)
 	{
-		writer.Write7BitEncodedInt64(Energy);
-		writer.Write(EnergyThisPeriod);
-		writer.Write7BitEncodedInt64(EnergyNext);
-		writer.Write7BitEncodedInt(EnergyPeriod);
 		writer.Write7BitEncodedInt(EnergyRating);
-	
-		writer.Write7BitEncodedInt(Bandwidth);
-		writer.Write7BitEncodedInt(BandwidthExpiration);
 	}
 
 	public void ReadEnergyHolder(Reader reader)
 	{
-		Energy	 			= reader.Read7BitEncodedInt64();
-		EnergyThisPeriod 	= reader.ReadByte();
-		EnergyNext	 		= reader.Read7BitEncodedInt64();
-		EnergyPeriod		= reader.Read7BitEncodedInt();
-		EnergyRating		= reader.Read7BitEncodedInt();
-
-		Bandwidth				= reader.Read7BitEncodedInt();
-		BandwidthExpiration		= reader.Read7BitEncodedInt();
+		EnergyRating = reader.Read7BitEncodedInt();
 	}
 }
 
-//public class Permission : IBinarySerializable
-//{
-//	public bool					Users { get; set; }
-//	public AutoId[]				Users { get; set; }
-//	public uint[]				Operations { get; set; }
-//
-//	public void Read(Reader reader)
-//	{
-//		Users 		= reader.ReadArray<AutoId>();
-//		Operations 	= reader.ReadArray(() => reader.ReadUInt32());
-//	}
-//
-//	public void Write(Writer writer)
-//	{
-//		writer.Write(Users);
-//		writer.Write(Operations, i => writer.Write(i));
-//	}
-//}
-
-
-public class User : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, ISpacetimeHolder
+public class User : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, ISpacetimeHolder, IAssetHolder
 {
 	public AutoId			Id { get; set; }
 	public string			Name { get; set; }
@@ -164,17 +113,10 @@ public class User : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, ISp
 	public int				LastOutworld { get; set; } = -1;
 	public long				AverageUptime { get; set; }
 	
-	public long				Spacetime { get; set; }
+	//public long				Spacetime { get; set; }
 	public bool				Free { get; set; }
-	
-	public long				Energy { get; set; }
-	public byte				EnergyThisPeriod { get; set; }
-	public long				EnergyNext { get; set; }
-	public int				EnergyPeriod { get; set; }
 	public int				EnergyRating { get; set; }
-
-	public int				Bandwidth { get; set; }
-	public int				BandwidthExpiration { get; set; }
+	public AssetAmount[]	Balances { get; set; }
 
 	public bool				Deleted { get; set; }
 
@@ -191,7 +133,7 @@ public class User : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, ISp
 
 	public override string ToString()
 	{
-		return $"{Name}, {Id}, {Key}, {nameof(Energy)}={Energy}, {nameof(EnergyNext)}={EnergyNext}, {nameof(Spacetime)}={Spacetime}, {nameof(LastNonce)}={LastNonce}, {nameof(AverageUptime)}={AverageUptime}";
+		return $"{Name}, {Id}, {Key}, {nameof(LastNonce)}={LastNonce}, {nameof(AverageUptime)}={AverageUptime}";
 	}
 
 	public static long ParseSpacetime(string t)
@@ -206,7 +148,7 @@ public class User : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, ISp
 		return long.Parse(t, NumberStyles.AllowThousands);
 	}
 
-	public bool IsPermitted(Execution executions, uint operation, AutoId signer)
+	public bool IsPermitted(Execution executions, Type operation, AutoId signer)
 	{
 		return Id == signer;
 		//return Permissions.Any(i => (i.Operations.Length == 0 || i.Operations.Contains(operation)) && i.Users.Contains(signer));
@@ -217,14 +159,13 @@ public class User : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, ISp
 		writer.Write(Id);
 		writer.WriteASCII(Name);
 		writer.Write(Key);
-
-		writer.Write7BitEncodedInt64(Spacetime);
 		writer.Write7BitEncodedInt(LastNonce);
 		writer.Write7BitEncodedInt(LastOutworld);
 		writer.Write7BitEncodedInt64(AverageUptime);
 
 		(this as IEnergyHolder).WriteEnergyHolder(writer);
-		(this as ISpacetimeHolder).WriteSpaceConsumer(writer);
+		(this as ISpacetimeHolder).WriteSpacetimeHolder(writer);
+		(this as IAssetHolder).WriteAssetHolder(writer);
 	}
 
 	public virtual void Read(Reader reader)
@@ -232,14 +173,13 @@ public class User : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, ISp
 		Id					= reader.Read<AutoId>();
 		Name				= reader.ReadASCII();
 		Key					= reader.Read<PublicKey>();
-
-		Spacetime 			= reader.Read7BitEncodedInt64();
 		LastNonce			= reader.Read7BitEncodedInt();
-		LastOutworld			= reader.Read7BitEncodedInt();
+		LastOutworld		= reader.Read7BitEncodedInt();
 		AverageUptime		= reader.Read7BitEncodedInt64();
 
 		(this as IEnergyHolder).ReadEnergyHolder(reader);
-		(this as ISpacetimeHolder).ReadSpaceConsumer(reader);
+		(this as ISpacetimeHolder).ReadSpacetimeHolder(reader);
+		(this as IAssetHolder).ReadAssetHolder(reader);
 	}
 
 	public User()
@@ -258,13 +198,13 @@ public class User : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, ISp
 		a.Id					= Id;
 		a.Name					= Name;
 		a.Key					= Key;
-		a.Spacetime				= Spacetime;
 		a.LastNonce				= LastNonce;
 		a.LastOutworld			= LastOutworld;
 		a.AverageUptime			= AverageUptime;
 
 		(this as IEnergyHolder).Copy(a);
 		(this as ISpacetimeHolder).Copy(a);
+		(this as IAssetHolder).Copy(a);
 
 		return a;
 	}

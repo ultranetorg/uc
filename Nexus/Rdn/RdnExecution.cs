@@ -57,7 +57,7 @@ public class RdnExecution : Execution
 		return base.Affect(table, id);
 	}
 
-	public void PayForName(User user, DomainName address, byte years)
+	public void PayForName(User user, DomainName address, byte years, ref string error)
 	{
 		if(years > 1)
 			user.Free = false;
@@ -71,8 +71,7 @@ public class RdnExecution : Execution
 		{
 			var fee = NameSpacetimeFee(years, address.Id.Text);
 			
-			user.Spacetime -= fee;
-			SpacetimeSpenders.Add(user);
+			AffectBalance(user, Asset.Spacetime, -fee, ref error);
 		}
 	}
 

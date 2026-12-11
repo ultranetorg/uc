@@ -56,7 +56,7 @@ public class DomainNameAcquisition : RdnOperation
 		
 		User.DomainNames = User.DomainNames.Add(n.Id);
 
-		execution.PayForName(User, n, Years);
+		execution.PayForName(User, n, Years, ref Error);		if(Error != null) return;
 		execution.DecreaseEnergyRating(User);
 	}
 }

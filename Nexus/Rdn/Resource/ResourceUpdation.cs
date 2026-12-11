@@ -90,7 +90,7 @@ public class ResourceUpdation : RdnOperation
 				r.Data		= Data;
 				r.Updated	= execution.Time;
 
-				execution.Allocate(User, d, r.Data.Value.Length);
+				execution.Allocate(User, d, r.Data.Value.Length, ref Error);		if(Error != null) return;
 			}
 			else if(Changes.HasFlag(ResourceChanges.NullData))
 			{

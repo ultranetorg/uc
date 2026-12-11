@@ -1,37 +1,37 @@
-﻿namespace Uccs.Rdn;
+﻿using System.Numerics;
+
+namespace Uccs.Rdn;
 
 public class Consil : IBinarySerializable
 {
-	public long				SizeEnergyFeeMinimum;
-	public long				ResultEnergyFeeMinimum;
-	public long				ResultSpacetimeFeeMinimum;
-	public PublicKey[]	Analyzers;
+	public long				PerByteFeeMinimum;
+	public BigInteger		ResultFeeMinimum;
+	public PublicKey[]		Analyzers;
 
 	public const int		AnalyzersMaximum = 256;
 
 	public void Read(Reader reader)
 	{
-		ResultEnergyFeeMinimum		= reader.Read7BitEncodedInt64();
-		SizeEnergyFeeMinimum		= reader.Read7BitEncodedInt64();
-		ResultSpacetimeFeeMinimum	= reader.Read7BitEncodedInt64();
-		Analyzers					= reader.ReadArray<PublicKey>();
+		PerByteFeeMinimum	= reader.Read7BitEncodedInt64();
+		ResultFeeMinimum		= reader.ReadBigInteger();
+		Analyzers				= reader.ReadArray<PublicKey>();
 	}
 
 	public void Write(Writer writer)
 	{
-		writer.Write7BitEncodedInt64(SizeEnergyFeeMinimum);
-		writer.Write7BitEncodedInt64(ResultEnergyFeeMinimum);
-		writer.Write7BitEncodedInt64(ResultSpacetimeFeeMinimum);
+		writer.Write7BitEncodedInt64(PerByteFeeMinimum);
+		writer.Write(ResultFeeMinimum);
 		writer.Write(Analyzers);
 	}
 
 	public Consil Clone()
 	{
-		return new Consil()	{	SizeEnergyFeeMinimum		= SizeEnergyFeeMinimum, 
-								ResultSpacetimeFeeMinimum	= ResultSpacetimeFeeMinimum, 
-								ResultEnergyFeeMinimum		= ResultEnergyFeeMinimum, 
-								Analyzers					= Analyzers
-							};
+		return	new Consil()	
+				{
+					PerByteFeeMinimum	= PerByteFeeMinimum, 
+					ResultFeeMinimum		= ResultFeeMinimum, 
+					Analyzers				= Analyzers
+				};
 	}
 }
 
@@ -57,8 +57,7 @@ public class AnalyzerReport
 public class Analysis : IBinarySerializable
 {
 	public Urn						Release { get; set; }
-	public long						EnergyReward { get; set; }
-	public long						SpacetimeReward { get; set; }
+	public AssetAmount				Reward { get; set; }
 	public AutoId					Consil	{ get; set; }
 	public List<AnalyzerReport>		Results { get; set; }
 
@@ -66,15 +65,14 @@ public class Analysis : IBinarySerializable
 
 	public override string ToString()
 	{
-		return $"{Release}, EnergyReward={EnergyReward}, SpacetimeReward={SpacetimeReward}, Consil={Consil}, Results={Results.Count}";
+		return $"{Release}, Reward={Reward}, Consil={Consil}, Results={Results.Count}";
 	}
 
 	public void Read(Reader reader)
 	{
 		Release			= reader.Read<Urn>();
 		Consil			= reader.Read<AutoId>();
-		EnergyReward	= reader.Read7BitEncodedInt64();
-		SpacetimeReward	= reader.Read7BitEncodedInt64();
+		Reward			= reader.Read<AssetAmount>();
 		Results			= reader.ReadList(() => new AnalyzerReport
 												{
 													Analyzer = reader.ReadByte(), 
@@ -86,8 +84,7 @@ public class Analysis : IBinarySerializable
 	{
 		writer.Write(Release);
 		writer.Write(Consil);
-		writer.Write7BitEncodedInt64(EnergyReward);
-		writer.Write7BitEncodedInt64(SpacetimeReward);
+		writer.Write(Reward);
 		writer.Write(Results, i =>	{ 
 										writer.Write(i.Analyzer);
 										writer.Write(i.Result);

@@ -62,6 +62,9 @@ public class StoreExecution : TableExecution<AutoId, Store, StoreTable>
 		s.UnpublishedPublications = [];
 		s.ChangedPublications = [];
 		s.Files = [];
+		s.Balances		= [];
+		s.ModerationFee	= [];
+		s.CandidacyFee	= [];
 		
 		return Affected[s.Id] = s;
 	}
@@ -70,7 +73,7 @@ public class StoreExecution : TableExecution<AutoId, Store, StoreTable>
 	{
 		var e = base.Affect(id);
 
-		Execution.TransferEnergyIfNeeded(e);
+		//Execution.TransferEnergyIfNeeded(e);
 
 		return e;
 	}

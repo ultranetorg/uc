@@ -33,7 +33,7 @@ public class AuthorRenewal : FairOperation
 
 	public override void Execute(FairExecution execution)
 	{
-		if(!CanAccessAuthor(execution, AuthorId, out var a, out Error))
+		if(!CanAccessAuthor(execution, AuthorId, out var a, ref Error))
 			return;
 		
 		a = execution.Authors.Affect(AuthorId);
@@ -44,49 +44,8 @@ public class AuthorRenewal : FairOperation
 			return;
 		}
 
-		execution.Prolong(a, a, Time.FromYears(Years));
 		execution.DecreaseEnergyRating(a);
-	}
-}
-
-public class AuthorModerationReward : FairOperation
-{
-	public AutoId				AuthorId { get; set; }
-	public long					Reward { get; set; }
-
-	public override string		Explanation => $"{AuthorId}, {Reward}";
-	
-	public AuthorModerationReward()
-	{
-	}
-	
-	public override bool IsValid(McvNet net)
-	{ 
-		return Reward >= 0;
-	}
-
-	public override void Read(Reader reader)
-	{
-		AuthorId	= reader.Read<AutoId>();
-		Reward		= reader.Read7BitEncodedInt64();
-	}
-
-	public override void Write(Writer writer)
-	{
-		writer.Write(AuthorId);
-		writer.Write7BitEncodedInt64(Reward);
-	}
-
-	public override void Execute(FairExecution execution)
-	{
-		if(!CanAccessAuthor(execution, AuthorId, out var a, out Error))
-			return;
-		
-		a = execution.Authors.Affect(AuthorId);
-
-		a.ModerationReward = Reward;
-
-		execution.DecreaseEnergyRating(a);
+		execution.Prolong(a, a, Time.FromYears(Years), ref Error);
 	}
 }
 
@@ -94,10 +53,10 @@ public class PublisherLimitsUpdation : FairOperation
 {
 	public AutoId				Author { get; set; }
 	public AutoId				Store { get; set; }
-	public long					EnergyLimit { get; set; }
+	public AssetAmount[]		PaymentLimits { get; set; }
 	public long					SpacetimeLimit { get; set; }
 
-	public override string		Explanation => $"{nameof(Author)}={Author}, {nameof(Store)}={Store}, {nameof(EnergyLimit)}={EnergyLimit}, {nameof(SpacetimeLimit)}={SpacetimeLimit}";
+	public override string		Explanation => $"{nameof(Author)}={Author}, {nameof(Store)}={Store}, {nameof(PaymentLimits)}={{{PaymentLimits.Length}}}, {nameof(SpacetimeLimit)}={SpacetimeLimit}";
 	
 	public PublisherLimitsUpdation()
 	{
@@ -112,7 +71,7 @@ public class PublisherLimitsUpdation : FairOperation
 	{
 		Author			= reader.Read<AutoId>();
 		Store			= reader.Read<AutoId>();
-		EnergyLimit		= reader.Read7BitEncodedInt64();
+		PaymentLimits	= reader.ReadArray<AssetAmount>();
 		SpacetimeLimit	= reader.Read7BitEncodedInt64();
 	}
 
@@ -120,16 +79,16 @@ public class PublisherLimitsUpdation : FairOperation
 	{
 		writer.Write(Author);
 		writer.Write(Store);
-		writer.Write7BitEncodedInt64(EnergyLimit);
+		writer.Write(PaymentLimits);
 		writer.Write7BitEncodedInt64(SpacetimeLimit);
 	}
 
 	public override void Execute(FairExecution execution)
 	{
-		if(!CanAccessAuthor(execution, Author, out var a, out Error))
+		if(!CanAccessAuthor(execution, Author, out var a, ref Error))
 			return;
 
-		if(!StoreExists(execution, Store, out var s, out Error))
+		if(!StoreExists(execution, Store, out var s, ref Error))
 			return;
 		
 		s = execution.Stores.Affect(s.Id);
@@ -145,7 +104,7 @@ public class PublisherLimitsUpdation : FairOperation
 		s.Publishers = [..s.Publishers];
 		var b = s.Publishers[i] = s.Publishers[i].Clone(); 
 
-		b.EnergyLimit = EnergyLimit;
+		b.PaymentLimits = PaymentLimits;
 		b.SpacetimeLimit = SpacetimeLimit;
 
 		a = execution.Authors.Affect(a.Id);
@@ -183,12 +142,12 @@ public class AuthorOwnerAddition : FairOperation
 
 	public override void Execute(FairExecution execution)
 	{
-		if(!CanAccessAuthor(execution, AuthorId, out var a, out Error))
+		if(!CanAccessAuthor(execution, AuthorId, out var a, ref Error))
 			return;
 		
 		a = execution.Authors.Affect(AuthorId);
 
-		if(!UserExists(execution, Owner, out var x, out Error))
+		if(!UserExists(execution, Owner, out var x, ref Error))
 			return;
 
 		a.Owners = [..a.Owners, x.Id];
@@ -227,7 +186,7 @@ public class AuthorOwnerRemoval : FairOperation
 
 	public override void Execute(FairExecution execution)
 	{
-		if(!CanAccessAuthor(execution, AuthorId, out var a, out Error))
+		if(!CanAccessAuthor(execution, AuthorId, out var a, ref Error))
 			return;
 		
 		a = execution.Authors.Affect(AuthorId);
@@ -238,7 +197,7 @@ public class AuthorOwnerRemoval : FairOperation
 			return;
 		}
 
-		if(!UserExists(execution, Owner, out var x, out Error))
+		if(!UserExists(execution, Owner, out var x, ref Error))
 			return;
 
 		a.Owners = a.Owners.Remove(x.Id);

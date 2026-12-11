@@ -32,7 +32,8 @@ public enum FairTable : byte
 {
 	Meta = McvTable.Meta, 
 	User = McvTable.User,
-	Subnet = McvTable.Friend,
+	Asset = McvTable.Asset,
+	Friend = McvTable.Friend,
 	Author, Product, Store, Category, Publication, Review, Proposal, ProposalComment, File, 
 	Name, StoreTitle, ProductTitle, PublicationTitle
 }
@@ -100,6 +101,7 @@ public class FairMcv : Mcv
 
 		Metas = new (this);
 		Users = new FairUserTable(this);
+		Assets = new (this);
 		Friends = new (this);
 		Authors = new (this);
 		Products = new (this);
@@ -115,7 +117,7 @@ public class FairMcv : Mcv
 		ProductTitles = new (this);
 		PublicationTitles = new (this);
 
-		Tables = [Metas, Users, Friends, Authors, Products, Stores, Categories, Publications, Reviews, Proposals, ProposalComments, Files, Names, StoreTitles, ProductTitles, PublicationTitles];
+		Tables = [Metas, Users, Assets, Friends, Authors, Products, Stores, Categories, Publications, Reviews, Proposals, ProposalComments, Files, Names, StoreTitles, ProductTitles, PublicationTitles];
 	}
 
 	public override Round CreateRound()

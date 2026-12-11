@@ -83,7 +83,7 @@ public class AuthorExecution : TableExecution<AutoId, Author, AuthorTable>
 	{
 		var e = base.Affect(id);
 
-		Execution.TransferEnergyIfNeeded(e);
+		//Execution.TransferEnergyIfNeeded(e);
 
 		return e;
 	}

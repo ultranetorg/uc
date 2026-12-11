@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using System.Numerics;
 using System.Windows.Forms;
 
 namespace Uccs.Mcv.FUI;
@@ -134,7 +135,7 @@ public partial class TransferPanel : McvPanel
 																										new AssetBalanceIcca
 																										{
 																											Entity = IccpEntityAddress.ToBytes(Tables.First(i => i.Value == FromClass.Text).Key, FromUser.Id),
-																											Asset = a.Id
+																											Asset = a.Id.Bytes
 																										},
 																										Node.Flow).Balance.ToString();
 													}
@@ -175,9 +176,7 @@ public partial class TransferPanel : McvPanel
 														FromUser.Id,
 														Tables.First(i => i.Value == ToClass.Text).Key,
 														ToUser.Id,
-														a.Id[0] == 0 && a.Id[1] == 0 ? long.Parse(Amount.Text) : 0,
-														a.Id[0] == 0 && a.Id[1] == 1 ? long.Parse(Amount.Text) : 0,
-														a.Id[0] == 1 ? long.Parse(Amount.Text) : 0)], 
+														new AssetAmount(a.Id.Text, BigInteger.Parse(Amount.Text)))], 
 									FromUser.Name, 
 									0,
 									null,
@@ -217,9 +216,9 @@ public partial class TransferPanel : McvPanel
 				li.SubItems.Add(o.From.Id.ToString());
 				li.SubItems.Add(Tables[o.To.Table]);
 				li.SubItems.Add(o.To.Id.ToString());
-				li.SubItems.Add(o.Spacetime.ToString());
-				li.SubItems.Add(o.Energy.ToString());
-				li.SubItems.Add(o.EnergyNext.ToString());
+				li.SubItems.Add(o.What.ToString());
+				li.SubItems.Add("");
+				li.SubItems.Add("");
 				li.SubItems.Add(i.Status.ToString());
 				li.SubItems.Add(i.Error);
 				

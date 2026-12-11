@@ -131,12 +131,8 @@ public abstract class McvNet : Net
 	public long									OperationsPerRoundMaximum			{get; protected set;} = 100_000;
 	public int									OperationsPerTransactionMaximum		=> (int)OperationsPerRoundMaximum/MembersMaximum; /// Not more than 256, see OperationId.Oi
 
-	public Time									EnergyLifetime						{get; protected set;} = Time.FromYears(1);
-	public long									EnergyDailyEmission					=> OperationsPerRoundMaximum * IdealRoundsPerDay;
-	public long									EnergyHourlyEmission				=> OperationsPerRoundMaximum * IdealRoundsPerDay/24;
-	public long									EnergyEmission						=> EnergyDailyEmission * 365;
-	public long									OperationEnergyCost					{get; protected set;} = 1;
-	public long									CandidacyDeclarationCost			{get; protected set;} = 1000;
+	public long									OperationEnergyRatingCost			{get; protected set;} = 1;
+	public long									CandidacyDeclarationRatingCost		{get; protected set;} = 1000;
 	public const long							SpacetimeDayEmission				= 1024L * 1024L * IdealRoundsPerDay;
 
 	public readonly string						Father0Name = "f000";
@@ -144,7 +140,7 @@ public abstract class McvNet : Net
 	public readonly PublicKey					Father0Key = new ("0000000AD6AFF35CF87E04E457A9395EAB7397D335C5B530F8CDBC9BD66EDF4D".FromHex());
 	public Endpoint								Father0EP;
 
-	public abstract Dictionary<string, byte>	Tables { get; }
+	public Dictionary<string, (byte Id, Type Type, Type IdType)>		Tables { get; protected set; }
 
 	public McvNet()
 	{

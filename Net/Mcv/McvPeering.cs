@@ -572,7 +572,7 @@ public abstract class McvPeering : HomoPeering
 				{
 					if(!CandidacyDeclarations.Contains(gs.GeneratorId))
 					{
-						if(Mcv.Users.Latest(gs.GeneratorId).Energy < Net.CandidacyDeclarationCost)
+						if(Mcv.Users.Latest(gs.GeneratorId).EnergyRating <= -Net.CandidacyDeclarationRatingCost)
 							continue;
 						
 						CandidacyDeclarations.Add(gs.GeneratorId);
@@ -916,8 +916,10 @@ public abstract class McvPeering : HomoPeering
 					{
 						var pre = Call(new PretransactingPpc {User = t.User}, t.Flow);
 
-						if(t.Bonus == 0 && pre.Bandwidth == 0)
-							t.CreatePow(Node);
+						/// TODO Maximion: use on node tx input processing side 
+						/// 
+						/// if(t.Bonus == 0 && pre.Bandwidth == 0)
+						///	t.CreatePow(Node);
 							
 						t.Nonce		 = pre.NextNonce;
 						t.Expiration = pre.LastConfirmedRound + Net.P * 2;

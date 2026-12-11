@@ -36,7 +36,7 @@ public class UserAvatarChange : FairOperation
 			return;
 		}
 
-		if(!CanAccessUser(execution, User.Id, out var a, out Error))
+		if(!CanAccessUser(execution, User.Id, out var a, ref Error))
 			return;
 
 		User.Avatar = Image;

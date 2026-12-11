@@ -37,18 +37,18 @@ public class Moderator : IBinarySerializable
 
 public class Publisher : IBinarySerializable
 {
-	public AutoId		Author { get; set; }
-	public Time			BannedTill { get; set; }
-	public long			EnergyLimit { get; set; }
-	public long			SpacetimeLimit { get; set; }
+	public AutoId			Author { get; set; }
+	public Time				BannedTill { get; set; }
+	public AssetAmount[]	PaymentLimits { get; set; }
+	public long				SpacetimeLimit { get; set; }
 
-	public const long	Unlimit = -1;
+	public const long		Unlimit = long.MaxValue;
 
 	public void Read(Reader reader)
 	{
 		Author			= reader.Read<AutoId>();
 		BannedTill		= reader.Read<Time>();
-		EnergyLimit		= reader.Read7BitEncodedInt64();
+		PaymentLimits	= reader.ReadArray<AssetAmount>();
 		SpacetimeLimit	= reader.Read7BitEncodedInt64();
 	}
 
@@ -56,13 +56,13 @@ public class Publisher : IBinarySerializable
 	{
 		writer.Write(Author);
 		writer.Write(BannedTill);
-		writer.Write7BitEncodedInt64(EnergyLimit);
+		writer.Write(PaymentLimits);
 		writer.Write7BitEncodedInt64(SpacetimeLimit);
 	}
 
 	public Publisher Clone()
 	{
-		return new Publisher {Author = Author, EnergyLimit = EnergyLimit, SpacetimeLimit = SpacetimeLimit, BannedTill = BannedTill};
+		return new Publisher {Author = Author, PaymentLimits = PaymentLimits, SpacetimeLimit = SpacetimeLimit, BannedTill = BannedTill};
 	}
 }
 
@@ -126,15 +126,15 @@ public class Restiction
 	}
 }
 
-public class Store : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, ISpacetimeHolder, ISpaceConsumer
+public class Store : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, ISpacetimeHolder, ISpaceConsumer, IAssetHolder
 {
 	public AutoId						Id { get; set; }
 	public string						Name { get; set; }
 	public string						Title { get; set; }
 	public string						Slogan { get; set; }
 	public string						Description { get; set; }
-	public int							ModerationReward { get; set; }
-	public int							CandidateRequestFee { get; set; }
+	public AssetAmount[]				ModerationFee { get; set; }
+	public AssetAmount[]				CandidacyFee { get; set; }
 	public AutoId						Avatar  { get; set; }
 
 	public Policy[]						Policies { get; set; }
@@ -143,6 +143,7 @@ public class Store : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, IS
 	public long							Space { get; set; }
 	public long							Spacetime { get; set; }
 	public bool							Free { get; set; }
+	public AssetAmount[]				Balances { get; set; }
 
 	public Publisher[]					Publishers { get; set; }
 	public Moderator[]					Moderators { get; set; }
@@ -154,20 +155,16 @@ public class Store : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, IS
 	public AutoId[]						Files { get; set; }
 	public AutoId[]						Users { get; set; }
 
-	public long							Energy { get; set; }
-	public byte							EnergyThisPeriod { get; set; }
-	public long							EnergyNext { get; set; }
-	public int							Bandwidth { get; set; }
-	public int							BandwidthExpiration { get; set; }
-	public int							EnergyPeriod { get; set; }
 	public int							EnergyRating { get; set; }
 	
 	public int							PublicationsCount { get; set; }
 
 	public bool							Deleted { get; set; }
+
 	FairMcv								Mcv;
 
 	public static readonly Restiction[]	Restrictions;
+	public static readonly Policy[]		DefaultPolicies;
 
 	public Survey						FindApprovalPolicyChangeSurvey(FairOperationClass operation) => Surveys.Find(i => i.Options[0].Operation is StoreApprovalPolicyChange o && o.Operation == operation);
 //	public sbyte						FindSurveyIndex(FairOperationClass operation) => (sbyte)Surveys.FindIndex(i => i.Options[0].Operation is StoreApprovalPolicyChange o && o.Operation == operation);
@@ -190,6 +187,7 @@ public class Store : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, IS
 						new (FairOperationClass.StoreInfoUpdation,		m|p, 	vc|va|o),
 						new (FairOperationClass.StoreAvatarChange,		m|p, 	vc|va|o),
 						new (FairOperationClass.StoreAuthorsRemoval,	m|p,	vc|va|o),
+						new (FairOperationClass.StoreModerationReward,	m|p,	vc|va|o),
 																																								 
 						new (FairOperationClass.CategoryCreation,		m|p, 	vc|va),
 						new (FairOperationClass.CategoryDeletion,		m|p, 	vc|va),
@@ -209,6 +207,33 @@ public class Store : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, IS
 						new (FairOperationClass.ReviewCreation,			u, 		   va),
 						new (FairOperationClass.ReviewEdit,				u, 		   va),
 						new (FairOperationClass.ReviewDeletion,			u|m,	   va)];
+
+		DefaultPolicies =  [new (FairOperationClass.StoreModeratorAddition,	Role.Moderator|Role.Publisher,					ApprovalRequirement.PublishersMajority),	
+							//new (FairOperationClass.StoreModeratorRemoval,	Role.Moderator|Role.Publisher,				ApprovalRequirement.PublishersMajority),
+							new (FairOperationClass.StoreRenaming,			Role.Moderator|Role.Publisher,					ApprovalRequirement.AnyModerator),
+							new (FairOperationClass.StoreInfoUpdation,		Role.Moderator|Role.Publisher, 					ApprovalRequirement.AnyModerator),
+							new (FairOperationClass.StoreAvatarChange,		Role.Moderator|Role.Publisher, 					ApprovalRequirement.AnyModerator),
+							new (FairOperationClass.StoreAuthorsRemoval,	Role.Moderator|Role.Publisher, 					ApprovalRequirement.AnyModerator),
+							new (FairOperationClass.StoreModerationReward,	Role.Moderator|Role.Publisher, 					ApprovalRequirement.AnyModerator),
+																																							
+							new (FairOperationClass.CategoryCreation,		Role.Moderator|Role.Publisher, 					ApprovalRequirement.AnyModerator),
+							new (FairOperationClass.CategoryDeletion,		Role.Moderator|Role.Publisher, 					ApprovalRequirement.AnyModerator),
+							new (FairOperationClass.CategoryMovement,		Role.Moderator|Role.Publisher,					ApprovalRequirement.AnyModerator),
+							new (FairOperationClass.CategoryTypeChange,		Role.Moderator|Role.Publisher,					ApprovalRequirement.AnyModerator),
+							new (FairOperationClass.CategoryAvatarChange,	Role.Moderator|Role.Publisher, 					ApprovalRequirement.AnyModerator),
+																																							
+							new (FairOperationClass.PublicationCreation,	Role.Moderator|Role.Publisher|Role.Candidate, 	ApprovalRequirement.AnyModerator),
+							new (FairOperationClass.PublicationDeletion,	Role.Moderator|Role.Publisher,					ApprovalRequirement.AnyModerator),
+							new (FairOperationClass.PublicationUpdation,	Role.Moderator, 								ApprovalRequirement.AnyModerator),
+							new (FairOperationClass.PublicationPublish,		Role.Moderator, 								ApprovalRequirement.AnyModerator),
+							new (FairOperationClass.PublicationUnpublish,	Role.Moderator, 								ApprovalRequirement.AnyModerator),
+																																							
+							new (FairOperationClass.UserRegistration,		Role.User, 										ApprovalRequirement.AnyModerator),
+							new (FairOperationClass.UserUnregistration,		Role.Moderator, 								ApprovalRequirement.AnyModerator),
+																																							
+							new (FairOperationClass.ReviewCreation,			Role.User, 										ApprovalRequirement.AnyModerator),
+							new (FairOperationClass.ReviewEdit,				Role.User, 										ApprovalRequirement.AnyModerator),
+							new (FairOperationClass.ReviewDeletion,			Role.User|Role.Moderator, 						ApprovalRequirement.AnyModerator)];
 	}																									
 
 	public Store()
@@ -234,8 +259,8 @@ public class Store : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, IS
 					Title					= Title,
 					Slogan					= Slogan,
 					Description				= Description,
-					ModerationReward		= ModerationReward,
-					CandidateRequestFee		= CandidateRequestFee,
+					ModerationFee			= ModerationFee,
+					CandidacyFee			= CandidacyFee,
 					Avatar					= Avatar,
 					
 					Policies				= Policies,
@@ -244,11 +269,12 @@ public class Store : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, IS
 					Space					= Space,
 					Spacetime				= Spacetime,
 					Free					= Free,
+					Balances				= Balances,
 
 					Publishers				= Publishers,
 					Moderators				= Moderators,
 					Categories				= Categories,
-					Surveys		= Surveys,
+					Surveys					= Surveys,
 					Proposals				= Proposals,
 					UnpublishedPublications	= UnpublishedPublications,
 					ChangedPublications		= ChangedPublications,
@@ -258,12 +284,15 @@ public class Store : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, IS
 					PublicationsCount		= PublicationsCount,
 				};
 		
-		((IEnergyHolder)this).Copy(a);
+		(this as IEnergyHolder).Copy(a);
+		(this as ISpacetimeHolder).Copy(a);
+		(this as ISpaceConsumer).Copy(a);
+		(this as IAssetHolder).Copy(a);
 
 		return a;
 	}
 
-	public bool IsPermitted(Execution executions, uint operation, AutoId signer)
+	public bool IsPermitted(Execution executions, Type operation, AutoId signer)
 	{
 		return  false; /// Moderators[0] == signer;
 	}
@@ -282,7 +311,6 @@ public class Store : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, IS
 	{
 	}
 
-
 	public void Read(Reader reader)
 	{
 		Id							= reader.Read<AutoId>();
@@ -290,16 +318,11 @@ public class Store : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, IS
 		Title						= reader.ReadUtf8();
 		Slogan						= reader.ReadUtf8();
 		Description					= reader.ReadUtf8();
-		ModerationReward			= reader.Read7BitEncodedInt();
-		CandidateRequestFee			= reader.Read7BitEncodedInt();
+		ModerationFee				= reader.ReadArray<AssetAmount>();
+		CandidacyFee				= reader.ReadArray<AssetAmount>();
 		Avatar						= reader.ReadNullable<AutoId>();
 		
 		Policies					= reader.ReadArray<Policy>();
-
-		Expiration					= reader.ReadInt16();
-		Space						= reader.Read7BitEncodedInt64();
-		Spacetime					= reader.Read7BitEncodedInt64();
-		Free						= reader.ReadBoolean();
 		
 		Publishers					= reader.ReadArray<Publisher>();
 		Moderators					= reader.ReadArray<Moderator>();
@@ -313,7 +336,10 @@ public class Store : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, IS
 
 		PublicationsCount			= reader.Read7BitEncodedInt();
 
-		((IEnergyHolder)this).ReadEnergyHolder(reader);
+		(this as IEnergyHolder).ReadEnergyHolder(reader);
+		(this as ISpacetimeHolder).ReadSpacetimeHolder(reader);
+		(this as ISpaceConsumer).ReadSpaceConsumer(reader);
+		(this as IAssetHolder).ReadAssetHolder(reader);
 	}
 
 	public void Write(Writer writer)
@@ -323,16 +349,11 @@ public class Store : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, IS
 		writer.WriteUtf8(Title);
 		writer.WriteUtf8(Slogan);
 		writer.WriteUtf8(Description);
-		writer.Write7BitEncodedInt(ModerationReward);
-		writer.Write7BitEncodedInt(CandidateRequestFee);
+		writer.Write(ModerationFee);
+		writer.Write(CandidacyFee);
 		writer.WriteNullable(Avatar);
 		
 		writer.Write(Policies);
-
-		writer.Write(Expiration);
-		writer.Write7BitEncodedInt64(Space);
-		writer.Write7BitEncodedInt64(Spacetime);
-		writer.Write(Free);
 
 		writer.Write(Publishers);
 		writer.Write(Moderators);
@@ -346,7 +367,10 @@ public class Store : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, IS
 
 		writer.Write7BitEncodedInt(PublicationsCount);
 
-		((IEnergyHolder)this).WriteEnergyHolder(writer);
+		(this as IEnergyHolder).WriteEnergyHolder(writer);
+		(this as ISpacetimeHolder).WriteSpacetimeHolder(writer);
+		(this as ISpaceConsumer).WriteSpaceConsumer(writer);
+		(this as IAssetHolder).WriteAssetHolder(writer);
 	}
 
 

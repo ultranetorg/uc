@@ -12,7 +12,6 @@ public enum FairOperationClass : uint
 	Author								= 101_000_000,
 		AuthorCreation					= 101_000_001, 
 		AuthorRenewal					= 101_000_002,
-		AuthorModerationReward			= 101_000_003,
 		AuthorOwnerAddition				= 101_000_004,
 		AuthorOwnerRemoval				= 101_000_005,
 		AuthorRenaming					= 101_000_006,
@@ -39,6 +38,7 @@ public enum FairOperationClass : uint
 		StoreRenaming					= 103_000_009,
 		UserRegistration				= 103_000_010,
 		UserUnregistration				= 103_000_011,
+		StoreModerationReward			= 103_000_012,
 		StoreDeletion					= 103_000_999,
 
 		Proposal						= 103_001_000,
@@ -86,7 +86,7 @@ public abstract class VotableOperation : StoreOperation
 	public Role					As;
 	public AutoId				By;
 
-	public abstract bool		ValidateProposal(FairExecution execution, out string error);
+	public abstract bool		ValidateProposal(FairExecution execution, ref string error);
  	public abstract bool		Overlaps(VotableOperation other);
 }
 
@@ -121,25 +121,25 @@ public abstract class FairOperation : Operation
 		return(!string.IsNullOrWhiteSpace(title) && title.Length is > 0 and <= Fair.TitleLengthMaximum);
 	}
 
-	public bool UserExists(FairExecution execution, AutoId id, out FairUser account, out string error)
+	public bool UserExists(FairExecution execution, AutoId id, out FairUser account, ref string error)
 	{
-		var r = base.UserExists(execution, id, out var a, out error);
+		var r = base.UserExists(execution, id, out var a, ref error);
 		
 		account = a as FairUser;
 
 		return r;
 	}
 
-	public bool CanAccessUser(FairExecution execution, AutoId id, out FairUser account, out string error)
+	public bool CanAccessUser(FairExecution execution, AutoId id, out FairUser account, ref string error)
 	{
-		var r = base.CanAccessUser(execution, id, out var a, out error);
+		var r = base.CanAccessUser(execution, id, out var a, ref error);
 		
 		account = a as FairUser;
 
 		return r;
 	}
 
-	public bool AuthorExists(FairExecution execution, AutoId id, out Author author, out string error)
+	public bool AuthorExists(FairExecution execution, AutoId id, out Author author, ref string error)
 	{
 		author = execution.Authors.Find(id);
 
@@ -155,11 +155,10 @@ public abstract class FairOperation : Operation
 			return false;
 		}
 
-		error = null;
 		return true;
 	}
 
-	public bool ProductExists(FairExecution execution, AutoId id, out Author author, out Product product, out string error)
+	public bool ProductExists(FairExecution execution, AutoId id, out Author author, out Product product, ref string error)
 	{
 		author = null;
 		product = execution.Products.Find(id);
@@ -170,15 +169,15 @@ public abstract class FairOperation : Operation
 			return false; 
 		}
 
-		if(AuthorExists(execution, product.Author, out author, out error) == false)
+		if(AuthorExists(execution, product.Author, out author, ref error) == false)
 			return false; 
 
 		return true; 
 	}
 
-	public bool CanAccessAuthor(FairExecution execution, AutoId id, out Author author, out string error)
+	public bool CanAccessAuthor(FairExecution execution, AutoId id, out Author author, ref string error)
 	{
-		if(!AuthorExists(execution, id, out author, out error))
+		if(!AuthorExists(execution, id, out author, ref error))
 			return false;
 
 		if(!author.Owners.Contains(User.Id))
@@ -190,9 +189,9 @@ public abstract class FairOperation : Operation
 		return true;
 	}
 
-	public bool IsPublisher(FairExecution execution, Store store, AutoId authorid, out Publisher publisher, out string error)
+	public bool IsPublisher(FairExecution execution, Store store, AutoId authorid, out Publisher publisher, ref string error)
 	{
-		if(!CanAccessAuthor(execution, authorid, out _, out error))
+		if(!CanAccessAuthor(execution, authorid, out _, ref error))
 		{	
 			publisher = null;
 			return false;
@@ -209,34 +208,34 @@ public abstract class FairOperation : Operation
 		return true;
 	}
 
-	public bool CanAccessProduct(FairExecution execution, AutoId id, out Author author, out Product product, out string error)
+	public bool CanAccessProduct(FairExecution execution, AutoId id, out Author author, out Product product, ref string error)
 	{
-		if(!ProductExists(execution, id, out  author, out product, out error))
+		if(!ProductExists(execution, id, out  author, out product, ref error))
 			return false; 
 
-		if(!CanAccessAuthor(execution, product.Author, out author, out error))
+		if(!CanAccessAuthor(execution, product.Author, out author, ref error))
 			return false; 
 
 		return true; 
 	}
 
-	public bool CanAccessPublication(FairExecution execution, AutoId id, out Publication publication, out Author author, out Product product, out string error)
+	public bool CanAccessPublication(FairExecution execution, AutoId id, out Publication publication, out Author author, out Product product, ref string error)
 	{
 		product = null;
 		author	= null;
 
-		if(!PublicationExists(execution, id, out publication, out error))
+		if(!PublicationExists(execution, id, out publication, ref error))
 			return false; 
 
 		product = execution.Products.Find(publication.Product);
 
-		if(!CanAccessAuthor(execution, product.Author, out author, out error))
+		if(!CanAccessAuthor(execution, product.Author, out author, ref error))
 			return false; 
 
 		return true; 
 	}
 
-	public bool StoreExists(FairExecution execution, AutoId id, out Store store, out string error)
+	public bool StoreExists(FairExecution execution, AutoId id, out Store store, ref string error)
 	{
 		store = execution.Stores.Find(id);
 		
@@ -256,9 +255,9 @@ public abstract class FairOperation : Operation
 		return true; 
 	}
 
-	public bool IsModerator(FairExecution execution, AutoId storeid, out Store store, out string error)
+	public bool IsModerator(FairExecution execution, AutoId storeid, out Store store, ref string error)
 	{
- 		if(!StoreExists(execution, storeid, out store, out error))
+ 		if(!StoreExists(execution, storeid, out store, ref error))
  			return false; 
 
 		var m = store.Moderators.FirstOrDefault(i => i.User == User.Id);
@@ -272,7 +271,7 @@ public abstract class FairOperation : Operation
 		return true; 
 	}
 
-	public bool IsModerator(FairExecution execution, Store store, AutoId accountid, out Moderator moderator, out string error)
+	public bool IsModerator(FairExecution execution, Store store, AutoId accountid, out Moderator moderator, ref string error)
 	{
 		moderator = store.Moderators.FirstOrDefault(i => i.User == accountid);
 
@@ -286,7 +285,7 @@ public abstract class FairOperation : Operation
 		return true; 
 	}
 
-	public bool CategoryExists(FairExecution execution, AutoId id, out Category category, out string error)
+	public bool CategoryExists(FairExecution execution, AutoId id, out Category category, ref string error)
 	{
 		category = execution.Categories.Find(id);
 		
@@ -300,21 +299,21 @@ public abstract class FairOperation : Operation
 		return true;
 	}
 
- 	public bool CanModerateCategory(FairExecution execution, AutoId id, out Category category, out Store store, out string error)
+ 	public bool CanModerateCategory(FairExecution execution, AutoId id, out Category category, out Store store, ref string error)
  	{
 		store = null;
 
- 		if(!CategoryExists(execution, id, out category, out error))
+ 		if(!CategoryExists(execution, id, out category, ref error))
  			return false; 
  
- 		if(!IsModerator(execution, category.Store, out store, out error))
+ 		if(!IsModerator(execution, category.Store, out store, ref error))
  			return false;
  
 		error = null;
  		return true;
  	}
 
-	public bool PublicationExists(FairExecution execution, AutoId id, out Publication publication, out string error)
+	public bool PublicationExists(FairExecution execution, AutoId id, out Publication publication, ref string error)
 	{
 		publication = execution.Publications.Find(id);
 		
@@ -328,21 +327,21 @@ public abstract class FairOperation : Operation
 		return true;
 	}
 
- 	public bool CamModeratePublication(FairExecution execution, AutoId id, User signer, out Publication publication, out Store store, out string error)
+ 	public bool CamModeratePublication(FairExecution execution, AutoId id, User signer, out Publication publication, out Store store, ref string error)
  	{
 		store = null;
 
- 		if(!PublicationExists(execution, id, out publication, out error))
+ 		if(!PublicationExists(execution, id, out publication, ref error))
  			return false; 
  
- 		if(!IsModerator(execution, publication.Store, out store, out error))
+ 		if(!IsModerator(execution, publication.Store, out store, ref error))
  			return false;
  
 		error = null;
  		return true;
  	}
 
-	public bool ReviewExists(FairExecution execution, AutoId id, out Review review, out string error)
+	public bool ReviewExists(FairExecution execution, AutoId id, out Review review, ref string error)
 	{
 		review = execution.Reviews.Find(id);
 		
@@ -356,36 +355,36 @@ public abstract class FairOperation : Operation
 		return true;
 	}
 
-	public bool IsReviewOwner(FairExecution execution, AutoId id, User signer, out Review review, out string error)
+	public bool IsReviewOwner(FairExecution execution, AutoId id, User signer, out Review review, ref string error)
 	{
-		if(!ReviewExists(execution, id, out review, out error))
+		if(!ReviewExists(execution, id, out review, ref error))
 			return false;
 
 		if(review.Creator != User.Id)
 			return false;
 
- 		//if(!PublicationExists(execution, review.Publication, out var p, out error))
+ 		//if(!PublicationExists(execution, review.Publication, out var p, ref error))
  		//	return false; 
  
 		error = null;
 		return true;
 	}
 
-	public bool CanModerateReview(FairExecution execution, AutoId id, User signer, out Review review, out Store store, out string error)
+	public bool CanModerateReview(FairExecution execution, AutoId id, User signer, out Review review, out Store store, ref string error)
  	{
 		store = null;
 
- 		if(!ReviewExists(execution, id, out review, out error))
+ 		if(!ReviewExists(execution, id, out review, ref error))
  			return false; 
 
- 		if(!CamModeratePublication(execution, review.Publication, User, out var p, out store, out error))
+ 		if(!CamModeratePublication(execution, review.Publication, User, out var p, out store, ref error))
  			return false; 
  
 		error = null;
  		return true;
  	}
 
-	public bool ProposalExists(FairExecution execution, AutoId id, out Proposal proposal, out string error)
+	public bool ProposalExists(FairExecution execution, AutoId id, out Proposal proposal, ref string error)
 	{
 		proposal = execution.Proposals.Find(id);
 		
@@ -399,7 +398,7 @@ public abstract class FairOperation : Operation
 		return true;
 	}
 
- 	public bool IsReferendumCommentOwner(FairExecution execution, Store store, AutoId commentid, out Publisher publisher, out Proposal proposal, out ProposalComment comment, out string error)
+ 	public bool IsReferendumCommentOwner(FairExecution execution, Store store, AutoId commentid, out Publisher publisher, out Proposal proposal, out ProposalComment comment, ref string error)
  	{
 		publisher = null;
 		proposal = null;
@@ -413,7 +412,7 @@ public abstract class FairOperation : Operation
  
 		proposal = execution.Proposals.Find(comment.Proposal);
 
-		if(!IsPublisher(execution, store, comment.Creator, out publisher, out error))
+		if(!IsPublisher(execution, store, comment.Creator, out publisher, ref error))
 			return false;
 
 		if(comment.Creator != publisher.Author)
@@ -426,7 +425,7 @@ public abstract class FairOperation : Operation
  		return true;
  	}
 
- 	public bool CanModerateDisputeComment(FairExecution execution, AutoId commentid, out Store store, out Proposal proposal, out ProposalComment comment, out string error)
+ 	public bool CanModerateDisputeComment(FairExecution execution, AutoId commentid, out Store store, out Proposal proposal, out ProposalComment comment, ref string error)
  	{
 		store = null;
 		proposal = null;
@@ -440,27 +439,27 @@ public abstract class FairOperation : Operation
  
 		proposal = execution.Proposals.Find(comment.Proposal);
 
-		if(!IsModerator(execution, proposal.Store, out store, out error))
+		if(!IsModerator(execution, proposal.Store, out store, ref error))
 			return false;
 
 		error = null;
  		return true;
  	}
 
-	public bool CanAccessFile(FairExecution execution, AutoId id, EntityAddress owner, out File file, out string error)
+	public bool CanAccessFile(FairExecution execution, AutoId id, EntityAddress owner, out File file, ref string error)
 	{
-		if(!FileExists(execution, id, out file, out error))
+		if(!FileExists(execution, id, out file, ref error))
 			return false;
 
-		if((FairTable)file.Owner.Table == FairTable.Author && !CanAccessAuthor(execution, file.Owner.Id, out _, out error))
+		if((FairTable)file.Owner.Table == FairTable.Author && !CanAccessAuthor(execution, file.Owner.Id as AutoId, out _, ref error))
 			return false;
-		else if((FairTable)file.Owner.Table == FairTable.Store && !IsModerator(execution, file.Owner.Id, out _, out error))
+		else if((FairTable)file.Owner.Table == FairTable.Store && !IsModerator(execution, file.Owner.Id as AutoId, out _, ref error))
 			return false;
 
 		return true;
 	}
 
-	public bool FileExists(FairExecution execution, AutoId id, out File file, out string error)
+	public bool FileExists(FairExecution execution, AutoId id, out File file, ref string error)
 	{
 		file = execution.Files.Find(id);
 		
@@ -474,7 +473,7 @@ public abstract class FairOperation : Operation
 		return true;
 	}
 
-	public bool IsImage(File file, out string error)
+	public bool IsImage(File file, ref string error)
 	{
  		if(file.Mime != FairMime.ImageJpg && file.Mime != FairMime.ImagePng)
 		{

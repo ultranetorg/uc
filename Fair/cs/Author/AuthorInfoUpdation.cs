@@ -107,7 +107,7 @@ public class AuthorInfoUpdation : FairOperation
 
 	public override void Execute(FairExecution execution)
 	{
-		if(!CanAccessAuthor(execution, Author, out var a, out Error))
+		if(!CanAccessAuthor(execution, Author, out var a, ref Error))
 			return;
 
 		a = execution.Authors.Affect(Author);
@@ -127,7 +127,7 @@ public class AuthorInfoUpdation : FairOperation
 
 					a.Title = i.X;
 
-					execution.Allocate(a, a, Encoding.UTF8.GetByteCount(a.Title));
+					execution.Allocate(a, a, Encoding.UTF8.GetByteCount(a.Title), ref Error);		if(Error != null) return;
 					break;
 
 				case AuthorField.Description:
@@ -135,7 +135,7 @@ public class AuthorInfoUpdation : FairOperation
 						execution.Free(a, a, Encoding.UTF8.GetByteCount(a.Description));
 
 					a.Description = i.X;
-					execution.Allocate(a, a, Encoding.UTF8.GetByteCount(i.X));
+					execution.Allocate(a, a, Encoding.UTF8.GetByteCount(i.X), ref Error);		if(Error != null) return;
 					break;
 			}
 		}
@@ -148,7 +148,7 @@ public class AuthorInfoUpdation : FairOperation
 
 			a.References = Changes.Where(i => i.Field == AuthorField.Reference).Select(i => new UriReference(i.X, i.Y)).ToArray();
 
-			execution.Allocate(a, a, a.References.Sum(i => Encoding.UTF8.GetByteCount(i.Text) + Encoding.UTF8.GetByteCount(i.Uri)));
+			execution.Allocate(a, a, a.References.Sum(i => Encoding.UTF8.GetByteCount(i.Text) + Encoding.UTF8.GetByteCount(i.Uri)), ref Error);		if(Error != null) return;
 		}
 
 		execution.DecreaseEnergyRating(a);

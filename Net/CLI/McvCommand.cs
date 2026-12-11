@@ -7,12 +7,13 @@ public abstract class McvCommand : NetCommand
 	public Action							Transacted;
 	new protected McvCli					Cli => base.Cli as McvCli;
 
-	public static readonly ArgumentType		BOOL	= new ("BOOL",	@"Yes or No",							["yes, no"]);
-	public static readonly ArgumentType		YEARS	= new ("YEARS",	@"Number of years, in [1..10] range",	["5"]);
-	public static readonly ArgumentType		ET		= new ("ET",	@"Entity Type",							[McvTable.User, McvTable.Friend]);
-	public static readonly ArgumentType		EA		= new ("EA",	@"Entity address as {TableName}/{EID}",	[EntityAddress.Format(McvTable.User, new AutoId(1111)), 
-																											 EntityAddress.Format(McvTable.User, new AutoId(333)), 
-																											 EntityAddress.Format(McvTable.User, new AutoId(1234567))]);
+	public static readonly ArgumentType		ASAM	= new ("ASSET AMOUNT",	@"Asset name and its amount",			[new AssetAmount("tiken", 1234), new AssetAmount("eth", 300)]);
+	public static readonly ArgumentType		BOOL	= new ("BOOL",			@"Yes or No",							["yes, no"]);
+	public static readonly ArgumentType		YEARS	= new ("YEARS",			@"Number of years, in [1..10] range",	["5"]);
+	public static readonly ArgumentType		ET		= new ("ET",			@"Entity Type",							[McvTable.User, McvTable.Friend]);
+	public static readonly ArgumentType		EA		= new ("EA",			@"Entity address as {TableName}/{EID}",	[EntityAddress.Format(McvTable.User, new AutoId(1111)), 
+																													 EntityAddress.Format(McvTable.User, new AutoId(333)), 
+																													 EntityAddress.Format(McvTable.User, new AutoId(1234567))]);
 
 	public static Argument					ByArgument(string description = "Name of the user") => new (ByKeyword, NAME, description);
 
@@ -45,7 +46,7 @@ public abstract class McvCommand : NetCommand
 
 	protected AutoId GetAutoId(string paramenter)
 	{
-		var p = One(paramenter);
+		var p = Find(paramenter);
 
 		if(p != null)
 			return AutoId.Parse(p.Get<string>());
@@ -55,7 +56,7 @@ public abstract class McvCommand : NetCommand
 
 	protected long GetSpacetime(string paramenter, long def)
 	{
-		var p = One(paramenter);
+		var p = Find(paramenter);
 
 		if(p != null)
 			return User.ParseSpacetime(p.Get<string>());
@@ -65,7 +66,7 @@ public abstract class McvCommand : NetCommand
 
 	protected ushort GetUInt16(string paramenter)
 	{
-		var p = One(paramenter);
+		var p = Find(paramenter);
 
 		if(p != null)
 			return ushort.Parse(p.Get<string>(), NumberStyles.AllowThousands);
@@ -75,7 +76,7 @@ public abstract class McvCommand : NetCommand
 
 	protected long GetUInt16(string paramenter, ushort def)
 	{
-		var p = One(paramenter);
+		var p = Find(paramenter);
 
 		if(p != null)
 			return ushort.Parse(p.Get<string>(), NumberStyles.AllowThousands);

@@ -26,7 +26,7 @@ public class StoreApprovalPolicyChange : StoreOperation
 		writer.Write(Approval);
 	}
 
-// 	public override bool ValidateProposal(FairExecution execution, out string error)
+// 	public override bool ValidateProposal(FairExecution execution, ref string error)
 // 	{
 //		if(Store.CreationPolicies.TryGetValue(Change, out var c) && c.SequenceEqual(Creators) &&
 //			Store.ApprovalPolicies.TryGetValue(Change, out var a) && a == Approval)

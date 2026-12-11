@@ -29,7 +29,7 @@ public class ProductRenaming : FairOperation
 
 	public override void Execute(FairExecution execution)
 	{
-		if(!CanAccessProduct(execution, Product, out var a, out var p, out Error))
+		if(!CanAccessProduct(execution, Product, out var a, out var p, ref Error))
 			return;
 
 		var e = execution.Names.Find(Name);
@@ -52,7 +52,7 @@ public class ProductRenaming : FairOperation
 		if(Name != null)
 		{
 			execution.Names.Register(Name, EntityTextField.ProductName, p.Id);
-			execution.Allocate(a, a, execution.Net.EntityLength);
+			execution.Allocate(a, a, execution.Net.EntityLength, ref Error);		if(Error != null) return;
 		}
 		
 		p.Name = Name;	

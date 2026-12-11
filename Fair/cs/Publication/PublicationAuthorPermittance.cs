@@ -26,7 +26,7 @@ public class PublicationAuthorPermittance : FairOperation
 
 	public override void Execute(FairExecution execution)
 	{
-		if(!CanAccessPublication(execution, Publication, out var p, out var a, out var r, out Error))
+		if(!CanAccessPublication(execution, Publication, out var p, out var a, out var r, ref Error))
 			return;
 
 		p = execution.Publications.Affect(p.Id);
@@ -38,7 +38,7 @@ public class PublicationAuthorPermittance : FairOperation
 			p.Flags &= ~PublicationFlags.ApprovedByAuthor;
 			
 			var s = execution.Stores.Affect(p.Store);
-			execution.Unpublish(s, Publication, out Error);
+			execution.Unpublish(s, Publication, ref Error);
 		}
 
 		a = execution.Authors.Affect(a.Id);

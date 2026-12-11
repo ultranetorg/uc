@@ -270,9 +270,9 @@ public class ProductVersion  : IBinarySerializable
 		return go(Fields);
 	}
 
-	public FieldValue Find(Field[] definition, Func<Field, FieldValue, bool> action, out string error)
+	public FieldValue Find(Field[] definition, Func<Field, FieldValue, bool> action, ref string error)
 	{
-		FieldValue go(Field[] defs, FieldValue[] fields, out string error)
+		FieldValue go(Field[] defs, FieldValue[] fields, ref string error)
 		{
 			error = null;
 
@@ -287,7 +287,7 @@ public class ProductVersion  : IBinarySerializable
 	
 					if(d.Fields != null)
 					{
-						var r = go(d.Fields, i.Fields, out error);
+						var r = go(d.Fields, i.Fields, ref error);
 	
 						if(r != null) 
 							return r;
@@ -306,7 +306,7 @@ public class ProductVersion  : IBinarySerializable
 			return null;
 		}
 
-		return go(definition, Fields, out error);
+		return go(definition, Fields, ref error);
 	}
 
 	public void ForEach(Action<FieldValue> action)

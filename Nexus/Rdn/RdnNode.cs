@@ -123,10 +123,7 @@ public class RdnNode : McvNode
 	{
 		new ResourceDownloadApc {Id = resource.Id}.Execute(this, null, null, flow);
 
-		LocalRelease l;
-
-		lock(ResourceHub.Lock)
-			l = ResourceHub.Find(resource.Data.Get<Urn>());
+		var	l = ResourceHub.Find(resource.Data.Get<Urn>());
 
 		do
 		{

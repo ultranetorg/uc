@@ -17,6 +17,7 @@ public class RdnJsonConfiguration : NetJsonConfiguration
 		o.Converters.Add(new UraJsonConverter());
 		o.Converters.Add(new UrrJsonConverter());
 		o.Converters.Add(new ResourceDataJsonConverter());
+		o.Converters.Add(new EntityAddressJsonConverter(Rdn.Any));
 
 		return o;
 	}

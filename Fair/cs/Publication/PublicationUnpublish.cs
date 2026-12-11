@@ -26,9 +26,9 @@ public class PublicationUnpublish : VotableOperation
 		return (other as PublicationUnpublish).Publication == Publication;
 	}
 	
-	 public override bool ValidateProposal(FairExecution execution, out string error)
+	 public override bool ValidateProposal(FairExecution execution, ref string error)
 	{
-		if(!PublicationExists(execution, Publication, out var p, out error))
+		if(!PublicationExists(execution, Publication, out var p, ref error))
 			return false;
 
 		return true;
@@ -36,6 +36,6 @@ public class PublicationUnpublish : VotableOperation
 
 	public override void Execute(FairExecution execution)
 	{
-		execution.Unpublish(Store, Publication, out Error);	
+		execution.Unpublish(Store, Publication, ref Error);	
 	}
 }

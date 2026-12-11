@@ -60,21 +60,27 @@ public class DomainNameExecution : TableExecution<StringId, DomainName, DomainNa
 		return Affected[d.Id] = d;
 	}
 
-	public DomainName Find(string name)
-	{
-		var id = Table.GetId(name);
-		
-		if(Affected.TryGetValue(id, out var a))
-			return a.Deleted ? null : a;
+	public DomainName Find(string address)
+ 	{
+		return Find(Table.GetId(address));
+ 	}
 
-		if(Parent != null)
-			return (Parent as DomainNameExecution).Find(name);
 
-		if(Execution.Round.DomainNames.Affected.TryGetValue(id, out a))
-			return a.Deleted ? null : a;
-
-		return Table.Find(id);
-	}
+//	public DomainName Find(string name)
+//	{
+//		var id = Table.GetId(name);
+//		
+//		if(Affected.TryGetValue(id, out var a))
+//			return a.Deleted ? null : a;
+//
+//		if(Parent != null)
+//			return (Parent as DomainNameExecution).Find(name);
+//
+//		if(Execution.Round.DomainNames.Affected.TryGetValue(id, out a))
+//			return a.Deleted ? null : a;
+//
+//		return Table.Find(id);
+//	}
 
 //	public Domain Affect(AutoId id)
 //	{

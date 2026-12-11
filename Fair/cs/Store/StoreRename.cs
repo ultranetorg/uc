@@ -29,7 +29,7 @@ public class StoreRenaming : VotableOperation
 		return false;
 	}
 
-	public override bool ValidateProposal(FairExecution execution, out string error)
+	public override bool ValidateProposal(FairExecution execution, ref string error)
  	{
 		var e = execution.Names.Find(Name);
 
@@ -54,7 +54,7 @@ public class StoreRenaming : VotableOperation
 		if(Name != null)
 		{
 			execution.Names.Register(Name, EntityTextField.StoreName, Store.Id);
-			execution.Allocate(Store, Store, execution.Net.EntityLength);
+			execution.Allocate(Store, Store, execution.Net.EntityLength, ref Error);		if(Error != null) return;
 		}
 
 		Store.Name = Name;	

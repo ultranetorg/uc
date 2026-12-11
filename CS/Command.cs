@@ -250,29 +250,159 @@ public abstract class Command
 		return GetType().GetMethods().Where(i => i.Name == DefaultAction).FirstOrDefault()?.Invoke(this, null) as CommandAction;
 	}
 
-	public Xon One(string path)
+	public Xon Find(string paramenter)
 	{
-		var names = path.Split('/');
+		return new Xon{Nodes = Args}.One(paramenter);
+	}
 
-		var i = names.GetEnumerator();
-		
-		i.MoveNext();
+	public Xon One(string paramenter)
+	{
+		var n = Find(paramenter);
 
-		var p = Args.FirstOrDefault(j => j.Name.Equals(i.Current));
+		if(n == null)
+			throw new SyntaxException($"Parameter '{paramenter}' not provided");
+
+		return n;
+	}
+
+	public bool Has(string paramenter)
+	{
+		return new Xon{Nodes = Args}.One(paramenter) != null;
+	}
+
+	public bool GetBool(string paramenter, bool def)
+	{
+		var p = Find(paramenter);
 
 		if(p != null)
-		{
-			while(i.MoveNext())
-			{
-				p = p.Nodes.FirstOrDefault(j => j.Name.Equals(i.Current));
-
-				if(p == null)
-				{
-					return null;
-				}
-			}
+		{	
+			if(string.Compare(p.Get<string>(), "yes", true) == 0)
+				return true;
+			else if(string.Compare(p.Get<string>(), "no", true) == 0)
+				return false;
+			else
+				throw new SyntaxException($"Parameter '{paramenter}' has incorrect value");
 		}
-		return p;	 
+		else
+			return def;
+	}
+
+	public bool GetBool(string paramenter)
+	{
+		var p = Find(paramenter);
+
+		if(p != null)
+		{	
+			if(string.Compare(p.Get<string>(), "yes", true) == 0)
+				return true;
+			else if(string.Compare(p.Get<string>(), "no", true) == 0)
+				return false;
+		}
+
+		throw new SyntaxException($"Parameter '{paramenter}' has incorrect value");
+	}
+
+	public string GetString(string paramenter)
+	{
+		var p = Find(paramenter);
+
+		if(p != null)
+			return p.Get<string>();
+		else
+			throw new SyntaxException($"Parameter '{paramenter}' not provided");
+	}
+
+	public string GetString(string paramenter, string def)
+	{
+		var p = Find(paramenter);
+
+		if(p != null)
+			return p.Get<string>();
+		else
+			return def;
+	}
+
+	public byte GetByte(string paramenter)
+	{
+		var p = Find(paramenter);
+
+		if(p != null)
+			return byte.Parse(p.Get<string>());
+		else
+			throw new SyntaxException($"Parameter '{paramenter}' not provided");
+	}
+
+	public long GetLong(string paramenter)
+	{
+		var p = Find(paramenter);
+
+		if(p != null)
+			return long.Parse(p.Get<string>(), NumberStyles.AllowThousands);
+		else
+			throw new SyntaxException($"Parameter '{paramenter}' not provided");
+	}
+
+	public long GetLong(string paramenter, long def)
+	{
+		var p = Find(paramenter);
+
+		if(p != null)
+			return long.Parse(p.Get<string>(), NumberStyles.AllowThousands);
+		else
+			return def;
+	}
+
+	public int GetInt(string paramenter)
+	{
+		var p = Find(paramenter);
+
+		if(p != null)
+			return int.Parse(p.Get<string>(), NumberStyles.AllowThousands);
+		else
+			throw new SyntaxException($"Parameter '{paramenter}' not provided");
+	}
+
+	public int GetInt(string paramenter, int def)
+	{
+		var p = Find(paramenter);
+
+		if(p != null)
+			return int.Parse(p.Get<string>(), NumberStyles.AllowThousands);
+		else
+			return def;
+	}
+
+	public byte[] GetBytes(string paramenter, byte[] def)
+	{
+		var p = Find(paramenter);
+
+		if(p != null)
+			return p.Get<string>().FromHex();
+		else
+			return def;
+	}
+
+	public byte[] GetBytes(string paramenter)
+	{
+		var p = Find(paramenter);
+
+		if(p != null)
+			return p.Get<string>().FromHex();
+		else
+			throw new SyntaxException($"Parameter '{paramenter}' not provided");
+	}
+
+	public Version GetVersion(string paramenter, bool mandatory = true)
+	{
+		var p = Find(paramenter);
+
+		if(p != null)
+			return Version.Parse(p.Get<string>());
+		else
+			if(mandatory)
+				throw new SyntaxException($"Parameter '{paramenter}' not provided");
+			else
+				return null;
 	}
 
 	public static bool ContainsWord(string source, string word)
@@ -299,146 +429,6 @@ public abstract class Command
 		}
 
 		return false;
-	}
-
-	public bool Has(string paramenter)
-	{
-		return One(paramenter) != null;
-	}
-
-	public bool GetBool(string paramenter, bool def)
-	{
-		var p = One(paramenter);
-
-		if(p != null)
-		{	
-			if(string.Compare(p.Get<string>(), "yes", true) == 0)
-				return true;
-			else if(string.Compare(p.Get<string>(), "no", true) == 0)
-				return false;
-			else
-				throw new SyntaxException($"Parameter '{paramenter}' has incorrect value");
-		}
-		else
-			return def;
-	}
-
-	public bool GetBool(string paramenter)
-	{
-		var p = One(paramenter);
-
-		if(p != null)
-		{	
-			if(string.Compare(p.Get<string>(), "yes", true) == 0)
-				return true;
-			else if(string.Compare(p.Get<string>(), "no", true) == 0)
-				return false;
-		}
-
-		throw new SyntaxException($"Parameter '{paramenter}' has incorrect value");
-	}
-
-	public string GetString(string paramenter)
-	{
-		var p = One(paramenter);
-
-		if(p != null)
-			return p.Get<string>();
-		else
-			throw new SyntaxException($"Parameter '{paramenter}' not provided");
-	}
-
-	public string GetString(string paramenter, string def)
-	{
-		var p = One(paramenter);
-
-		if(p != null)
-			return p.Get<string>();
-		else
-			return def;
-	}
-
-	public byte GetByte(string paramenter)
-	{
-		var p = One(paramenter);
-
-		if(p != null)
-			return byte.Parse(p.Get<string>());
-		else
-			throw new SyntaxException($"Parameter '{paramenter}' not provided");
-	}
-
-	public long GetLong(string paramenter)
-	{
-		var p = One(paramenter);
-
-		if(p != null)
-			return long.Parse(p.Get<string>(), NumberStyles.AllowThousands);
-		else
-			throw new SyntaxException($"Parameter '{paramenter}' not provided");
-	}
-
-	public long GetLong(string paramenter, long def)
-	{
-		var p = One(paramenter);
-
-		if(p != null)
-			return long.Parse(p.Get<string>(), NumberStyles.AllowThousands);
-		else
-			return def;
-	}
-
-	public int GetInt(string paramenter)
-	{
-		var p = One(paramenter);
-
-		if(p != null)
-			return int.Parse(p.Get<string>(), NumberStyles.AllowThousands);
-		else
-			throw new SyntaxException($"Parameter '{paramenter}' not provided");
-	}
-
-	public int GetInt(string paramenter, int def)
-	{
-		var p = One(paramenter);
-
-		if(p != null)
-			return int.Parse(p.Get<string>(), NumberStyles.AllowThousands);
-		else
-			return def;
-	}
-
-	public byte[] GetBytes(string paramenter, byte[] def)
-	{
-		var p = One(paramenter);
-
-		if(p != null)
-			return p.Get<string>().FromHex();
-		else
-			return def;
-	}
-
-	public byte[] GetBytes(string paramenter)
-	{
-		var p = One(paramenter);
-
-		if(p != null)
-			return p.Get<string>().FromHex();
-		else
-			throw new SyntaxException($"Parameter '{paramenter}' not provided");
-	}
-
-	public Version GetVersion(string paramenter, bool mandatory = true)
-	{
-		var p = One(paramenter);
-
-		if(p != null)
-			return Version.Parse(p.Get<string>());
-		else
-			if(mandatory)
-				throw new SyntaxException($"Parameter '{paramenter}' not provided");
-			else
-				return null;
 	}
 
 }

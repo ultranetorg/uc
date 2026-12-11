@@ -28,7 +28,7 @@ public class UserRegistration : VotableOperation
 		return other is UserRegistration o && o.User.Id == User.Id;
 	}
 
- 	public override bool ValidateProposal(FairExecution execution, out string error)
+ 	public override bool ValidateProposal(FairExecution execution, ref string error)
  	{
 		if(execution.Transaction.Nonce == 0)
 		{

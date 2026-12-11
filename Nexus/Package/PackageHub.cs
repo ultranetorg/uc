@@ -90,14 +90,14 @@ public class PackageHub
 		if(p == null)
 			return false;
 
-		if(p.Release == null)
-			return false;
-
 		if(p.Manifest == null)
 			return false;
 
 		lock(Node.ResourceHub.Lock)
 		{
+			if(p.Release == null)
+				return false;
+
 			if(	p.Release.Availability.HasFlag(Availability.Complete) || 
 				p.Release.Availability.HasFlag(Availability.Delta) && p.Manifest.Parents.Any(i => IsReady(i.Address)))
 			{
@@ -314,7 +314,8 @@ public class PackageHub
 
 			var ds = new MemoryStream();
 
-			BuildIncremental(ds, parent.Release, files, flow);
+			lock(Node.ResourceHub.Lock)
+				BuildIncremental(ds, parent.Release, files, flow);
 
 			//i.AddedDependencies		= manifest.CompleteDependencies.Where(i => !parent.Manifest.CompleteDependencies.Contains(i)).ToArray();
 			//i.RemovedDependencies	= parent.Manifest.CompleteDependencies.Where(i => !manifest.CompleteDependencies.Contains(i)).ToArray();
@@ -525,7 +526,9 @@ public class PackageHub
 				};
 
 			Packages.Add(p);
-			Node.ResourceHub.Add(p.Urn);
+			
+			lock(Node.ResourceHub.Lock)
+				Node.ResourceHub.Add(p.Urn);
 		}
 
 		if(IsReady(address))
@@ -554,7 +557,9 @@ public class PackageHub
 				};
 
 			Packages.Add(p);
-			Node.ResourceHub.Add(p.Urn);
+	
+			lock(Node.ResourceHub.Lock)
+				Node.ResourceHub.Add(p.Urn);
 		}
 
 		if(IsReady(dependency.Address))

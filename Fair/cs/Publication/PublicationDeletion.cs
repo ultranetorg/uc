@@ -30,9 +30,9 @@ public class PublicationDeletion : VotableOperation
 		return o.Publication == Publication;
 	}
 	
-	public override bool ValidateProposal(FairExecution execution, out string error)
+	public override bool ValidateProposal(FairExecution execution, ref string error)
 	{
-		if(!PublicationExists(execution, Publication, out _, out error))
+		if(!PublicationExists(execution, Publication, out _, ref error))
 			return false;
 
 		return true;

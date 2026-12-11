@@ -1,4 +1,5 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System.Numerics;
+using System.Runtime.CompilerServices;
 
 namespace Uccs.Net;
 
@@ -6,9 +7,8 @@ public class Execution : ITableExecution
 {
 	public Dictionary<MetaId, MetaEntity>				AffectedMetas = new();
 	public Dictionary<AutoId, User>						AffectedUsers = new();
-	//public Dictionary<AutoId, Member>					AffectedCandidates = new();
-	
 	public FrientExecution								Friends;
+	public AssetExecution								Assets;
 
 	Dictionary<int, int>[]								_NextEids;
 	long[]												AffectedSpaces;
@@ -32,8 +32,7 @@ public class Execution : ITableExecution
 
 	public AutoId										LastCreatedId { get; set; }
 
-	public HashSet<IEnergyHolder>						EnergySpenders;
-	public HashSet<ISpacetimeHolder>					SpacetimeSpenders;
+	//public HashSet<ISpacetimeHolder>					SpacetimeSpenders;
 	public long											OperationCost;
 
 	public Execution									Parent;
@@ -45,6 +44,7 @@ public class Execution : ITableExecution
 		Round = round;
 		Transaction = transaction;
 		Friends = new(this);
+		Assets = new(this);
 	}
 
 	public void AffectBandwidths()
@@ -70,6 +70,7 @@ public class Execution : ITableExecution
 	public virtual ITableExecution FindExecution(byte table)
 	{
 		if(Mcv.Users.Id == table)	return this;
+		if(table == Mcv.Assets.Id)	return Assets;
 		if(table == Mcv.Friends.Id)	return Friends;
 
 		return null;
@@ -77,8 +78,9 @@ public class Execution : ITableExecution
 
 	public virtual IBaseTableEntry Affect(byte table, EntityId id)
 	{
-		if(Mcv.Users.Id == table)		return FindUser(id as AutoId) != null ?			(IBaseTableEntry)AffectUser(id as AutoId) : null;
-		if(Mcv.Friends.Id == table)		return Friends.Find(id as StringId) != null ?	(IBaseTableEntry)Friends.Affect(id as StringId) : null;
+		if(Mcv.Users.Id == table)		return FindUser(id as AutoId) != null ?			AffectUser(id as AutoId) : null;
+		if(Mcv.Assets.Id == table)		return Assets.Find(id as StringId) != null ?	Assets.Affect(id as StringId) : null;
+		if(Mcv.Friends.Id == table)		return Friends.Find(id as StringId) != null ?	Friends.Affect(id as StringId) : null;
 
 		return null;
 	}
@@ -150,37 +152,6 @@ public class Execution : ITableExecution
 		return a.AsInt;
 	}
 
-	//public int GetNextEid(TableBase table,  int b)
-	//{
-	//	int e = 0;
-	//
-	//	NextEids[table.Id].TryGetValue(b, out e);
-	//
-	//	if(e == 0)
-	//		Round.NextEids[table.Id].TryGetValue(b, out e);
-	//	
-	//	if(e == 0)
-	//		e = table.FindBucket(b)?.NextI ?? 0;
-	//
-	//	NextEids[table.Id][b] = e + 1;
-	//
-	//	return e;
-	//}
-	
-	public void TransferEnergyIfNeeded(IEnergyHolder a)
-	{
-		var now = Time.Days/Net.EnergyLifetime.Days;
-
-		if(a.EnergyThisPeriod != now)
-		{
-			if(a.EnergyThisPeriod + 1 == now) /// if this is next period only
-				a.Energy = a.EnergyNext;
-	
-			a.EnergyNext = 0;
-			a.EnergyThisPeriod	= (byte)now;
-		}
-	}
-
 	public void DecreaseEnergyRating(IEnergyHolder spender)
 	{
 		DecreaseEnergyRating(spender, (int)OperationCost);
@@ -188,15 +159,6 @@ public class Execution : ITableExecution
 
 	public void DecreaseEnergyRating(IEnergyHolder spender, int amount)
 	{
-		if(spender.EnergyPeriod < Time.Hours) /// switch to this hour
-		{	
-			if(spender.BandwidthExpiration < Time.Hours) /// bandwidth allocation expired
-				spender.Bandwidth = 0;
-
-			spender.EnergyPeriod	= Time.Hours;
-			spender.EnergyRating	= spender.Bandwidth;
-		}
-
 		spender.EnergyRating -= amount;
 	}
 
@@ -210,7 +172,7 @@ public class Execution : ITableExecution
 		return time.Days * length;
 	}
 
-	public void Allocate(ISpacetimeHolder payer, ISpaceConsumer consumer, int space)
+	public void Allocate(ISpacetimeHolder payer, ISpaceConsumer consumer, int space, ref string error)
 	{
 		if(space == 0)
 			return;
@@ -226,8 +188,7 @@ public class Execution : ITableExecution
 
 		if(!payer.Free)
 		{	
-			payer.Spacetime -= ToBD(space, (short)n);
-			SpacetimeSpenders.Add(payer);
+			AffectBalance(payer, Asset.Spacetime, -ToBD(space, (short)n), ref error);		if(error != null) return;
 		}
 
 		AffectSpaces();
@@ -236,7 +197,7 @@ public class Execution : ITableExecution
 			Spaces[now + i] += space;
 	}
 
-	public void Prolong(ISpacetimeHolder payer, ISpaceConsumer consumer, Time duration)
+	public void Prolong(ISpacetimeHolder payer, ISpaceConsumer consumer, Time duration, ref string error)
 	{	
 		var now = Time.Days;
 		var start = Math.Max(now, consumer.Expiration);
@@ -248,8 +209,7 @@ public class Execution : ITableExecution
 
 		if(!payer.Free)
 		{
-			payer.Spacetime -= ToBD(consumer.Space, duration);
-			SpacetimeSpenders.Add(payer);
+			AffectBalance(payer, Asset.Spacetime, -ToBD(consumer.Space, duration), ref error);		if(error != null) return;
 		}
 
 		var exp = start + duration.Days;
@@ -280,8 +240,10 @@ public class Execution : ITableExecution
 		
 		if(d > 0)
 		{
+			string _e = null;
+
 			if(!beneficiary.Free)
-				beneficiary.Spacetime += ToBD(space, (short)(d - 1));
+				AffectBalance(beneficiary, Asset.Spacetime, ToBD(space, (short)(d - 1)), ref _e);
 	
 			AffectSpaces();
 			
@@ -293,7 +255,7 @@ public class Execution : ITableExecution
 	public virtual User AffectSigner()
 	{
  		if(Round.Id == 0)
- 			return new User {Name = Mcv.GodName, Key = Mcv.God.Public};
+ 			return new User {Name = Mcv.GodName, Key = Mcv.God.Public, Balances = [] };
 
 		var name = Transaction.User;
 
@@ -379,6 +341,7 @@ public class Execution : ITableExecution
 
 		a.Id			= LastCreatedId = new AutoId(IncrementMetaInt(MetaEntityType.UserIdCounter));
 		a.Name			= name;
+		a.Balances		= [];
 		//a.Permissions	= [new Permission {Operations = [], Users = [a.Id]}];
 
 		AffectedUsers[a.Id] = a;
@@ -404,8 +367,6 @@ public class Execution : ITableExecution
 
 		AffectedUsers[a.Id] = a;
 
-		TransferEnergyIfNeeded(a);
-
 		return a;
 	}
 
@@ -430,5 +391,72 @@ public class Execution : ITableExecution
 		{
 			 return Candidates[i] = Candidates[i].Clone();
 		}
+	}
+
+	public AssetAmount AffectBalance(IAssetHolder holder, string name, BigInteger amount, ref string error)
+	{
+		var b = holder.Balances.FirstOrDefault(i =>i.Name == name);
+
+		if(amount < 0)
+		{
+			if(b == null)
+			{	
+				error = Operation.NotFound;
+				return null;
+			}
+	
+			if(b.Amount + amount < 0)
+			{
+				error = Operation.NotEnoughAsset;
+				return null;
+			}
+		}
+
+		if(b == null)
+		{
+			b = new AssetAmount(name, amount);
+
+			holder.Balances = [..holder.Balances, b];
+
+			return b;
+		} 
+		else
+		{
+			holder.Balances = [..holder.Balances];
+	
+			var i = Array.IndexOf(holder.Balances, b);
+	
+			holder.Balances[i] = new AssetAmount(name, b.Amount + amount);
+	
+			return holder.Balances[i];
+		}
+	}
+
+	public AssetAmount TransaferAsset(AssetAmount[] amount, IAssetHolder spender, IAssetHolder beneficiary, ref string error)
+	{
+		AssetAmount a = null;
+
+		foreach(var i in spender.Balances)
+		{
+			foreach(var j in amount)
+			{
+				if(i.Name == j.Name)
+				{
+					a = j;
+					break;
+				}
+			}
+		}
+
+		if(a == null)
+		{	
+			error = Operation.NotFound;
+			return null;
+		}
+
+		AffectBalance(beneficiary, a.Name, a.Amount, ref error);	if(error != null) return null;
+		AffectBalance(spender, a.Name, -a.Amount, ref error);		if(error != null) return null;
+
+		return a;
 	}
 }

@@ -22,8 +22,10 @@ public class PackageApe
 	{
 		Address		= package.Address;
 		Manifest	= package.Manifest;
-		Release		= new LocalReleaseApe(package.Release);
 		Available	= package.Hub.IsReady(package.Address);
+
+		lock(package.Hub.Node.ResourceHub.Lock)
+			Release	= new LocalReleaseApe(package.Release);
 	}
 }
 

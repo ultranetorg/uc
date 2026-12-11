@@ -13,7 +13,7 @@ public delegate void SubnetDelegate(Execution execution, Friend friend);
 
 public enum McvTable : byte
 {
-	Meta, User, Friend, _Last = Friend
+	Meta, User, Asset, Friend, _Last = Friend
 }
 
 public enum VoteStatus
@@ -43,6 +43,7 @@ public abstract class Mcv /// Mutual chain voting
 	public static readonly Time						Forever = Time.FromYears(30);
 
 	public readonly static Secp256k1Key				God = new Secp256k1Key([1, ..new byte[31]]);
+	public readonly static byte[]					SpacetimeAsset = [1, ..new byte[31]];
 	public readonly static string					GodName = "";
 
 	public object									Lock = new();
@@ -62,6 +63,7 @@ public abstract class Mcv /// Mutual chain voting
 	static readonly byte[]							GenesisKey = [0x04];
 	public MetaTable								Metas;
 	public UserTable								Users;
+	public AssetTable								Assets;
 	public FriendTable								Friends;
 	public TableBase[] 								Tables;
 	public int										Size => Tables.Sum(i => i.Size);
@@ -192,7 +194,7 @@ public abstract class Mcv /// Mutual chain voting
 
 			var r = GetRound(0);
 
-			r.ConsensusOperationCost = Net.OperationEnergyCost;
+			r.ConsensusOperationCost = Net.OperationEnergyRatingCost;
 			r.ConsensusFundJoiners = [Net.Father0Key];
 
 			r.Hashify();

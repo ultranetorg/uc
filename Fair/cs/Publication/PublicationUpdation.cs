@@ -33,9 +33,9 @@ public class PublicationUpdation : VotableOperation
 		return o.Publication == Publication;
 	}
 	
-	public override bool ValidateProposal(FairExecution execution, out string error)
+	public override bool ValidateProposal(FairExecution execution, ref string error)
 	{
-		if(!PublicationExists(execution, Publication, out var p, out error))
+		if(!PublicationExists(execution, Publication, out var p, ref error))
 			return false;
 
 		if(p.Store != Store.Id)
@@ -100,6 +100,6 @@ public class PublicationUpdation : VotableOperation
 		if(p.IsPublished)
 			execution.PublicationTitles.Index(p);
 
-		execution.RewardForModeration(Store, a, out Error);
+		execution.RewardForModeration(Store, a, ref Error);
 	}
 }

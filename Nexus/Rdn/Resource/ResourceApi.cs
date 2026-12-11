@@ -321,11 +321,8 @@ public class LocalReleaseApc : RdnApc
 	
 	public override object Execute(RdnNode node, HttpListenerRequest request, HttpListenerResponse response, Flow flow)
 	{
-		lock(node.ResourceHub.Lock)
-		{	
-			var r = node.ResourceHub.Find(Address);
+		var r = node.ResourceHub.Find(Address);
 
-			return r != null ? new LocalReleaseApe(r) : null;
-		}
+		return r != null ? new LocalReleaseApe(r) : null;
 	}
 }

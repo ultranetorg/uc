@@ -30,13 +30,13 @@ public class AuthorAvatarChange : FairOperation
 
 	public override void Execute(FairExecution execution)
 	{
-		if(!CanAccessAuthor(execution, Author, out var a, out Error))
+		if(!CanAccessAuthor(execution, Author, out var a, ref Error))
 			return;
 
-		if(!CanAccessFile(execution, File, new EntityAddress((byte)FairTable.Author, Author), out var f, out Error))
+		if(!CanAccessFile(execution, File, new EntityAddress((byte)FairTable.Author, Author), out var f, ref Error))
 			return;
 
-		if(!IsImage(f, out Error))
+		if(!IsImage(f, ref Error))
 			return;
 			
 		a = execution.Authors.Affect(Author);

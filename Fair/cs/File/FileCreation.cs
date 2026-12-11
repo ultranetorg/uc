@@ -38,7 +38,7 @@ public class FileCreation : FairOperation
 				return false;
 		}
 
-		return true;
+		return Owner.Id is AutoId;
 	}
 
 	public override void Read(Reader reader)
@@ -57,7 +57,7 @@ public class FileCreation : FairOperation
 
 	public override void Execute(FairExecution execution)
 	{
-		var f = execution.Files.Create(Owner.Id);
+		var f = execution.Files.Create(Owner.Id as AutoId);
 
 		f.Owner		= Owner;
 		f.Refs		= 0;
@@ -68,23 +68,23 @@ public class FileCreation : FairOperation
 		{
 			case FairTable.Author:
 			{
-				if(!CanAccessAuthor(execution, Owner.Id, out var a, out Error))
+				if(!CanAccessAuthor(execution, Owner.Id as AutoId, out var a, ref Error))
 					return;
 
 				a = execution.Authors.Affect(a.Id);
 				a.Files = [..a.Files, f.Id];
-				execution.Allocate(a, a, execution.Net.EntityLength + Data.Length);
+				execution.Allocate(a, a, execution.Net.EntityLength + Data.Length, ref Error);
 				break;
 			}
 
 			case FairTable.Store:
 			{
-				if(!IsModerator(execution, Owner.Id, out var a, out Error))
+				if(!IsModerator(execution, Owner.Id as AutoId, out var a, ref Error))
 					return;
 
 				a = execution.Stores.Affect(a.Id);
 				a.Files = [..a.Files, f.Id];
-				execution.Allocate(a, a, execution.Net.EntityLength + Data.Length);
+				execution.Allocate(a, a, execution.Net.EntityLength + Data.Length, ref Error);
 				break;
 			}
 

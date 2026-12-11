@@ -7,6 +7,7 @@ public enum RdnTable : byte
 {
 	Meta = McvTable.Meta, 
 	User = McvTable.User,
+	Asset = McvTable.Asset,
 	Friend = McvTable.Friend,
 	DomainName,
 	Domain,
@@ -67,6 +68,7 @@ public class RdnMcv : Mcv
 
 		Metas			= new (this);
 		Users			= new RdnUserTable(this);
+		Assets			= new (this);
 		Friends			= new (this);
 		DomainNames		= new (this);
 		Domains			= new (this);
@@ -75,7 +77,7 @@ public class RdnMcv : Mcv
 		UserNames		= new (this);
 		ResourceNames	= new (this);
 
-		Tables = [Metas, Users, Friends, DomainNames, Domains, Resources, Releases, UserNames, ResourceNames];
+		Tables = [Metas, Users, Assets, Friends, DomainNames, Domains, Resources, Releases, UserNames, ResourceNames];
 	}
 
 	protected override void GenesisInitilize(Round round)

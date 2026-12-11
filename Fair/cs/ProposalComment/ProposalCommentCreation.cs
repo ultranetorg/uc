@@ -28,7 +28,7 @@ public class ProposalCommentCreation : FairOperation
 
 	public override void Execute(FairExecution execution)
 	{
-		if(!ProposalExists(execution, Proposal, out var d, out Error))
+		if(!ProposalExists(execution, Proposal, out var d, ref Error))
 			return;
 
 		var c = execution.ProposalComments.Create(d);
@@ -44,37 +44,37 @@ public class ProposalCommentCreation : FairOperation
 
 		if(s.IsDiscussion(d.OptionClass))
  		{
- 			if(!IsModerator(execution, s.Id, out var _, out Error))
+ 			if(!IsModerator(execution, s.Id, out var _, ref Error))
  				return;
 
 			c.Creator	= User.Id;
 			c.As		= Role.Moderator;
 
- 			execution.Allocate(s, s, execution.Net.EntityLength + Encoding.UTF8.GetByteCount(Text));
+ 			execution.Allocate(s, s, execution.Net.EntityLength + Encoding.UTF8.GetByteCount(Text), ref Error);		if(Error != null) return;
 			execution.DecreaseEnergyRating(s);
 		
 			return;
  		}
  		else if(s.IsReferendum(d.OptionClass))
  		{
- 			if(IsPublisher(execution, s, Author, out var p, out Error))
+ 			if(IsPublisher(execution, s, Author, out var p, ref Error))
  			{	
 				c.Creator	= Author;
 				c.As		= Role.Publisher;
 
 				var a = execution.Authors.Affect(p.Author);
 
- 				execution.Allocate(a, a, execution.Net.EntityLength + Encoding.UTF8.GetByteCount(Text));
+ 				execution.Allocate(a, a, execution.Net.EntityLength + Encoding.UTF8.GetByteCount(Text), ref Error);		if(Error != null) return;
 				execution.DecreaseEnergyRating(a);
 			
 				return;
 			}
-			else if(IsModerator(execution, s.Id, out var _, out Error))
+			else if(IsModerator(execution, s.Id, out var _, ref Error))
 			{	
 				c.Creator	= User.Id;
 				c.As		= Role.Moderator;
 
- 				execution.Allocate(s, s, execution.Net.EntityLength + Encoding.UTF8.GetByteCount(Text));
+ 				execution.Allocate(s, s, execution.Net.EntityLength + Encoding.UTF8.GetByteCount(Text), ref Error);		if(Error != null) return;
 				execution.DecreaseEnergyRating(s);
 			
 				return;

@@ -1,4 +1,5 @@
-﻿using System.Text.RegularExpressions;
+﻿using System.Numerics;
+using System.Text.RegularExpressions;
 
 namespace Uccs.Net;
 
@@ -12,19 +13,23 @@ public enum OperationClass : uint
 {
 	None = 0, 
 	Genesis						= 000_000_001, 
-	UtilityTransfer				= 000_000_002,
-	CandidacyDeclaration		= 000_000_003, 
+	UtilityTransfer				,
+	CandidacyDeclaration		,
 	
 	User						= 001_000_000,
-		UserCreation			= 001_000_001, 
-		UserKeyChange			= 001_000_002, 
-		UserPermissionAddition	= 001_000_003, 
-		UserPermissionRemoval	= 001_000_004, 
-		UserNameChange			= 001_000_005, 
-		UserBandwidthAllocation	= 001_000_006,
+		UserCreation			, 
+		UserKeyChange			, 
+		UserPermissionAddition	, 
+		UserPermissionRemoval	, 
+		UserNameChange			, 
+		UserBandwidthAllocation	,
 
-	Friend						= 002_000_000, 
-		FriendAttachment		= 002_000_001,
+	Asset						= 002_000_000, 
+		AssetCreation,
+		MoneyEmission,
+
+	Friend						= 003_000_000, 
+		FriendAttachment		,
 }
 
 
@@ -43,6 +48,7 @@ public abstract class Operation : ITypeCode, IBinarySerializable
 	public const string			Denied = "Access denied";
 	public const string			ExistingUserRequired = "Existing account required";
 	public const string			Expired = "Expired";
+	public const string			InvalidSignature = "Invalid signature";
 	public const string			InvalidName = "Invalid name";
 	public const string			InvalidField = "Invalid field";
 	public const string			LimitExceeded = "Limit exceeded";
@@ -55,10 +61,9 @@ public abstract class Operation : ITypeCode, IBinarySerializable
 	public const string			NotSequential = "Not sequential";
 	public const string			NotEnergyHolder = "Not energy holder";
 	public const string			NotEnoughSpacetime = "Not enough spacetime";
-	public const string			NotEnoughEnergy = "Not enough execution units";
-	public const string			NotEnoughEnergyNext = "Not enough energy for next period";
-	public const string			NotEnoughBandwidth = "Not enough bandwidth";
+	public const string			NotEnoughAsset = "Not enough asset amount";
 	public const string			NotSpacetimeHolder = "Not spacetime holder";
+	public const string			NotAssetHolder = "Not asset holder";
 	public const string			NothingLastCreated = "Nothing last created";
 	public const string			NothingToDo = "Nothing to do";
 	public const string			NotReady = "Not ready";
@@ -86,7 +91,7 @@ public abstract class Operation : ITypeCode, IBinarySerializable
 		return years is >= Mcv.EntityRentYearsMin and <= Mcv.EntityRentYearsMax;
 	}
 
-	public bool UserExists(Execution executions, AutoId id, out User account, out string error)
+	public bool UserExists(Execution executions, AutoId id, out User account, ref string error)
 	{
 		account = executions.FindUser(id);
 
@@ -96,13 +101,12 @@ public abstract class Operation : ITypeCode, IBinarySerializable
 			return false;
 		}
 
-		error = null;
 		return true;
 	}
 
-	public bool CanAccessUser(Execution executions, AutoId id, out User account, out string error)
+	public bool CanAccessUser(Execution executions, AutoId id, out User account, ref string error)
 	{
-		if(!UserExists(executions, id, out account, out error))
+		if(!UserExists(executions, id, out account, ref error))
 			return false;
 
 		if(account.Key != User.Key)
@@ -111,6 +115,26 @@ public abstract class Operation : ITypeCode, IBinarySerializable
 			return false;
 		}
 
+		return true;
+	}
+
+	public bool CanAccessAsset(Execution execution, string name, out Asset asset, ref string error)
+	{
+		if(!User.IsPermitted(execution, GetType(), User.Id))
+		{
+			Error = Denied;
+			asset = null;
+			return false;
+		}
+
+		asset = execution.Assets.Find(new StringId(name));
+
+		if(asset == null)
+		{
+			Error = NotFound;
+			return false;
+		}
+	
 		return true;
 	}
 }

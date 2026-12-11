@@ -28,7 +28,7 @@ public class StoreAuthorsRemoval : VotableOperation
 		return false;
 	}
 
- 	public override bool ValidateProposal(FairExecution execution, out string error)
+ 	public override bool ValidateProposal(FairExecution execution, ref string error)
  	{
 		foreach(var i in Authors)
 		{

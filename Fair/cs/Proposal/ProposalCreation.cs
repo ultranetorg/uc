@@ -101,7 +101,7 @@ public class ProposalCreation : FairOperation
 
 	public override void Execute(FairExecution execution)
 	{
-        if(!StoreExists(execution, Store, out var s, out Error))
+        if(!StoreExists(execution, Store, out var s, ref Error))
             return;
 
 		foreach(var i in Options)
@@ -110,7 +110,7 @@ public class ProposalCreation : FairOperation
 			i.Operation.User = User;
 		}
 
- 		if(!Options.All(i => i.Operation.ValidateProposal(execution, out Error)))
+ 		if(!Options.All(i => i.Operation.ValidateProposal(execution, ref Error)))
  			return;
  
         var c = (FairOperationClass)execution.Mcv.Net.Constructor.TypeToCode(Options[0].Operation.GetType());
@@ -141,10 +141,10 @@ public class ProposalCreation : FairOperation
 
 		if(As == Role.Publisher && p.Creators.HasFlag(Role.Publisher))
  		{
-			if(!CanAccessAuthor(execution, By, out var a, out Error))
+			if(!CanAccessAuthor(execution, By, out var a, ref Error))
 				return;
 
-			if(!IsPublisher(execution, s, By, out var x, out Error))
+			if(!IsPublisher(execution, s, By, out var x, ref Error))
 				return;
 
 			if(x.BannedTill > execution.Time)
@@ -158,10 +158,10 @@ public class ProposalCreation : FairOperation
  		}
 		else if(As == Role.Moderator && p.Creators.HasFlag(Role.Moderator))
  		{
-			if(!CanAccessUser(execution, By, out _, out Error))
+			if(!CanAccessUser(execution, By, out _, ref Error))
 				return;
 			
-			if(!IsModerator(execution, s, By, out var m, out Error))
+			if(!IsModerator(execution, s, By, out var m, ref Error))
 				return;
 
 			if(m.BannedTill > execution.Time)
@@ -174,19 +174,18 @@ public class ProposalCreation : FairOperation
  		}
  		else if(As == Role.Candidate && p.Creators.HasFlag(Role.Candidate))
  		{
-			if(!CanAccessAuthor(execution, By, out var _, out Error))
-				return;
+			CanAccessAuthor(execution, By, out var _, ref Error); if(Error != null) return;
 
 			var a = execution.Authors.Affect(By);
 
-			a.Energy -= s.CandidateRequestFee;
-			s.Energy += s.CandidateRequestFee;
+			if(s.CandidacyFee.Length > 0 && s.CandidacyFee.All(i => i.Amount > 0))
+				execution.TransaferAsset(s.CandidacyFee, a, s, ref Error);	if(Error != null) return;
 
 			execution.DecreaseEnergyRating(a);
  		}
 		else if(As == Role.User && p.Creators.HasFlag(Role.User))
 		{
-			if(!CanAccessUser(execution, By, out var _, out Error))
+			if(!CanAccessUser(execution, By, out var _, ref Error))
 				return;
 		
 			execution.DecreaseEnergyRating(s);
@@ -197,9 +196,11 @@ public class ProposalCreation : FairOperation
 			return;
 		}
 
-		if(Options.Length == 1 &&  (p.Approval == ApprovalRequirement.AnyModerator	&& IsModerator(execution, Store, out _, out _) ||
-									s.IsDiscussion(c)								&& IsModerator(execution, Store, out _, out _) && s.Moderators.Length == 1 ||
-									s.IsReferendum(c)								&& IsPublisher(execution, s, By, out _, out _) && s.Publishers.Length == 1))
+		string _e = null;
+
+		if(Options.Length == 1 &&  (p.Approval == ApprovalRequirement.AnyModerator	&& IsModerator(execution, Store, out _, ref _e) ||
+									s.IsDiscussion(c)								&& IsModerator(execution, Store, out _, ref _e) && s.Moderators.Length == 1 ||
+									s.IsReferendum(c)								&& IsPublisher(execution, s, By, out _, ref _e) && s.Publishers.Length == 1))
 		{
 			Options[0].Operation.Store	= s;
 			Options[0].Operation.As		= As;
@@ -229,17 +230,17 @@ public class ProposalCreation : FairOperation
 
 			if(As == Role.Moderator || As == Role.User)
  			{
- 				execution.Allocate(s, s, l);
+ 				execution.Allocate(s, s, l, ref Error);		if(Error != null) return;
  			}
 			else if(As == Role.Publisher)
  			{
 				var a = execution.Authors.Affect(By);
- 				execution.Allocate(s, a, l, out Error);
+ 				execution.Allocate(s, a, l, ref Error);
  			}
 			else if(As == Role.Candidate)
  			{
 				var a = execution.Authors.Affect(By);
- 				execution.Allocate(a, a, l);
+ 				execution.Allocate(a, a, l, ref Error);		if(Error != null) return;
  			}
 		}
 

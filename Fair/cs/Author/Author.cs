@@ -40,8 +40,7 @@ public class UriReference : IBinarySerializable
 	}
 }
 
-
-public class Author : IBinarySerializable, IEnergyHolder, ISpacetimeHolder, ISpaceConsumer, ITableEntry<AutoId>
+public class Author : IBinarySerializable, IEnergyHolder, IAssetHolder, ISpacetimeHolder, ISpaceConsumer, ITableEntry<AutoId>
 {
 	//public static readonly short	RenewalPeriod = (short)Time.FromYears(1).Days;
 	public const int				WeblinkLength = 1024;
@@ -55,27 +54,18 @@ public class Author : IBinarySerializable, IEnergyHolder, ISpacetimeHolder, ISpa
 	public int						VerifiedWebdomainRank { get; set; }
 	public AutoId[]					Owners { get; set; }
 	public AutoId					Avatar  { get; set; }
-
-	public short					Expiration { get; set; }
-	public long						Space { get; set; }
-	public long						Spacetime { get; set; }
-	public long						ModerationReward  { get; set; }
-	public bool						Free { get; set; }
 	
 	public AutoId[]					Products { get; set; }
 	public AutoId[]					Stores { get; set; }
 	public UriReference[]			References { get; set; }
 	public AutoId[]					Files  { get; set; }
-	
-	public long						Energy { get; set; }
-	public byte						EnergyThisPeriod { get; set; }
-	public long						EnergyNext { get; set; }
-	public int						EnergyPeriod { get; set; }
+
 	public int						EnergyRating { get; set; }
-
-	public int						Bandwidth { get; set; }
-	public int						BandwidthExpiration { get; set; }
-
+	public short					Expiration { get; set; }
+	public long						Space { get; set; }
+	public bool						Free { get; set; }
+	public AssetAmount[]			Balances { get; set; }
+	
 	public bool						Deleted { get; set; }
 	Mcv								Mcv;
 
@@ -92,7 +82,7 @@ public class Author : IBinarySerializable, IEnergyHolder, ISpacetimeHolder, ISpa
 
 	public override string ToString()
 	{
-		return $"{Id}, {Title}{(Name != "" ? $"({Name})" : null)}, Owners={Owners.Length}, Expiration={Expiration}";
+		return $"{Id}, {Title}{(Name != null ? $"({Name})" : null)}, Owners={Owners.Length}, Expiration={Expiration}";
 	}
 
 	public object Clone()
@@ -108,18 +98,16 @@ public class Author : IBinarySerializable, IEnergyHolder, ISpacetimeHolder, ISpa
 					Owners					= Owners,
 					Avatar					= Avatar,
 
-					Expiration				= Expiration,
-					Space					= Space,
-					Spacetime				= Spacetime,
-					ModerationReward		= ModerationReward,
-
 					Products				= Products,
 					Stores					= Stores,
 					References				= References,
 					Files					= Files,
 				};
 
-		((IEnergyHolder)this).Copy(a);
+		(this as IEnergyHolder).Copy(a);
+		(this as ISpacetimeHolder).Copy(a);
+		(this as ISpaceConsumer).Copy(a);
+		(this as IAssetHolder).Copy(a);
 
 		return a;
 	}
@@ -132,7 +120,7 @@ public class Author : IBinarySerializable, IEnergyHolder, ISpacetimeHolder, ISpa
 		return true;
 	}
 
-	public bool IsPermitted(Execution executions, uint operation, AutoId signer)
+	public bool IsPermitted(Execution executions, Type operation, AutoId signer)
 	{
 		return Owners.Contains(signer);
 	}
@@ -155,20 +143,17 @@ public class Author : IBinarySerializable, IEnergyHolder, ISpacetimeHolder, ISpa
 		writer.WriteUtf8(VerifiedWebdomain);
 		writer.Write7BitEncodedInt(VerifiedWebdomainRank);
 		writer.Write(Owners);
-		writer.Write7BitEncodedInt64(ModerationReward);
 		writer.WriteNullable(Avatar);
-
-		writer.Write(Expiration);
-		writer.Write7BitEncodedInt64(Space);
-		writer.Write7BitEncodedInt64(Spacetime);
-
-		writer.Write(Files);
-
-		((IEnergyHolder)this).WriteEnergyHolder(writer);
-		
+						
 		writer.Write(Products);
 		writer.Write(Stores);
 		writer.Write(References);
+		writer.Write(Files);
+
+		(this as IEnergyHolder).WriteEnergyHolder(writer);
+		(this as ISpacetimeHolder).WriteSpacetimeHolder(writer);
+		(this as ISpaceConsumer).WriteSpaceConsumer(writer);
+		(this as IAssetHolder).WriteAssetHolder(writer);
 	}
 
 	public void ReadMain(Reader reader)
@@ -179,20 +164,17 @@ public class Author : IBinarySerializable, IEnergyHolder, ISpacetimeHolder, ISpa
 		VerifiedWebdomain		= reader.ReadUtf8();
 		VerifiedWebdomainRank	= reader.Read7BitEncodedInt();
 		Owners					= reader.ReadArray<AutoId>();
-		ModerationReward		= reader.Read7BitEncodedInt64();
 		Avatar					= reader.ReadNullable<AutoId>();
-
-		Expiration				= reader.ReadInt16();
-		Space					= reader.Read7BitEncodedInt64();
-		Spacetime		 		= reader.Read7BitEncodedInt64();
-
+				
+		Products				= reader.ReadArray<AutoId>();
+		Stores					= reader.ReadArray<AutoId>();
+		References				= reader.ReadArray<UriReference>();
 		Files					= reader.ReadArray<AutoId>();
-		
-		((IEnergyHolder)this).ReadEnergyHolder(reader);
-		
-		Products	= reader.ReadArray<AutoId>();
-		Stores		= reader.ReadArray<AutoId>();
-		References	= reader.ReadArray<UriReference>();
+
+		(this as IEnergyHolder).ReadEnergyHolder(reader);
+		(this as ISpacetimeHolder).ReadSpacetimeHolder(reader);
+		(this as ISpaceConsumer).ReadSpaceConsumer(reader);
+		(this as IAssetHolder).ReadAssetHolder(reader);
 	}
 
 	public void Cleanup(Round lastInCommit)

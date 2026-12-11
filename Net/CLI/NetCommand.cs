@@ -1,6 +1,4 @@
-﻿using System.Reflection;
-
-namespace Uccs.Net;
+﻿namespace Uccs.Net;
 
 public abstract class NetCommand : Command
 {
@@ -23,7 +21,6 @@ public abstract class NetCommand : Command
 	public static readonly ArgumentType		NETNAME		= new (nameof(NETNAME),		"A name of the network",												["rdn", "fair"]);
 	public static readonly ArgumentType		NA			= new (nameof(NA),			"Full address of a network",											["fair.rdn"]);
 	public static readonly ArgumentType		ST			= new (nameof(ST),			"Space-time in form of byte-years(BY), byte-days(BD), eth.",			["300bd", "500by"]);
-	public static readonly ArgumentType		EC			= new (nameof(EC),			"Execution Cycles in form of integer number",							["1000", "10"]);
 	public static readonly ArgumentType		TEXT		= new (nameof(TEXT),		"Arbitrary text, can be multi-line",									["\"Hello world!\"", "\"Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua\"", "\"Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur\""]);
 	public static readonly ArgumentType		OPEARATION	= new (nameof(OPEARATION),	"MCV operation",														["{utility transfer from=user/12390-0 to=user/12345-6 e=100}"]);
 	public static readonly ArgumentType		UID			= new (nameof(UID),			"User Id",																["123456-789"]);
@@ -33,10 +30,7 @@ public abstract class NetCommand : Command
 	public static readonly ArgumentType		URI			= new (nameof(URI),			"Fully-qualified URI address",											["http://fair.net", "iccp:fair/author"]);
 	public static readonly ArgumentType		URL			= new (nameof(URL),			"Fully-qualified URL address",											["http://fair.net", "http://ultranet.org"]);
 	public static readonly ArgumentType		ZONE		= new (nameof(ZONE),		"Zone name",															[Zone.Main.ToString(), Zone.Test.ToString()]);
-	
-	protected string						First => Args.Count > 0 ? Args[0].Name : throw new SyntaxException("No arguments provided");
-	protected string						Second => Args.Count > 1 ? Args[1].Name : throw new SyntaxException("Second argument not provided");
-	
+
 	public const string						AORKeyword = "aor";
 	public const string						ByKeyword = "by";
 	public const string						BoostKeyword = "boost";
@@ -44,6 +38,13 @@ public abstract class NetCommand : Command
 	public const string						IdKeyword = "id";
 	public const string						NameKeyword = "name";
 	public const string						AddressKeyword = "address";
+	
+	protected string						First => Args.Count > 0 ? Args[0].Name : throw new SyntaxException("No arguments provided");
+	protected string						Second => Args.Count > 1 ? Args[1].Name : throw new SyntaxException("Second argument not provided");
+	public AutoId							Id => AutoId.Parse(GetString(IdKeyword));
+	public string							Name => GetString(NameKeyword);
+	public string							Address => GetString(AddressKeyword);
+	public virtual string[]					TransactionKeywords => [AORKeyword, ByKeyword, BoostKeyword];
 
 	public Argument							NameArgument(ArgumentType type, string entity) => new (NameKeyword, type, $"Name of the {entity}");
 	public Argument							AddressArgument(ArgumentType type, string entity) => new (AddressKeyword, type, $"Address of the {entity}");
@@ -56,11 +57,6 @@ public abstract class NetCommand : Command
 																																		NameArgument(type ?? NAME, entity),
 																																		IdArgument(entity)
 																																	]);
-	public AutoId							Id => AutoId.Parse(GetString(IdKeyword));
-	public string							Name => GetString(NameKeyword);
-	public string							Address => GetString(AddressKeyword);
-	public virtual string[]					TransactionKeywords => [AORKeyword, ByKeyword, BoostKeyword];
-
 	protected NetCli						Cli;
 
 	protected NetCommand(List<Xon> args, Flow flow) : base(args, flow)
@@ -187,7 +183,7 @@ public abstract class NetCommand : Command
 
 	public E GetEnum<E>(string paramenter, E def) where E : struct
 	{
-		var p = One(paramenter);
+		var p = Find(paramenter);
 
 		if(p != null)
 			return Enum.Parse<E>(p.Get<string>(), true);
@@ -197,7 +193,7 @@ public abstract class NetCommand : Command
 
 	protected E GetEnum<E>(string paramenter) where E : struct
 	{
-		var p = One(paramenter);
+		var p = Find(paramenter);
 
 		if(p != null)
 			return Enum.Parse<E>(p.Get<string>(), true);

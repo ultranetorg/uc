@@ -83,11 +83,11 @@ public class JsonConfiguration
 		
 		o.IgnoreReadOnlyProperties = true;
 
+		o.Converters.Add(new JsonStringEnumConverter());
 		o.Converters.Add(new IPJsonConverter());
 		o.Converters.Add(new VersionJsonConverter());
 		o.Converters.Add(new XonJsonConverter());
 		o.Converters.Add(new BigIntegerJsonConverter());
-		o.Converters.Add(new JsonStringEnumConverter());
 
 		return o;
 	}

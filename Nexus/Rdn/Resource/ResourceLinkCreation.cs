@@ -69,7 +69,7 @@ public class ResourceLinkCreation : RdnOperation
 			if(d.Flags.HasFlag(ResourceFlags.Dependable))
 			{	
 				d.Flags |= ResourceFlags.Locked;
-				execution.Allocate(User, sd, d.DataLength);
+				execution.Allocate(User, sd, d.DataLength, ref Error);		if(Error != null) return;
 			}
 
 			///var n = 0;
@@ -103,7 +103,7 @@ public class ResourceLinkCreation : RdnOperation
 			///}
 		}
 
-		execution.Allocate(User, sd, execution.Net.EntityLength);
+		execution.Allocate(User, sd, execution.Net.EntityLength, ref Error);		if(Error != null) return;
 		execution.DecreaseEnergyRating(User);
 	}
 }

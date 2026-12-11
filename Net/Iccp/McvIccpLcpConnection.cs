@@ -257,58 +257,64 @@ public class McvIccpLcpConnection: IccpLcpConnection
 
 	public virtual Result AssetBalance(string from, AssetBalanceIcca args)
 	{
-		RequireSynchronized();
+		/// TODO Maximion
+		throw new NotImplementedException();
 
-		Read(args.Entity, out var c, out var n); 
-
-		if(!args.Asset.SequenceEqual(Asset.Energy(0, Node.Mcv.LastConfirmedRound.ConsensusTime.Years).Id) && 
-		   !args.Asset.SequenceEqual(Asset.Energy(1, (byte)(Node.Mcv.LastConfirmedRound.ConsensusTime.Years + 1)).Id) && 
-		   !args.Asset.SequenceEqual(Asset.Spacetime.Id))
-			throw new EntityException(EntityError.UnknownAsset);
-
-		ISpacetimeHolder sh;
-		IEnergyHolder eh;
-
-		Asset e, en;
-
-		GetHolder(c, n, out sh, out eh);
-
-		e = Asset.Energy(0, Node.Mcv.LastConfirmedRound.ConsensusTime.Years);
-		en = Asset.Energy(1, (byte)(Node.Mcv.LastConfirmedRound.ConsensusTime.Years + 1));
-
-		if(args.Asset.SequenceEqual(Asset.Spacetime.Id) && sh == null)
-			throw new EntityException(EntityError.NotHolder);
-
-		if(args.Asset.SequenceEqual(e.Id) && eh == null)
-			throw new EntityException(EntityError.NotHolder);
-
-		if(args.Asset.SequenceEqual(en.Id) && eh == null)
-			throw new EntityException(EntityError.NotHolder);
-
-		BigInteger b = 0;
-
-		if(args.Asset.SequenceEqual(Asset.Spacetime.Id))	b = sh.Spacetime; else
-		if(args.Asset.SequenceEqual(e.Id))					b = eh.Energy; else
-		if(args.Asset.SequenceEqual(en.Id))					b = eh.EnergyNext;
-			
-		return	new AssetBalanceIccr
-				{
-					Balance = b
-				};
+ 	///	RequireSynchronized();
+ 	///
+ 	///	Read(args.Entity, out var c, out var n); 
+ 	///
+ 	///	if(!args.Asset.SequenceEqual(Asset.Energy(0, Node.Mcv.LastConfirmedRound.ConsensusTime.Years).Id) && 
+ 	///	   !args.Asset.SequenceEqual(Asset.Energy(1, (byte)(Node.Mcv.LastConfirmedRound.ConsensusTime.Years + 1)).Id) && 
+ 	///	   !args.Asset.SequenceEqual(Asset.Spacetime.Id))
+ 	///		throw new EntityException(EntityError.UnknownAsset);
+ 	///
+ 	///	ISpacetimeHolder sh;
+ 	///	IEnergyHolder eh;
+ 	///
+ 	///	Asset e, en;
+ 	///
+ 	///	GetHolder(c, n, out sh, out eh);
+ 	///
+ 	///	e = Asset.Energy(0, Node.Mcv.LastConfirmedRound.ConsensusTime.Years);
+ 	///	en = Asset.Energy(1, (byte)(Node.Mcv.LastConfirmedRound.ConsensusTime.Years + 1));
+ 	///
+ 	///	if(args.Asset.SequenceEqual(Asset.Spacetime.Id) && sh == null)
+ 	///		throw new EntityException(EntityError.NotHolder);
+ 	///
+ 	///	if(args.Asset.SequenceEqual(e.Id) && eh == null)
+ 	///		throw new EntityException(EntityError.NotHolder);
+ 	///
+ 	///	if(args.Asset.SequenceEqual(en.Id) && eh == null)
+ 	///		throw new EntityException(EntityError.NotHolder);
+ 	///
+ 	///	BigInteger b = 0;
+ 	///
+ 	///	if(args.Asset.SequenceEqual(Asset.Spacetime.Id))	b = sh.Spacetime;// else
+ 	///	//if(args.Asset.SequenceEqual(e.Id))					b = eh.Energy; else
+ 	///	//if(args.Asset.SequenceEqual(en.Id))					b = eh.EnergyNext;
+ 	///		
+ 	///	return	new AssetBalanceIccr
+ 	///			{
+ 	///				Balance = b
+ 	///			};
 	}
 
 	public virtual Result HolderAssets(string from, HolderAssetsIcca args)
 	{
-		RequireSynchronized();
+		/// TODO Maximion
+		throw new NotImplementedException();
 
-		return	new HolderAssetsIccr 
-				{
-					Assets = [	
-								Asset.Spacetime,
-								Asset.Energy(0, Node.Mcv.LastConfirmedRound.ConsensusTime.Years),
-								Asset.Energy(1, (byte)(Node.Mcv.LastConfirmedRound.ConsensusTime.Years + 1))
-								]
-				};
+	///	RequireSynchronized();
+	///
+	///	return	new HolderAssetsIccr 
+	///			{
+	///				Assets = [	
+	///							Asset.Spacetime,
+	///							Asset.Energy(0, Node.Mcv.LastConfirmedRound.ConsensusTime.Years),
+	///							Asset.Energy(1, (byte)(Node.Mcv.LastConfirmedRound.ConsensusTime.Years + 1))
+	///						 ]
+	///			};
 	}
 
 //	public virtual Result HoldersByAccount(HoldersByAccountIcca args)

@@ -41,10 +41,10 @@ public class SurveyVoting : FairOperation
 
 	public override void Execute(FairExecution execution)
 	{
-		if(!StoreExists(execution, Store, out var s, out Error))
+		if(!StoreExists(execution, Store, out var s, ref Error))
 			return;
  
-		if(!IsPublisher(execution, s, Publisher, out var _, out Error))
+		if(!IsPublisher(execution, s, Publisher, out var _, ref Error))
 			return;
 
 		var r = s.Surveys.Find(i => i.Id == Survey);

@@ -41,7 +41,7 @@ public class ProductUpdation : FairOperation
 
 	public override void Execute(FairExecution execution)
 	{
-		if(CanAccessProduct(execution, Product, out var a, out var r, out Error) == false)
+		if(CanAccessProduct(execution, Product, out var a, out var r, ref Error) == false)
 			return;
 
 		a = execution.Authors.Affect(a.Id);
@@ -74,7 +74,7 @@ public class ProductUpdation : FairOperation
 		var f = v.Find(d, (f, i) =>	{
 										if(f.Type == FieldType.FileId)
 										{	
-											if(!CanAccessFile(execution, i.AsAutoId, new EntityAddress((byte)FairTable.Author, a.Id), out var x, out var error))
+											if(!CanAccessFile(execution, i.AsAutoId, new EntityAddress((byte)FairTable.Author, a.Id), out var x, ref Error))
 												return true;
 	
 											x = execution.Files.Affect(x.Id);
@@ -83,7 +83,7 @@ public class ProductUpdation : FairOperation
 	
 										return false;
 									}, 
-									out Error);
+									ref Error);
 
 		if(Error != null) /// Unknown field found
 			return;
@@ -94,7 +94,7 @@ public class ProductUpdation : FairOperation
 			return;
 		}
 
-		execution.Allocate(a, a, v.Size);
+		execution.Allocate(a, a, v.Size, ref Error);		if(Error != null) return;
 
 		foreach(var p in r.Publications)
 		{

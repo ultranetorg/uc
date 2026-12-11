@@ -1,5 +1,4 @@
-﻿
-namespace Uccs.Net;
+﻿namespace Uccs.Net;
 
 public class InfoPpc : McvPpc<InfoPpr>
 {
@@ -10,12 +9,7 @@ public class InfoPpc : McvPpc<InfoPpr>
 		return	new InfoPpr
 				{
 					Tables = Mcv.Tables.ToDictionary(i => i.Id, i => i.Name),
-					Assets =	[	
-									Asset.Spacetime,
-									Asset.Energy(0, Node.Mcv.LastConfirmedRound.ConsensusTime.Years),
-									Asset.Energy(1, (byte)(Node.Mcv.LastConfirmedRound.ConsensusTime.Years + 1))
-								]
-
+					Assets = Mcv.Assets.TailGraphEntities.ToArray()
 				};
 	}
 
@@ -35,13 +29,13 @@ public class InfoPpr : Result
 
 	public override void Read(Reader reader)
 	{
-		Tables = reader.ReadDictionary(() => reader.ReadByte(), () => reader.ReadASCII());
+		Tables = reader.ReadDictionary(reader.ReadByte, reader.ReadASCII);
 		Assets = reader.ReadArray<Asset>();
 	}
 
 	public override void Write(Writer writer)
 	{
-		writer.Write(Tables, i => writer.Write(i),  i => writer.WriteASCII(i));
+		writer.Write(Tables, writer.Write, writer.WriteASCII);
 		writer.Write(Assets);
 	}
 }

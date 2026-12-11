@@ -8,6 +8,6 @@ public class PublisherModel(Author author, Publisher publisher)
 
 	public Time BannedTill { get; } = publisher.BannedTill;
 
-	public long EnergyLimit { get; } = publisher.EnergyLimit;
+	public AssetAmount[] EnergyLimit { get; } = publisher.PaymentLimits;
 	public long SpacetimeLimit { get; } = publisher.SpacetimeLimit;
 }

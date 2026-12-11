@@ -43,6 +43,28 @@ public class Constructor
 		}
 	}
 
+	public void Register<T>(Type[] types) where T : class
+	{
+		for(uint i = 0; i < types.Length; i++)
+		{
+			var t = types[i];
+
+			Codes[t] = i;
+
+			if(!Ctors.ContainsKey(typeof(T)))
+				Ctors[typeof(T)] = [];
+
+			var e = System.Linq.Expressions.Expression.New(t.GetConstructor([]));
+			var l = System.Linq.Expressions.Expression.Lambda<Func<T>>(e);
+			var f = l.Compile();
+
+			Ctors[typeof(T)][i] = () =>	{
+											var r = f();
+											return r;
+										};
+		}
+	}
+
 	public void Register<T>(Assembly assembly, Type enumclass, Func<string, string> getname, Action<T> setup = null, bool overwrite = false) where T : class
 	{
 		foreach(var i in assembly.DefinedTypes.Where(i => i.IsSubclassOf(typeof(T))))
@@ -62,10 +84,10 @@ public class Constructor
 				var f = l.Compile();
 
 				Ctors[typeof(T)][(uint)c] = () =>	{
-															var r = f();
-															setup?.Invoke(r);
-															return r;
-														};
+														var r = f();
+														setup?.Invoke(r);
+														return r;
+													};
 			}
 		}
 	}

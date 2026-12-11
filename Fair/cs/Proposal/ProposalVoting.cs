@@ -38,7 +38,7 @@ public class ProposalVoting : FairOperation
 
 	public override void Execute(FairExecution execution)
 	{
- 		if(!ProposalExists(execution, Proposal, out var p, out Error))
+ 		if(!ProposalExists(execution, Proposal, out var p, ref Error))
  			return;
 
 		if(Choice >= p.Options.Length && Choice != (sbyte)SpecialChoice.Neither && Choice != (sbyte)SpecialChoice.Any && Choice != (sbyte)SpecialChoice.Ban && Choice != (sbyte)SpecialChoice.Banish)
@@ -58,7 +58,7 @@ public class ProposalVoting : FairOperation
 
 		if(s.IsReferendum(c) && c != FairOperationClass.StoreApprovalPolicyChange)
  		{
-			if(!IsPublisher(execution, s, Voter, out var x, out Error))
+			if(!IsPublisher(execution, s, Voter, out var x, ref Error))
 				return;
 
 			var a = execution.Authors.Affect(Voter);
@@ -66,7 +66,7 @@ public class ProposalVoting : FairOperation
  		}
 		else if(s.IsDiscussion(c))
  		{
-			if(!IsModerator(execution, s, Voter, out var _, out Error))
+			if(!IsModerator(execution, s, Voter, out var _, ref Error))
 				return;
 
 			execution.DecreaseEnergyRating(s);
@@ -205,7 +205,9 @@ public class ProposalVoting : FairOperation
 
 					var e = execution.CreateChild();
 
-					if(o.Operation.ValidateProposal(e, out _))
+					string _e = null;
+
+					if(o.Operation.ValidateProposal(e, ref _e))
 					{
 						o.Operation.Execute(e);
 	

@@ -32,12 +32,12 @@ public class StoreAvatarChange : VotableOperation
 		return o.Store == Store;
 	}
 
- 	public override bool ValidateProposal(FairExecution execution, out string error)
+ 	public override bool ValidateProposal(FairExecution execution, ref string error)
  	{
-		if(!FileExists(execution, File, out var f, out error))
+		if(!FileExists(execution, File, out var f, ref error))
 			return false;
 
-		if(!IsImage(f, out error))
+		if(!IsImage(f, ref error))
 			return false;
 
 		if(f.Owner.Id != Store.Id || (FairTable)f.Owner.Table != FairTable.Store)

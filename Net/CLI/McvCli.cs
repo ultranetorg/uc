@@ -26,6 +26,7 @@ public abstract class McvCli : NetCli
 		Commands.Add(typeof(BatchCommand));
 		Commands.Add(typeof(LogCommand));
 		Commands.Add(typeof(UserCommand));
+		Commands.Add(typeof(AssetCommand));
 		Commands.Add(typeof(UtilityCommand));
 	}
 

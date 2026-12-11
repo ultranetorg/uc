@@ -23,7 +23,7 @@ public class FileDeletion : FairOperation
 
 	public override void Execute(FairExecution execution)
 	{
-		if(!FileExists(execution, File, out var f, out Error))
+		if(!FileExists(execution, File, out var f, ref Error))
 			return;
 
 		if(f.Refs > 0)
@@ -36,7 +36,7 @@ public class FileDeletion : FairOperation
 		{
 			case FairTable.Author:
 			{
-				if(!CanAccessAuthor(execution, f.Owner.Id, out var o, out Error))
+				if(!CanAccessAuthor(execution, f.Owner.Id as AutoId, out var o, ref Error))
 					return;
 
 				o = execution.Authors.Affect(o.Id);
@@ -46,7 +46,7 @@ public class FileDeletion : FairOperation
 			}
 			case FairTable.Store:
 			{
-				if(!IsModerator(execution, f.Owner.Id, out var o, out Error))
+				if(!IsModerator(execution, f.Owner.Id as AutoId, out var o, ref Error))
 					return;
 
 				o = execution.Stores.Affect(o.Id);

@@ -35,7 +35,7 @@ public class PublicationPrioritization : FairOperation
 
 	public override void Execute(FairExecution execution)
 	{
-		if(!CanAccessPublication(execution, Publication, out var p, out var a, out var r,  out Error))
+		if(!CanAccessPublication(execution, Publication, out var p, out var a, out var r,  ref Error))
 			return;
 
 		r = execution.Products.Affect(r.Id);

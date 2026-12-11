@@ -128,39 +128,26 @@ public class AuthorCommand : FairCommand
 		var a = new CommandAction(this, MethodBase.GetCurrentMethod());
 		
 		const string store = "store";
-		const string energy = "energy";
+		const string asset = "asset";
 		const string spacetime = "spacetime";
 
 		a.Description = "Sets a utility limits for the specified author of the specfied store";
 		a.Arguments =  [NameOrIdOf("author to update"),
 						new (store, EID, "Id of a store where author is the member"),
-						new (energy, INT, "New limit for the energy"),
+						new (asset, ASAM, "New limit for the asset", ArgumentFlag.Multi),
 						new (spacetime, INT, "New limit for the spacetime"),
 						Eligible];
 
 		a.Execute = () =>	{
 								Flow.CancelAfter(Cli.Settings.TransactingTimeout);
 
-								return new PublisherLimitsUpdation {Author = Id, Store = GetAutoId(store), EnergyLimit = GetLong(energy), SpacetimeLimit = GetLong(spacetime)};
-							};
-		return a;
-	}
-		
-	public CommandAction ModerationReward_MR()
-	{
-		var a = new CommandAction(this, MethodBase.GetCurrentMethod());
-		
-		const string energy = "energy";
-
-		a.Description = "Sets the moderation reward for the specified author";
-		a.Arguments =  [NameOrIdOf("author to update"),
-						new (energy, INT, "Amount of energy for reward"),
-						Eligible];
-
-		a.Execute = () =>	{
-								Flow.CancelAfter(Cli.Settings.TransactingTimeout);
-
-								return new AuthorModerationReward {AuthorId = Id, Reward = GetLong(energy)};
+								return new PublisherLimitsUpdation
+										{
+											Author = Id, 
+											Store = GetAutoId(store), 
+											PaymentLimits = Args.Where(i => i.Name == asset).Select(i => AssetAmount.Parse(i.Get<string>())).ToArray(), 
+											SpacetimeLimit = GetLong(spacetime)
+										};
 							};
 		return a;
 	}

@@ -45,7 +45,7 @@ public class AuthorVerification : FairOperation, IOutworldOperation
 			return;
 		}
 
-		if(!CanAccessAuthor(execution, Author, out var a, out Error))
+		if(!CanAccessAuthor(execution, Author, out var a, ref Error))
 			return;
 
 		a = execution.Authors.Find(a.Id);

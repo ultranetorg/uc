@@ -10,7 +10,6 @@ public abstract class Rdn : McvNet
 	public override	string						Title => "RDN";
 	public override ushort						PpiPort => Port.Map(Zone, KnownProtocol.Rdn);
 	public override ushort						ApiPort => Port.Map(Zone, KnownProtocol.RdnApi);
-	public override Dictionary<string, byte>	Tables => Enum.GetValues<RdnTable>().SkipLast(2).ToDictionary(i => i.ToString(), i => (byte)i);
 	public int									FreeNameLengthMinimum => 8;
 	public int									MigrationEnergyCost => 1000;
 
@@ -30,8 +29,14 @@ public abstract class Rdn : McvNet
 	{
 		FreeSpaceMaximum = 4096;
 
+		Tables = Enum.GetValues<RdnTable>().SkipLast(2).ToDictionary(i => i.ToString(), i => {
+																								var t = GetType().Assembly.GetType($"{GetType().Namespace}.{i}Table") ?? typeof(McvTable).Assembly.GetType($"{typeof(McvTable).Namespace}.{i}Table");
+																								
+																								return ((byte)i, t,t.BaseType.GetGenericArguments()[0]);
+																							 });
+
+		Constructor.Register<EntityId>([typeof(AutoId), typeof(StringId)]);
 		Constructor.Register<Operation>(Assembly.GetExecutingAssembly(), typeof(RdnOperationClass), i => i, overwrite: true);
-		Constructor.Register<Urn>(GetType().Assembly, typeof(UrnNamespace), i => i.Substring(0, i.Length - nameof(Urn).Length));
 	}
 }
 
@@ -54,7 +59,6 @@ public class SimulationRdn : Rdn
 		Father0EP				= new(Initials[0], PpiPort);
 		Cryptography			= Cryptography.No;
 		AffectedsMaximum		= 10;
-		EnergyLifetime			= Time.FromYears(100);
 		PoWDifficulity			= 0;
 	}
 }

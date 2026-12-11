@@ -45,8 +45,6 @@ public class FairExecution : Execution
 
 		e.Parent = this;
 
-		e.EnergySpenders	= [];
-		e.SpacetimeSpenders	= [];
 		e.OperationCost		= OperationCost;
 
 		e.Authors			= new(this){Parent = Authors};
@@ -87,12 +85,6 @@ public class FairExecution : Execution
 		StoreTitles			.Absorb(execution.StoreTitles);
 		ProductTitles		.Absorb(execution.ProductTitles);
 		PublicationTitles	.Absorb(execution.PublicationTitles);
-
-		foreach(var i in execution.EnergySpenders) /// This  may add a duplicated clone but we expect this is ok
-			EnergySpenders.Add(i);
-
-		foreach(var i in execution.SpacetimeSpenders) /// This  may add a duplicated clone but we expect this is ok
-			SpacetimeSpenders.Add(i);
 	}
 
 	public override ITableExecution FindExecution(byte table)
@@ -187,10 +179,8 @@ public class FairExecution : Execution
 // 		}
 	}
 
-	public void Allocate(Store store, Author author, int space, out string error)
+	public void Allocate(Store store, Author author, int space, ref string error)
 	{
-		error = null;
-
 		var i = Array.FindIndex(store.Publishers, i => i.Author == author.Id);
 		var b = store.Publishers[i];
 
@@ -208,40 +198,37 @@ public class FairExecution : Execution
 			b.SpacetimeLimit -= space;
 		}
 		
-		Allocate(author, author, space);
+		Allocate(author, author, space, ref error);
 	}
 
-	public void RewardForModeration(Store store, Author author, out string error)
+	public void RewardForModeration(Store store, Author author, ref string error)
 	{
-		error = null;
-
 		var i = Array.FindIndex(store.Publishers, i => i.Author == author.Id);
-		var b = store.Publishers[i];
+		var p = store.Publishers[i];
 
-		if(b.EnergyLimit != Publisher.Unlimit)
+		var f = TransaferAsset(store.ModerationFee, author, store, ref error);		if(error != null) return;
+
+		var l = p.PaymentLimits.FirstOrDefault(i => i.Name == f.Name);
+
+		if(l != null)
 		{
-			if(b.EnergyLimit - author.ModerationReward < 0)
+			if(l.Amount - f.Amount < 0)
 			{
 				error = Operation.LimitExceeded;
 				return;
 			}
 
 			store.Publishers = [..store.Publishers];
-			b = store.Publishers[i] = store.Publishers[i].Clone(); 
+			p = store.Publishers[i] = store.Publishers[i].Clone(); 
 
-			b.EnergyLimit -= author.ModerationReward;
+			p.PaymentLimits = [..p.PaymentLimits];
+			var ii = Array.IndexOf(p.PaymentLimits, l);
+			p.PaymentLimits[ii] = new AssetAmount(l.Name, l.Amount - f.Amount);
 		}
-
-		author.Energy -= author.ModerationReward;
-		store.Energy += author.ModerationReward;
-
-		EnergySpenders.Add(author);
 	}
 
-	public void Unpublish(Store store, AutoId publication, out string error)
+	public void Unpublish(Store store, AutoId publication, ref string error)
 	{
-		error = null;
-
 		var p = Publications.Affect(publication);
 
 		if(!p.IsPublished)

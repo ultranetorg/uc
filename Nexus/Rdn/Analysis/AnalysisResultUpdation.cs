@@ -2,12 +2,11 @@
 
 public class AnalysisResultUpdation : RdnOperation
 {
-	//public ResourceId		Resource { get; set; }
-	public AutoId			Analysis { get; set; }
-	public AnalysisResult	Result { get; set; }
+	public AutoId				Analysis { get; set; }
+	public AnalysisResult		Result { get; set; }
 	
-	public override string	Explanation => $"Analysis={Analysis}, Result={Result}";
-	public override bool	IsValid(McvNet net) => true;
+	public override string		Explanation => $"Analysis={Analysis}, Result={Result}";
+	public override bool		IsValid(McvNet net) => true;
 
 	public AnalysisResultUpdation()
 	{
@@ -15,23 +14,18 @@ public class AnalysisResultUpdation : RdnOperation
 	
 	public override void Write(Writer writer)
 	{
-		//writer.Write(Resource);
 		writer.Write(Analysis);
 		writer.Write(Result);
 	}
 	
 	public override void Read(Reader reader)
 	{
-		//Resource = reader.Read<ResourceId>();
 		Analysis = reader.Read<AutoId>();
 		Result	 = reader.Read<AnalysisResult>();
 	}
 
 	public override void Execute(RdnExecution execution)
 	{
-		//if(Require(round, null, Resource, out var d, out var r) == false)
-		//	return;
-
 		if(!RequireResource(execution, Analysis, out var ad, out var ar))
 			return;
 
@@ -41,7 +35,9 @@ public class AnalysisResultUpdation : RdnOperation
 			return;
 		}
 
-		var c = execution.Resources.Find(ar.Data.Get<Analysis>().Consil)?.Data?.Get<Consil>();
+		var an = ar.Data.Get<Analysis>();
+
+		var c = execution.Resources.Find(an.Consil)?.Data?.Get<Consil>();
 
 		if(c == null)
 		{
@@ -53,31 +49,22 @@ public class AnalysisResultUpdation : RdnOperation
 
 		if(aix == -1)
 		{
-			Error = NotFound;
+			Error = Denied;
 			return;
 		}
 
 		ar = execution.Resources.Affect(Analysis);
 
-		var an = ar.Data.Get<Analysis>();
-		 
 		var r = an.Results.Find(i => i.Analyzer == aix);
-		//an.Results ??= [];
 		
  		if(r == null)
 		{
-			an.Results.Add(new AnalyzerReport {Analyzer = (byte)aix, Result = Result});
-
-			User.Energy	  += an.EnergyReward / c.Analyzers.Length;
-			User.Spacetime  += an.SpacetimeReward / c.Analyzers.Length;
-
 			var o = execution.AffectUser(ad.Owner);
 
-			o.Energy	-= an.EnergyReward / c.Analyzers.Length;
-			o.Spacetime -= an.SpacetimeReward / c.Analyzers.Length;
+			an.Results.Add(new AnalyzerReport {Analyzer = (byte)aix, Result = Result});
 
-			execution.SpacetimeSpenders.Add(o);
-			execution.EnergySpenders.Add(o);
+			execution.AffectBalance(User, an.Reward.Name,  an.Reward.Amount/c.Analyzers.Length, ref Error);		if(Error != null) return;
+			execution.AffectBalance(o,	  an.Reward.Name, -an.Reward.Amount/c.Analyzers.Length, ref Error);		if(Error != null) return;
 		}
  		else
 		{	

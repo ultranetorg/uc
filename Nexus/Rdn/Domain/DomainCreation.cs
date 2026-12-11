@@ -72,13 +72,13 @@ public class DomainCreation : RdnOperation
 			d.Owner	= User.Id;
 			///d.Free		= Address.Length >= execution.Net.FreeNameLengthMinimum && Years == 1;
 			
-			execution.Prolong(User, d, Time.FromYears(Years));
+			execution.Prolong(User, d, Time.FromYears(Years), ref Error);		if(Error != null) return;
 			
 			a.Domain = d.Id;
 		}
 		else
 		{
-			if(!UserExists(execution, Owner, out var o, out Error))
+			if(!UserExists(execution, Owner, out var o, ref Error))
 				return;
 //
 //			if(!RequireDomainAccess(execution, DomainName.GetParent(Name), out var p))

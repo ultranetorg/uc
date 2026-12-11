@@ -10,7 +10,6 @@ public abstract class Fair : McvNet
 	public override	string						Title => "Fair";
 	public override ushort						PpiPort => Port.Map(Zone, KnownProtocol.Fair);
 	public override ushort						ApiPort => Port.Map(Zone, KnownProtocol.FairApi);
-	public override Dictionary<string, byte>	Tables => Enum.GetValues<FairTable>().SkipLast(4).ToDictionary(i => i.ToString(), i => (byte)i);
 	public int									OutworldVerificationEnergyCost = 100;
 
 	public const int							FileLengthMaximum = 1024*1024;
@@ -22,18 +21,35 @@ public abstract class Fair : McvNet
 
 	public static readonly IPAddress[]			LocalInitials = Enumerable.Range(100, 16).Select(i => new IPAddress([127, 1, 0, (byte)i])).ToArray();
 
- 	public static Fair							Simulated = new SimulationFair();
- 	public static readonly Fair					Virtual = new VirtualFair();
- 	public static readonly Fair					Test = new TestFair();
- 	public static readonly Fair					Developer0 = new Developer0Fair();
- 	public static readonly Fair					TA = new TaFair();
+ 	public static AnyFair						Any = new AnyFair();
+ 	public static SimulationFair				Simulated = new ();
+ 	public static readonly VirtualFair			Virtual = new ();
+ 	public static readonly TestFair				Test = new ();
+ 	public static readonly Developer0Fair		Developer0 = new ();
+ 	public static readonly TaFair				TA = new TaFair();
 	public static readonly Fair					Main = null;
 
 	public static Fair							ByZone(Zone name) => new Fair[]{Simulated, Virtual, Developer0, Test, TA}.First(i => i.Zone == name);
 	
 	public Fair()
 	{
+		Tables = Enum.GetValues<FairTable>().SkipLast(4).ToDictionary(i => i.ToString(), i =>	{
+																									var t = typeof(Fair).Assembly.GetType($"{typeof(Fair).Namespace}.{i}Table") ?? typeof(McvTable).Assembly.GetType($"{typeof(McvTable).Namespace}.{i}Table");
+																								
+																									return ((byte)i, t,t.BaseType.GetGenericArguments()[0]);
+																								});
+
+		Constructor.Register<EntityId>([typeof(AutoId), typeof(StringId)]);
 		Constructor.Register<Operation>(Assembly.GetExecutingAssembly(), typeof(FairOperationClass), i => i);
+	}
+}
+
+public class AnyFair : Fair
+{	
+	public override	Zone	Zone => Zone.None;
+	
+	public AnyFair()
+	{
 	}
 }
 
@@ -47,7 +63,6 @@ public class SimulationFair : Fair
 		Father0EP					= new (LocalInitials[0], PpiPort);
 		Cryptography				= Cryptography.No;
 		AffectedsMaximum			= 10;
-		EnergyLifetime				= Time.FromYears(100);
 		PoWDifficulity				= 0;
 
 	}

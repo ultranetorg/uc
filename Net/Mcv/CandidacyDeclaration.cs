@@ -43,17 +43,15 @@ public class CandidacyDeclaration : Operation
 			return;
 		}
 
-		if(!UserExists(execution, Beneficiary, out _, out Error))
+		if(!UserExists(execution, Beneficiary, out _, ref Error))
 			return;
 
-		User.Energy -= execution.Net.CandidacyDeclarationCost;
+		execution.DecreaseEnergyRating(User, (int)execution.Net.CandidacyDeclarationRatingCost);
 
 		c = execution.AffectCandidate(User.Id);
 		
 		c.Generator			= User.Id;
 		c.Beneficiary		= Beneficiary;
 		c.GraphPpiEndpoints	= GraphEndpoints;
-
-		execution.EnergySpenders.Add(User);
 	}
 }

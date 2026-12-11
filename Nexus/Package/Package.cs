@@ -40,9 +40,9 @@ public class Package
 		{
 			if(_Manifest == null)
 			{
-				if(Release != null && Release.IsReady(PackageManifest.Extension))
+				lock(Hub.Node.ResourceHub.Lock)
 				{
-					lock(Hub.Node.ResourceHub.Lock)
+					if(Release != null && Release.IsReady(PackageManifest.Extension))
 					{
 						_Manifest = new Reader(File.ReadAllBytes(Release.Find(PackageManifest.Extension).DataPath), Rdn.Rdn.Any.Constructor).Read<PackageManifest>();
 					}
@@ -59,9 +59,9 @@ public class Package
 		{
 			if(_Instruction == null)
 			{
-				if(Release != null && Release.IsReady(PackageInstruction.Extension))
+				lock(Hub.Node.ResourceHub.Lock)
 				{
-					lock(Hub.Node.ResourceHub.Lock)
+					if(Release != null && Release.IsReady(PackageInstruction.Extension))
 					{
 						_Instruction = new Reader(File.ReadAllBytes(Release.Find(PackageInstruction.Extension).DataPath), Rdn.Rdn.Any.Constructor).Read<PackageInstruction>();
 					}

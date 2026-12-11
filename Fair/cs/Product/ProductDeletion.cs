@@ -23,7 +23,7 @@ public class ProductDeletion : FairOperation
 
 	public override void Execute(FairExecution execution)
 	{
-		if(CanAccessProduct(execution, Product, out var a, out var p, out Error) == false)
+		if(CanAccessProduct(execution, Product, out var a, out var p, ref Error) == false)
 			return;
 
 		a = execution.Authors.Affect(p.Author);

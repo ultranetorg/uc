@@ -34,7 +34,7 @@ public class ProposalCommentEdit : FairOperation
 
 		if(c.As == Role.Moderator)
  		{
- 			if(!IsModerator(execution, s.Id, out _, out Error))
+ 			if(!IsModerator(execution, s.Id, out _, ref Error))
  				return;
 
  			if(c.Creator != User.Id)
@@ -46,18 +46,18 @@ public class ProposalCommentEdit : FairOperation
 			s = execution.Stores.Affect(s.Id);
 
 			execution.Free(s, s, Encoding.UTF8.GetByteCount(c.Text));
- 			execution.Allocate(s, s, Encoding.UTF8.GetByteCount(Text));
+ 			execution.Allocate(s, s, Encoding.UTF8.GetByteCount(Text), ref Error);		if(Error != null) return;
 			execution.DecreaseEnergyRating(s);
  		}
  		else if(c.As == Role.Publisher)
  		{
-			if(!IsReferendumCommentOwner(execution, s, Comment, out var p, out var _, out var _, out Error))
+			if(!IsReferendumCommentOwner(execution, s, Comment, out var p, out var _, out var _, ref Error))
 				return;
 
 			var a = execution.Authors.Affect(p.Author);
 
 			execution.Free(a, a, Encoding.UTF8.GetByteCount(c.Text));
- 			execution.Allocate(a, a, Encoding.UTF8.GetByteCount(Text));
+ 			execution.Allocate(a, a, Encoding.UTF8.GetByteCount(Text), ref Error);		if(Error != null) return;
 			execution.DecreaseEnergyRating(a);
  		}
 		else

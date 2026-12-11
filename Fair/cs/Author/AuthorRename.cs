@@ -29,7 +29,7 @@ public class AuthorRenaming : FairOperation
 
 	public override void Execute(FairExecution execution)
 	{
-		if(!CanAccessAuthor(execution, Author, out var a, out Error))
+		if(!CanAccessAuthor(execution, Author, out var a, ref Error))
 			return;
 
 		var e = execution.Names.Find(Name);
@@ -51,7 +51,7 @@ public class AuthorRenaming : FairOperation
 		if(Name != null)
 		{
 			execution.Names.Register(Name, EntityTextField.AuthorName, a.Id);
-			execution.Allocate(a, a, execution.Net.EntityLength);
+			execution.Allocate(a, a, execution.Net.EntityLength, ref Error);		if(Error != null) return;
 		}
 		
 		a.Name = Name;	

@@ -52,7 +52,6 @@ public class NetJsonConfiguration : JsonConfiguration
 		o.Converters.Add(new SecretKeyJsonConverter());
 		o.Converters.Add(new AutoIdJsonConverter());
 		o.Converters.Add(new TimeJsonConverter());
-		o.Converters.Add(new EntityAddressJsonConverter());
 
 		o.TypeInfoResolver = new ApiTypeResolver();
 

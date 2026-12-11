@@ -33,9 +33,9 @@ public class ReviewEdit : VotableOperation
 		return Review == o.Review && o.User.Id == User.Id;
 	}
 	
-	 public override bool ValidateProposal(FairExecution execution, out string error)
+	 public override bool ValidateProposal(FairExecution execution, ref string error)
 	{
-		if(!IsReviewOwner(execution, Review, User, out var r, out error))
+		if(!IsReviewOwner(execution, Review, User, out var r, ref error))
 		{
 			error = "Not a review owner";
 			return false;
@@ -61,7 +61,7 @@ public class ReviewEdit : VotableOperation
 
 		execution.Free(a, a, Encoding.UTF8.GetByteCount(v.Text));
 		v.Text = Text;
-		execution.Allocate(Store, a, Encoding.UTF8.GetByteCount(Text), out Error);
-		execution.RewardForModeration(Store, a, out Error);
+		execution.Allocate(Store, a, Encoding.UTF8.GetByteCount(Text), ref Error);
+		execution.RewardForModeration(Store, a, ref Error);
 	}
 }
