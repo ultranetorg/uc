@@ -1,4 +1,3 @@
 export * from "./buildMediaItems"
-export * from "./buildSystemRequirements"
-export * from "./getReleases"
+export * from "./getSupportedOSes"
 export * from "./utils"

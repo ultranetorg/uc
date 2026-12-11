@@ -18,6 +18,8 @@
     "linejoin",
     "miterlimit",
     "nabb",
+    "noopener",
+    "noreferrer",
     "novaverse",
     "ramdisk",
     "renamings",

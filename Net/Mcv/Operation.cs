@@ -50,6 +50,7 @@ public abstract class Operation : ITypeCode, IBinarySerializable
 	public const string			Expired = "Expired";
 	public const string			InvalidSignature = "Invalid signature";
 	public const string			InvalidName = "Invalid name";
+	public const string			InvalidVersion = "Invalid version";
 	public const string			InvalidField = "Invalid field";
 	public const string			LimitExceeded = "Limit exceeded";
 	public const string			OutOfBounds = "Out of bounds";

@@ -15,7 +15,7 @@ export const YourRatingBar = ({ value, onRatingChange }: YourRatingBarProps) => 
 
   return (
     <div className="flex gap-2">
-      <div className="flex select-none items-center gap-1" onMouseLeave={() => setHovered(undefined)}>
+      <div className="flex items-center gap-1 select-none" onMouseLeave={() => setHovered(undefined)}>
         {times(5).map(i => (
           <SvgStarXs
             key={i}

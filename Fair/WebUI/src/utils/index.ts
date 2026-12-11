@@ -1,3 +1,5 @@
+export * from "./productFields"
+
 export * from "./arrayUtils"
 export * from "./categoryTreeUtils"
 export * from "./classNameUtils"
@@ -10,7 +12,6 @@ export * from "./formatUtils"
 export * from "./imageUtils"
 export * from "./integerUtils"
 export * from "./keyUtils"
-export * from "./productFieldsUtils"
 export * from "./proposalUtils"
 export * from "./regexes"
 export * from "./roleUtils"

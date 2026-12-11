@@ -5,17 +5,22 @@ namespace Uccs.Fair;
 public enum Token : uint
 {
 	None, 
+	AgeRating,
 	Architecture,
 	Art,
+	Audio,
+	Authority,
+	Cover,
 	CPU,
 	Date,
 	Description,
 	DescriptionMaximal,
 	DescriptionMinimal,
+	Developer,
 	Distribution,
 	Distributive,
-	Source,
 	EULA,
+	Genre,
 	GPU,
 	Hardware,
 	Hash,
@@ -23,35 +28,40 @@ public enum Token : uint
 	HashValue,
 	HDD,
 	Id,
+	Input,
+	Interface,
 	ISBN,
 	Language,
 	LicenseType,
 	LicensingDetailsUrl,
+	Localization,
 	Logo,
 	Metadata,
 	Minimal,
+	Mode,
 	Name,
 	NPU,
+	OfficialReleaseDate,
 	OS,
 	Platform,
 	Price,
 	RAM,
-	Recommended,
 	Realization,
+	Recommended,
 	Release,
 	Requirements,
 	Screenshot,
-	Slogan,
 	Software,
+	Source,
+	Subtitle,
 	Tags,
-	//Title,
 	Type,
 	UILanguages,
 	URI,
 	Value,
 	Version,
 	Video,
-	VideoType
+	VideoType,
 }
 
 public enum FieldType : int
@@ -87,9 +97,10 @@ public enum FieldType : int
 public enum FieldFlag
 {
 	None, 
-	Optional = 0b000_0001, 
-	Multi = 0b000_0010,
-	ThisOrAnother = 0b000_0100 /// Single selection
+	Optional		= 0b000_0001, 
+	Multi			= 0b000_0010,
+	Tree			= 0b000_0100, // Has nested elements of the same type
+	ThisOrAnother	= 0b000_1000 /// Single selection
 }
 
 public class Field
@@ -112,6 +123,11 @@ public class Field
 		Flags = flags;
 		Length = length;
 	}
+
+	public bool HasChildren => Fields != null || Flags.HasFlag(FieldFlag.Tree);
+
+	/// A declaration of a nested element: one of own Fields or, for a Tree, the field itself (nested elements of the same type)
+	public Field FindChild(Token name) => Fields?.FirstOrDefault(i => i.Name == name) ?? (Flags.HasFlag(FieldFlag.Tree) && Name == name ? this : null);
 }
 
 public class FieldValue : IBinarySerializable
@@ -149,14 +165,14 @@ public class FieldValue : IBinarySerializable
 	public FieldValue(Token name, string value) : this(name)
 	{
 		Name	= name;
-		Value	= Encoding.UTF8.GetBytes(value);;
+		Value	= Encoding.UTF8.GetBytes(value);
 		Fields	= [];
 	}
 
 	public FieldValue(Token name, byte[] value, byte _ = default) : this(name)
 	{
 		Name	= name;
-		Value	= value;;
+		Value	= value;
 		Fields	= [];
 	}
 
@@ -270,28 +286,28 @@ public class ProductVersion  : IBinarySerializable
 		return go(Fields);
 	}
 
-	public FieldValue Find(Field[] definition, Func<Field, FieldValue, bool> action, ref string error)
+	public FieldValue Find(Field[] definition, Func<Field, FieldValue, bool> action, out string error)
 	{
-		FieldValue go(Field[] defs, FieldValue[] fields, ref string error)
+		FieldValue go(Field parent, FieldValue[] fields, out string error)
 		{
 			error = null;
 
 			foreach(var i in fields)
 			{
-				var d = defs.FirstOrDefault(j => j.Name == i.Name);
+				var d = parent == null ? definition.FirstOrDefault(j => j.Name == i.Name) : parent.FindChild(i.Name);
 
 				if(d != null)
 				{
 					if(action(d, i))
 						return i;
-	
-					if(d.Fields != null)
+
+					if(d.HasChildren)
 					{
-						var r = go(d.Fields, i.Fields, ref error);
-	
+						var r = go(d, i.Fields, out error);
+
 						if(r != null) 
 							return r;
-						
+
 						if(error != null) 
 							return null;
 					}
@@ -306,7 +322,7 @@ public class ProductVersion  : IBinarySerializable
 			return null;
 		}
 
-		return go(definition, Fields, ref error);
+		return go(null, Fields, out error);
 	}
 
 	public void ForEach(Action<FieldValue> action)
@@ -326,26 +342,27 @@ public class ProductVersion  : IBinarySerializable
 
 	public void ForEach(Field[] definition, Action<Field, FieldValue> action)
 	{
-		void go(Field[] defs, FieldValue[] fields)
+		void go(Field parent, FieldValue[] fields)
 		{
 			foreach(var i in fields)
 			{
-				var d = defs.FirstOrDefault(j => j.Name == i.Name);
+				var d = parent == null ? definition.FirstOrDefault(j => j.Name == i.Name) : parent.FindChild(i.Name);
 
 				if(d != null)
 				{
 					action(d, i);
-	
-					go(d.Fields, i.Fields);
+
+					if(d.HasChildren)
+						go(d, i.Fields);
 				}
 			}
 		}
 
-		go(definition, Fields);
+		go(null, Fields);
 	}
 }
 
-public class Product : IBinarySerializable, ITableEntry<AutoId>
+public partial class Product : IBinarySerializable, ITableEntry<AutoId>
 {
 	public AutoId				Id { get; set; }
 	public AutoId				Author { get; set; }
@@ -427,174 +444,4 @@ public class Product : IBinarySerializable, ITableEntry<AutoId>
 		Versions		= reader.ReadArray<ProductVersion>();
 		Publications	= reader.ReadArray<AutoId>();
 	}
-
-	public static FieldValue[] ParseDefinition(Field[] definition, string text)
-	{
-		var x = new Xon(text);
-
-		FieldValue[] parse(Field[] definition, List<Xon> nodes)
-		{
-			var a = new List<FieldValue>();
-
-			foreach(var i in nodes)
-			{
-				var t = Enum.Parse<Token>(i.Name);
-				var d = definition.First(j => j.Name.ToString() == i.Name);
-
-				a.Add(new FieldValue(t, d.Type != FieldType.None ? FieldValue.Parse(d.Type, i.Get<string>()) : null, parse(d.Fields, i.Nodes)));
-			}
-
-			return a.ToArray();
-		}
-
-		return parse(definition, x.Nodes);
-	}
-
-
-	public static Field[] FindDeclaration(ProductType type) =>	type switch
-																{
-																	ProductType.Book => Book,
-																	ProductType.Game => Game,
-																	ProductType.Movie => Movie,
-																	ProductType.Software => Software,
-																	ProductType.Music => Music,
-																	_ => throw new IntegrityException()
-																};
-
-	public static readonly Field[] Book =	[
-												new (Token.DescriptionMinimal,	[
-																					new (Token.Language,FieldType.LanguageCode, length: 8),
-																					new (Token.Value, FieldType.TextUtf8, length: 1024),
-																				]),
-												new (Token.DescriptionMaximal,	[
-																					new (Token.Language,FieldType.LanguageCode, length: 8),
-																					new (Token.Value,	FieldType.TextUtf8, length: int.MaxValue),
-																				]),
-												new (Token.ISBN, FieldType.StringAnsi, length: 13),
-											];
-
-	public static readonly Field[] Game =	[
-												new (Token.DescriptionMinimal,  [
-																					new (Token.Language,FieldType.LanguageCode, length: 8),
-																					new (Token.Value, FieldType.TextUtf8, length: 1024),
-																				]),
-												new (Token.DescriptionMaximal,  [
-																					new (Token.Language,FieldType.LanguageCode, length: 8),
-																					new (Token.Value,   FieldType.TextUtf8, length: int.MaxValue),
-																				]),
-											];
-
-	public static readonly Field[] Movie =	[
-												new (Token.DescriptionMinimal,  [
-																					new (Token.Language,FieldType.LanguageCode, length: 8),
-																					new (Token.Value, FieldType.TextUtf8, length: 1024),
-																				]),
-												new (Token.DescriptionMaximal,  [
-																					new (Token.Language,FieldType.LanguageCode, length: 8),
-																					new (Token.Value,   FieldType.TextUtf8, length: int.MaxValue),
-																				]),
-											];
-
-	public static readonly Field[] Music =	[
-												new (Token.DescriptionMinimal,  [
-																					new (Token.Language,FieldType.LanguageCode, length: 8),
-																					new (Token.Value, FieldType.TextUtf8, length: 1024),
-																				]),
-												new (Token.DescriptionMaximal,  [
-																					new (Token.Language,FieldType.LanguageCode, length: 8),
-																					new (Token.Value,   FieldType.TextUtf8, length: int.MaxValue),
-																				]),
-											];
-
-	public static readonly Field[] Software =	[
-													new (Token.Metadata,
-													[
-														new (Token.Version, FieldType.StringUtf8, length: 16)
-													]),
-													new (Token.URI,			FieldType.URI, length: 1024),
-													new (Token.Tags,		FieldType.StringUtf8, FieldFlag.Optional, length: 128),
-													new (Token.UILanguages, flags : FieldFlag.Optional, fields: 
-													[
-														new (Token.Language, flags: FieldFlag.Multi, type: FieldType.LanguageCode),
-													]),
-													new (Token.DescriptionMinimal, flags: FieldFlag.Multi, fields:
-													[
-														new (Token.Language,FieldType.LanguageCode, length: 8),
-														new (Token.Value,   FieldType.TextUtf8, length: 1024),
-													]),
-													new (Token.DescriptionMaximal, flags: FieldFlag.Multi, fields:
-													[
-														new (Token.Language,	FieldType.LanguageCode, length: 8),
-														new (Token.Value,		FieldType.TextUtf8, length: int.MaxValue),
-													]),
-													new (Token.Logo,				FieldType.FileId),
-													///new (Token.Logo16x16,			FieldType.FileId),
-													new (Token.LicenseType,			FieldType.StringUtf8, length: 256),
-													new (Token.LicensingDetailsUrl, FieldType.URL, FieldFlag.Optional, length: 256), /// a link to publisher website where various licensing details are described
-													new (Token.EULA,				FieldType.TextUtf8, length: 65536), /// full text of EULA
-													new (Token.Price,				FieldType.Money, FieldFlag.Optional), /// if  a price is fixed
-													new (Token.Art, 
-													[
-														new (Token.Screenshot, flags: FieldFlag.Multi, fields:	
-														[
-															new (Token.Id, FieldType.FileId),
-														]),
-														new (Token.Video, flags: FieldFlag.Optional|FieldFlag.Multi, fields:
-														[
-															new (Token.URI,	FieldType.URI),
-														]),
-													]),
-													new (Token.Release, FieldType.StringUtf8, length: 16, flags: FieldFlag.Multi, fields: /// Any name that describes platform and functionality specifics
-													[
-														new (Token.Version,	FieldType.StringUtf8, length: 16),
-														new (Token.Date,	FieldType.Date),
-														
-														new (Token.Distributive, flags: FieldFlag.Multi, fields:		/// a form of distribution
-														[
-															new (Token.Type,	FieldType.DistributionType),			/// archive, exe/msi installer, torrent, rdn package etc.
-															new (Token.Source,	FieldType.URI,	flags: FieldFlag.Multi)	/// links
-														]),
-														
-														new (Token.Requirements,
-														[
-															new (Token.Platform,
-															[
-																new (Token.Minimal,	
-																[
-																	new (Token.Hardware, flags: FieldFlag.Optional, fields:
-																	[
-																		new (Token.CPU,				FieldType.StringAnsi,		FieldFlag.Optional),
-																		new (Token.GPU,				FieldType.StringAnsi,		FieldFlag.Optional),
-																		new (Token.NPU,				FieldType.StringAnsi,		FieldFlag.Optional),
-																		new (Token.RAM,				FieldType.StringAnsi,		FieldFlag.Optional),
-																		new (Token.HDD,				FieldType.StringAnsi,		FieldFlag.Optional),
-																	]),
-																	new (Token.Software, flags: FieldFlag.Optional, fields:
-																	[
-																		new (Token.OS,				FieldType.StringAnsi),
-																		new (Token.Architecture,	FieldType.StringAnsi,		FieldFlag.Optional),
-																		new (Token.Version,			FieldType.StringAnsi,		FieldFlag.Optional),
-																	])
-																]),
-																new (Token.Recommended, flags: FieldFlag.Optional, fields:
-																[
-																	new (Token.Hardware, flags: FieldFlag.Optional, fields:
-																	[
-																		new (Token.CPU,				FieldType.StringAnsi,		FieldFlag.Optional),
-																		new (Token.GPU,				FieldType.StringAnsi,		FieldFlag.Optional),
-																		new (Token.NPU,				FieldType.StringAnsi,		FieldFlag.Optional),
-																		new (Token.RAM,				FieldType.StringAnsi,		FieldFlag.Optional),
-																		new (Token.HDD,				FieldType.StringAnsi,		FieldFlag.Optional),
-																	]),
-																	new (Token.Software, flags: FieldFlag.Optional, fields:
-																	[
-																		new (Token.OS,				FieldType.StringAnsi),
-																		new (Token.Architecture,	FieldType.StringAnsi,		FieldFlag.Optional),
-																		new (Token.Version,			FieldType.StringAnsi,		FieldFlag.Optional),
-																	])
-																])
-															]),
-														]),
-													])
-												];
 }

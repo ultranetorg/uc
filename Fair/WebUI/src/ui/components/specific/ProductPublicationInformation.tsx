@@ -2,7 +2,7 @@ import { memo } from "react"
 import { useTranslation } from "react-i18next"
 
 import { ProductDetails, PublicationChanged, PublicationDetails } from "types"
-import { formatDate } from "utils"
+import { formatDateInSecs } from "utils"
 
 const LABEL_CLASSNAME = "text-sm font-medium leading-4"
 const VALUE_CLASSNAME = "truncate text-sm leading-4"
@@ -26,7 +26,7 @@ export const ProductPublicationInformation = memo(
         </div>
         <div className="flex gap-2">
           <span className={LABEL_CLASSNAME}>{t("updationDate")}:</span>
-          <span className={VALUE_CLASSNAME}>{formatDate(updated)}</span>
+          <span className={VALUE_CLASSNAME}>{formatDateInSecs(updated)}</span>
         </div>
       </div>
     )

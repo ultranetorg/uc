@@ -68,7 +68,7 @@ public class UnpublishedPublicationsService
 			{
 				Id = publication.Id,
 				Type = product.Type,
-				Title = PublicationUtils.GetLatestTitle(product),
+				Title = product.Title,
 				LogoId = PublicationUtils.GetLatestLogo(product),
 				Updated = product.Updated,
 				AuthorId = author.Id,

@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from "react"
+import { memo, useState } from "react"
 import { twMerge } from "tailwind-merge"
 import {
   autoUpdate,
@@ -14,6 +14,7 @@ import {
 } from "@floating-ui/react"
 
 import { SvgSlidersXs } from "assets"
+import { useScrollOrResize } from "hooks"
 
 import { FiltersMenu } from "./FiltersMenu"
 
@@ -39,15 +40,7 @@ export const FiltersDropdownButton = memo(({ label }: FiltersDropdownButtonProps
   const role = useRole(context)
   const { getReferenceProps, getFloatingProps } = useInteractions([dismiss, click, hover, role])
 
-  useEffect(() => {
-    const handler = () => setExpanded(false)
-    window.addEventListener("resize", handler)
-    window.addEventListener("scroll", handler, true)
-    return () => {
-      window.removeEventListener("resize", handler)
-      window.removeEventListener("scroll", handler, true)
-    }
-  }, [])
+  useScrollOrResize(() => setExpanded(false), isExpanded)
 
   return (
     <>

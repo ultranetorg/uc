@@ -15,9 +15,15 @@ export const dropdownTertiaryStyle: StylesConfig<DropdownItem, boolean> = {
     ...base,
     padding: "4px 4px 4px 4px",
   }),
+  menu: (base, props) => ({
+    ...dropdownStyle.menu?.(base, props),
+    minWidth: "100%",
+    right: 0,
+    width: "max-content",
+  }),
   option: (base, props) => ({
     ...dropdownStyle.option?.(base, props),
-    textAlign: "center",
+    textAlign: "left",
   }),
   valueContainer: base => ({
     ...base,
