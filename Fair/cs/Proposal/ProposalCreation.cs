@@ -178,7 +178,7 @@ public class ProposalCreation : FairOperation
 
 			var a = execution.Authors.Affect(By);
 
-			if(s.CandidacyFee.Length > 0 && s.CandidacyFee.All(i => i.Amount > 0))
+			if(s.CandidacyFee.Any(i => i.Amount > 0))
 				execution.TransaferAsset(s.CandidacyFee, a, s, ref Error);	if(Error != null) return;
 
 			execution.DecreaseEnergyRating(a);

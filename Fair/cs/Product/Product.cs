@@ -286,7 +286,7 @@ public class ProductVersion  : IBinarySerializable
 		return go(Fields);
 	}
 
-	public FieldValue Find(Field[] definition, Func<Field, FieldValue, bool> action, out string error)
+	public FieldValue Find(Field[] definition, Func<Field, FieldValue, bool> action, ref string error)
 	{
 		FieldValue go(Field parent, FieldValue[] fields, out string error)
 		{

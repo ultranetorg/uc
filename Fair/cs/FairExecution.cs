@@ -203,27 +203,30 @@ public class FairExecution : Execution
 
 	public void RewardForModeration(Store store, Author author, ref string error)
 	{
-		var i = Array.FindIndex(store.Publishers, i => i.Author == author.Id);
-		var p = store.Publishers[i];
-
-		var f = TransaferAsset(store.ModerationFee, author, store, ref error);		if(error != null) return;
-
-		var l = p.PaymentLimits.FirstOrDefault(i => i.Name == f.Name);
-
-		if(l != null)
+		if(store.ModerationFee.Any(i => i.Amount > 0))
 		{
-			if(l.Amount - f.Amount < 0)
+			var i = Array.FindIndex(store.Publishers, i => i.Author == author.Id);
+			var p = store.Publishers[i];
+
+			var f = TransaferAsset(store.ModerationFee, author, store, ref error);		if(error != null) return;
+
+			var l = p.PaymentLimits.FirstOrDefault(i => i.Name == f.Name);
+
+			if(l != null)
 			{
-				error = Operation.LimitExceeded;
-				return;
+				if(l.Amount - f.Amount < 0)
+				{
+					error = Operation.LimitExceeded;
+					return;
+				}
+
+				store.Publishers = [..store.Publishers];
+				p = store.Publishers[i] = store.Publishers[i].Clone(); 
+
+				p.PaymentLimits = [..p.PaymentLimits];
+				var ii = Array.IndexOf(p.PaymentLimits, l);
+				p.PaymentLimits[ii] = new AssetAmount(l.Name, l.Amount - f.Amount);
 			}
-
-			store.Publishers = [..store.Publishers];
-			p = store.Publishers[i] = store.Publishers[i].Clone(); 
-
-			p.PaymentLimits = [..p.PaymentLimits];
-			var ii = Array.IndexOf(p.PaymentLimits, l);
-			p.PaymentLimits[ii] = new AssetAmount(l.Name, l.Amount - f.Amount);
 		}
 	}
 

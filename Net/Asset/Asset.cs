@@ -114,7 +114,7 @@ public class Asset : IBinarySerializable, ITableEntry<StringId>, IAssetHolder
 	public bool				Deleted { get; set; }
 	public AssetAmount[]	Balances { get; set; }
 
-	public const string		Spacetime = "spacetime";
+	public const string		Spacetime = "st";
 	public const int		LengthMinimum = 1;
 	public const int		LengthMaximum = 32;
 	static readonly Regex	NameRegex = new ($@"^[a-z0-9]+$", RegexOptions.Compiled);
