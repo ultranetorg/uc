@@ -49,7 +49,7 @@ public class StoreModeratorAddition : VotableOperation
 	{
  		var s = Store;
  
- 		s.Moderators = [..s.Moderators, ..Candidates.Select(i => new Moderator {User = i})];
+ 		s.Moderators = s.Moderators.AddRange(Candidates.Select(i => new Moderator {User = i}));
 
 		s.Surveys = s.Surveys.AddRange(Candidates.Select(i =>	{
  																	var z = new Survey();

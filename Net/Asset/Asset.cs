@@ -76,11 +76,11 @@ public class AssetAmount : IBinarySerializable
 
 public interface IAssetHolder : IHolder
 {
-	AssetAmount[]		Balances { get; set; }
+	AssetAmount[]		Assets { get; set; }
 
 	public BigInteger GetBalance(string name)
 	{
-		var b = Balances.FirstOrDefault(i => i.Name == name);
+		var b = Assets.FirstOrDefault(i => i.Name == name);
 
 		if(b == null)
 			return 0;
@@ -90,17 +90,17 @@ public interface IAssetHolder : IHolder
 
 	public void Copy(IAssetHolder to)
 	{ 
-		to.Balances = Balances;
+		to.Assets = Assets;
 	}
 
 	public void WriteAssetHolder(Writer writer)
 	{
-		writer.Write(Balances);
+		writer.Write(Assets);
 	}
 
 	public void ReadAssetHolder(Reader reader)
 	{
-		Balances = reader.ReadArray<AssetAmount>();
+		Assets = reader.ReadArray<AssetAmount>();
 	}
 }
 
@@ -112,7 +112,7 @@ public class Asset : IBinarySerializable, ITableEntry<StringId>, IAssetHolder
 	public PublicKey		Key { get; set; }
 	
 	public bool				Deleted { get; set; }
-	public AssetAmount[]	Balances { get; set; }
+	public AssetAmount[]	Assets { get; set; }
 
 	public const string		Spacetime = "st";
 	public const int		LengthMinimum = 1;

@@ -64,7 +64,7 @@ public class Author : IBinarySerializable, IEnergyHolder, IAssetHolder, ISpaceti
 	public short					Expiration { get; set; }
 	public long						Space { get; set; }
 	public bool						Free { get; set; }
-	public AssetAmount[]			Balances { get; set; }
+	public AssetAmount[]			Assets { get; set; }
 	
 	public bool						Deleted { get; set; }
 	Mcv								Mcv;

@@ -13,7 +13,7 @@ public class SubnetPeersPpc : McvPpc<SubnetPeersPpr>
 			if(Mcv.NextVotingRound.Senders.Count() == 0)
 				throw new EntityException(EntityError.NoMembers);
 
-		var f = Mcv.Friends.Latest(Name)
+		var f = Mcv.Relatums.Latest(Name)
 				??
 				throw new EntityException(EntityError.NotFound);
 

@@ -116,7 +116,7 @@ public class User : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, ISp
 	//public long				Spacetime { get; set; }
 	public bool				Free { get; set; }
 	public int				EnergyRating { get; set; }
-	public AssetAmount[]	Balances { get; set; }
+	public AssetAmount[]	Assets { get; set; }
 
 	public bool				Deleted { get; set; }
 

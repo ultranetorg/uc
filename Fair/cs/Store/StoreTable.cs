@@ -62,7 +62,7 @@ public class StoreExecution : TableExecution<AutoId, Store, StoreTable>
 		s.UnpublishedPublications = [];
 		s.ChangedPublications = [];
 		s.Files = [];
-		s.Balances		= [];
+		s.Assets		= [];
 		s.ModerationFee	= [];
 		s.CandidacyFee	= [];
 		

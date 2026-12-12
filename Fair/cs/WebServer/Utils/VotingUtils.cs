@@ -9,9 +9,9 @@ public static class VotingUtils
 		return approval switch
 		{
 			ApprovalRequirement.AnyModerator => 1,
-			ApprovalRequirement.ModeratorsMajority => store.Moderators.Length / 2 + (store.Moderators.Length & 1),
-			ApprovalRequirement.AllModerators => store.Moderators.Length,
-			ApprovalRequirement.PublishersMajority => store.Publishers.Length / 2 + (store.Publishers.Length & 1),
+			ApprovalRequirement.ModeratorsMajority => store.Moderators.Count / 2 + (store.Moderators.Count & 1),
+			ApprovalRequirement.AllModerators => store.Moderators.Count,
+			ApprovalRequirement.PublishersMajority => store.Publishers.Count / 2 + (store.Publishers.Count & 1),
 			_ => -1
 		};
 	}

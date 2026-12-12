@@ -1,6 +1,6 @@
 ﻿namespace Uccs.Net;
 
-public class FriendAttachment : Operation, IOutworldOperation
+public class RelatumAttachment : Operation, IOutworldOperation
 {
 	public string				Name  { get; set; }
 	public Snq					Client  { get; set; }
@@ -8,13 +8,13 @@ public class FriendAttachment : Operation, IOutworldOperation
 
 	public override string		Explanation => $"Name={Name}, Client={Client}, Peers={{{Peers.Length}}}";
 	
-	public FriendAttachment()
+	public RelatumAttachment()
 	{
 	}
 		
 	public override bool IsValid(McvNet net)
 	{ 
-		if(!Friend.Valid(Name))
+		if(!Relatum.Valid(Name))
 			return false;
 
 		return true;
@@ -36,7 +36,7 @@ public class FriendAttachment : Operation, IOutworldOperation
 
 	public override void Execute(Execution execution)
 	{
-		if(execution.Friends.Find(new StringId(Name)) != null)
+		if(execution.Relatums.Find(new StringId(Name)) != null)
 		{
 			Error = AlreadyExists;
 			return;
@@ -58,10 +58,10 @@ public class FriendAttachment : Operation, IOutworldOperation
 
 	public void SuccessExecute(Execution execution, OutworldTransaction task)
 	{
-		if(execution.Friends.Find(new StringId(Name)) != null) /// too late
+		if(execution.Relatums.Find(new StringId(Name)) != null) /// too late
 			return;
 
-		var s = execution.Friends.Create(Name);
+		var s = execution.Relatums.Create(Name);
 
 		s.Peers					= Peers;
 		s.Client				= Client;

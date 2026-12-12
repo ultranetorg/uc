@@ -79,16 +79,16 @@ public class PublicationCreation : VotableOperation
 				
 		if(!Store.Publishers.Any(i => i.Author == r.Author))
 		{
-			Store.Publishers = [..Store.Publishers,	new Publisher
+			Store.Publishers = Store.Publishers.Add(new Publisher
 													{
 														Author = a.Id, 
 														PaymentLimits = [], 
 														SpacetimeLimit = Publisher.Unlimit
-													}];
+													});
 			a.Stores = [..a.Stores, Store.Id];
 		}
 
-		Store.UnpublishedPublications = [..Store.UnpublishedPublications, p.Id];
+		Store.UnpublishedPublications = Store.UnpublishedPublications.Add(p.Id);
 
 		if(As == Role.Candidate || As == Role.Publisher)
 		{ 

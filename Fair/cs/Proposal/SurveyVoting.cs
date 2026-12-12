@@ -74,7 +74,7 @@ public class SurveyVoting : FairOperation
 
 		bool won(AutoId[] votes)
 		{
- 			return votes.Length >= s.Publishers.Length/2 + (s.Publishers.Length & 1);
+ 			return votes.Length >= s.Publishers.Count/2 + (s.Publishers.Count & 1);
 		}
 
 		s.Surveys = s.Surveys.Replace(r, r = new Survey {Id = r.Id, Options = r.Options, LastWin = r.LastWin, Comments = r.Comments});

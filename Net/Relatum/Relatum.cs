@@ -8,7 +8,7 @@ public enum IccTransferStatus : byte
 	None, FormedAndPending, Confirmed
 }
 
-public class Friend : IBinarySerializable, ITableEntry<StringId>
+public class Relatum : IBinarySerializable, ITableEntry<StringId>
 {
 	public const int								NameLengthMin = 1;
 	public const int								NameLengthMax = 256;
@@ -21,16 +21,16 @@ public class Friend : IBinarySerializable, ITableEntry<StringId>
 	public IccpTransferResult						LastIncomingTransfer { get; set; }
 	public IccpTransfer								LastOutgoingTransfer { get; set; }
 	public IccTransferStatus						OutStatus { get; set; }
-	public OrderedDictionary<byte[], BigInteger>	Balances { get; set; }
+	public OrderedDictionary<string, BigInteger>	Balances { get; set; }
 
 	public bool										Deleted { get; set; }
 	Mcv												Mcv;
 
-	public Friend()
+	public Relatum()
 	{
 	}
 
-	public Friend(Mcv mcv)
+	public Relatum(Mcv mcv)
 	{
 		Mcv = mcv;
 	}
@@ -42,15 +42,15 @@ public class Friend : IBinarySerializable, ITableEntry<StringId>
 
 	public object Clone()
 	{
-		return	new Friend(Mcv)
+		return	new Relatum(Mcv)
 				{
-					Id = Id,
-					Client = Client,
-					Peers = Peers,
-					LastIncomingTransfer = LastIncomingTransfer,
-					LastOutgoingTransfer = LastOutgoingTransfer,
-					OutStatus = OutStatus,
-					Balances = Balances,
+					Id						= Id,
+					Client					= Client,
+					Peers					= Peers,
+					LastIncomingTransfer	= LastIncomingTransfer,
+					LastOutgoingTransfer	= LastOutgoingTransfer,
+					OutStatus				= OutStatus,
+					Balances				= Balances,
 				};
 	}
 
@@ -91,7 +91,7 @@ public class Friend : IBinarySerializable, ITableEntry<StringId>
 		writer.Write(LastIncomingTransfer);
 		writer.Write(LastOutgoingTransfer);
 		writer.Write(OutStatus);
-		writer.Write(Balances, writer.WriteBytes, writer.Write);
+		writer.Write(Balances, writer.WriteASCII, writer.Write);
 	}
 
 	public void Read(Reader reader)
@@ -102,7 +102,7 @@ public class Friend : IBinarySerializable, ITableEntry<StringId>
 		LastIncomingTransfer	= reader.Read<IccpTransferResult>();
 		LastOutgoingTransfer	= reader.Read<IccpTransfer>(); 
 		OutStatus				= reader.Read<IccTransferStatus>();
-		Balances				= reader.ReadOrderedDictionary(reader.ReadBytes, reader.ReadBigInteger);
+		Balances				= reader.ReadOrderedDictionary(reader.ReadASCII, reader.ReadBigInteger);
 	}
 
 	public void Cleanup(Round lastInCommit)

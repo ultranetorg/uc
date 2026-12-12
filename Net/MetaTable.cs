@@ -4,7 +4,7 @@ public enum MetaEntityType : uint
 {
 	None,
 	UserIdCounter	= 000_000_001,
-	FriendIdCounter	= 000_000_002,
+	RelatumIdCounter	= 000_000_002,
 	UserCount		= 001_000_001,
 	_Last			= 009_999_999
 }

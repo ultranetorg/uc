@@ -26,7 +26,7 @@ public abstract class Round : IBinarySerializable
 	public ImmutableDictionary<MetaId, MetaEntity>		AffectedMetas = ImmutableDictionary<MetaId, MetaEntity>.Empty;
 	public ImmutableDictionary<AutoId, User>			AffectedUsers = ImmutableDictionary<AutoId, User>.Empty;
 	public TableState<StringId, Asset, AssetTable>		Assets;
-	public TableState<StringId, Friend, FriendTable>	Friends;
+	public TableState<StringId, Relatum, RelatumTable>	Relatums;
 	public long[]										Spacetimes;
 	public long[]										Bandwidths;
 	public List<Member>									Candidates;
@@ -109,7 +109,7 @@ public abstract class Round : IBinarySerializable
 		Mcv = c;
 		NextEids	= Mcv.Tables.Select(i => new Dictionary<int, int>()).ToArray();
 		Assets		= new (c.Assets);
-		Friends		= new (c.Friends);
+		Relatums		= new (c.Relatums);
 	}
 
 	public override string ToString()
@@ -164,7 +164,7 @@ public abstract class Round : IBinarySerializable
 		if(table == Mcv.Metas)		return AffectedMetas;
 		if(table == Mcv.Users)		return AffectedUsers;
 		if(table == Mcv.Assets)		return Assets.Affected;
-		if(table == Mcv.Friends)	return Friends.Affected;
+		if(table == Mcv.Relatums)	return Relatums.Affected;
 
 		throw new IntegrityException();
 	}
@@ -174,13 +174,13 @@ public abstract class Round : IBinarySerializable
 		AffectedMetas = ImmutableDictionary<MetaId, MetaEntity>.Empty;
 		AffectedUsers = ImmutableDictionary<AutoId, User>.Empty;
 		Assets.Affected.Clear();
-		Friends.Affected.Clear();
+		Relatums.Affected.Clear();
 	}
 
 	public virtual S FindState<S>(TableBase table) where S : TableStateBase
 	{
 		if(table == Mcv.Assets)		return Assets as S;
-		if(table == Mcv.Friends)	return Friends as S;
+		if(table == Mcv.Relatums)	return Relatums as S;
 
 		return null;
 	}
@@ -291,14 +291,14 @@ public abstract class Round : IBinarySerializable
 										.Where(x => svotes.Count(b => b.Violators.Contains(x)) >= min)
 										.Order().ToArray();
 
-			ConsensusIncomingTransfers = svotes	.SelectMany(i => i.FriendTransferRequests)
+			ConsensusIncomingTransfers = svotes	.SelectMany(i => i.RelatumTransferRequests)
 												.Distinct(Bytes.EqualityComparer)
-												.Where(v => svotes.Count(i => i.FriendTransferRequests.Contains(v, Bytes.EqualityComparer)) >= min)
+												.Where(v => svotes.Count(i => i.RelatumTransferRequests.Contains(v, Bytes.EqualityComparer)) >= min)
 												.Order(Bytes.Comparer).ToArray();
 
-			ConsensusOutgoingTransfers = svotes	.SelectMany(i => i.FriendTransferConfirmations)
+			ConsensusOutgoingTransfers = svotes	.SelectMany(i => i.RelatumTransferConfirmations)
 												.Distinct()
-												.Where(v => svotes.Count(i => i.FriendTransferConfirmations.Contains(v)) >= min)
+												.Where(v => svotes.Count(i => i.RelatumTransferConfirmations.Contains(v)) >= min)
 												.Order().ToArray();
 
 			ConsensusOutworlds = svotes	.SelectMany(i => i.OutworldResults)
@@ -430,7 +430,7 @@ public abstract class Round : IBinarySerializable
 		IccTransactions			= execution.IccTransactions;
 
 		Assets.Absorb(execution.Assets);
-		Friends.Absorb(execution.Friends);
+		Relatums.Absorb(execution.Relatums);
 	}
 
 	public void Confirm()
@@ -542,14 +542,14 @@ public abstract class Round : IBinarySerializable
 
 	public virtual void	ConfirmForeign(Execution execution)
 	{
-		///	var ows = Outworlds.Where(i => i.Operation is IccOperation o && execution.Friends.Find(o.ToNet).OutStatus != IccTransferStatus.FormedAndPending).ToArray();
+		///	var ows = Outworlds.Where(i => i.Operation is IccOperation o && execution.Relatums.Find(o.ToNet).OutStatus != IccTransferStatus.FormedAndPending).ToArray();
 
 		foreach(var txs in IccTransactions.GroupBy(i => i.Value))
 		{
 			foreach(var i in txs)
 				i.Key.OutgoingPrelock(execution);
 
-			var s = execution.Friends.Affect(new StringId(txs.Key));
+			var s = execution.Relatums.Affect(new StringId(txs.Key));
 
 			s.OutStatus = IccTransferStatus.FormedAndPending;
 			s.LastOutgoingTransfer = new IccpTransfer
@@ -558,17 +558,17 @@ public abstract class Round : IBinarySerializable
 									 	Transactions = [..txs.Select(i => i.Key)]
 									 };
 
-			Mcv.FriendTransferFormed?.Invoke(execution, s);
+			Mcv.RelatumTransferFormed?.Invoke(execution, s);
 		}
 
 
 		foreach(var i in ConsensusIncomingTransfers)
 		{
-			var t = Mcv.FriendTransferRequests.Find(j => Bytes.Equal(j.Hash, i))
+			var t = Mcv.RelatumTransferRequests.Find(j => Bytes.Equal(j.Hash, i))
 					??
 					throw new ConfirmationException(this, []);
 
-			var f = execution.Friends.Affect(new StringId(t.From));
+			var f = execution.Relatums.Affect(new StringId(t.From));
 			f.LastIncomingTransfer = new IccpTransferResult {Hash = t.Hash, Results = new bool[t.Transactions.Length]};
 
 			for(int j = 0; j < t.Transactions.Length; j++)
@@ -576,15 +576,15 @@ public abstract class Round : IBinarySerializable
 				f.LastIncomingTransfer.Results[j] = t.Transactions[j].IncomingExecute(execution);
 			}
 
-			Mcv.FriendTransferRequests.Remove(t);
+			Mcv.RelatumTransferRequests.Remove(t);
 		}
 
  		foreach(var i in ConsensusOutgoingTransfers)
  		{
- 			if(!Mcv.FriendTransferResults.TryGetValue(i, out var to))
+ 			if(!Mcv.RelatumTransferResults.TryGetValue(i, out var to))
 				throw new ConfirmationException(this, []);
 
-			var f = execution.Friends.Affect(new StringId(to));
+			var f = execution.Relatums.Affect(new StringId(to));
 
 			for(int j = 0; j < i.Results.Length; j++)
 			{
@@ -596,7 +596,7 @@ public abstract class Round : IBinarySerializable
  
 			f.OutStatus = IccTransferStatus.Confirmed;
  
- 			Mcv.FriendTransferResults.Remove(i);
+ 			Mcv.RelatumTransferResults.Remove(i);
  		}
 
 //		foreach(var i in Mcv.Subnets.TailGraphEntities.Where(i => i.OutStatus == OutTransactionStatus.Confirmed && i.OutOperations.Any()))

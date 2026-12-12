@@ -199,8 +199,8 @@ public class ProposalCreation : FairOperation
 		string _e = null;
 
 		if(Options.Length == 1 &&  (p.Approval == ApprovalRequirement.AnyModerator	&& IsModerator(execution, Store, out _, ref _e) ||
-									s.IsDiscussion(c)								&& IsModerator(execution, Store, out _, ref _e) && s.Moderators.Length == 1 ||
-									s.IsReferendum(c)								&& IsPublisher(execution, s, By, out _, ref _e) && s.Publishers.Length == 1))
+									s.IsDiscussion(c)								&& IsModerator(execution, Store, out _, ref _e) && s.Moderators.Count == 1 ||
+									s.IsReferendum(c)								&& IsPublisher(execution, s, By, out _, ref _e) && s.Publishers.Count == 1))
 		{
 			Options[0].Operation.Store	= s;
 			Options[0].Operation.As		= As;
@@ -224,7 +224,7 @@ public class ProposalCreation : FairOperation
  			z.Options		= Options.Select(i => new ProposalOption(i)).ToArray();
  			z.CreationTime	= execution.Time;
   
-			s.Proposals = [..s.Proposals, z.Id];
+			s.Proposals = s.Proposals.Add(z.Id);
 
 			var l = execution.Net.EntityLength + (Text == null ? 0 : Encoding.UTF8.GetByteCount(Text)) + Options.Where(i => i.Title != null).Sum(i => Encoding.UTF8.GetByteCount(i.Title));
 

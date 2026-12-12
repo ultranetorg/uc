@@ -93,7 +93,7 @@ public class PublisherLimitsUpdation : FairOperation
 		
 		s = execution.Stores.Affect(s.Id);
 
-		var i = Array.FindIndex(s.Publishers, i => i.Author == a.Id);
+		var i = s.Publishers.FindIndex(i => i.Author == a.Id);
 
 		if(i == -1)
 		{
@@ -101,8 +101,8 @@ public class PublisherLimitsUpdation : FairOperation
 			return;
 		}
 
-		s.Publishers = [..s.Publishers];
-		var b = s.Publishers[i] = s.Publishers[i].Clone(); 
+		var b = s.Publishers[i].Clone(); 
+		s.Publishers = s.Publishers.Add(b); 
 
 		b.PaymentLimits = PaymentLimits;
 		b.SpacetimeLimit = SpacetimeLimit;

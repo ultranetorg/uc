@@ -28,8 +28,8 @@ public enum OperationClass : uint
 		AssetCreation,
 		MoneyEmission,
 
-	Friend						= 003_000_000, 
-		FriendAttachment		,
+	Relatum						= 003_000_000, 
+		RelatumAttachment		,
 }
 
 

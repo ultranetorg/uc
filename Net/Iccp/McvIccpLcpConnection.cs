@@ -17,7 +17,7 @@ public class McvIccpLcpConnection: IccpLcpConnection
 
 		if(Mcv != null)
 		{
-			Mcv.FriendTransferFormed += (e, f) =>	{
+			Mcv.RelatumTransferFormed += (e, f) =>	{
 											 			foreach(var i in node.Settings.Mcv.Memberships.Where(i => e.Round.Members.Any(j => j.Generator == i.GeneratorId)))
 											 			{
 															Task.Run(() =>	{
@@ -34,7 +34,7 @@ public class McvIccpLcpConnection: IccpLcpConnection
 	
 																					if(Bytes.Equal(f.LastOutgoingTransfer.Hash, rp.Result.Hash))
 																					{
-																						Mcv.FriendTransferResults.Add(rp.Result, f.Id.Text);
+																						Mcv.RelatumTransferResults.Add(rp.Result, f.Id.Text);
 																						break;
 																					}
 	
@@ -97,7 +97,7 @@ public class McvIccpLcpConnection: IccpLcpConnection
 	{
  		if(Peering.Synchronization == Synchronization.Synchronized)
  		{
-			var f = Mcv.Friends.Latest(args.Name)
+			var f = Mcv.Relatums.Latest(args.Name)
 					??
 					throw new IccpException(IccpError.NotFound);
 	
@@ -114,7 +114,7 @@ public class McvIccpLcpConnection: IccpLcpConnection
 
  		lock(Mcv.Lock)
  		{	
- 			var t = Mcv.FriendTransferRequests.Find(i => Bytes.Equal(i.Hash, args.Hash));
+ 			var t = Mcv.RelatumTransferRequests.Find(i => Bytes.Equal(i.Hash, args.Hash));
  
  			if(t != null)
  				return null;
@@ -131,13 +131,13 @@ public class McvIccpLcpConnection: IccpLcpConnection
  			/// TODO : Check signature
  			///
 
-			var f = Mcv.Friends.Latest(from);
+			var f = Mcv.Relatums.Latest(from);
 
 			if(Bytes.Equal(f.LastIncomingTransfer.Hash, rp.Transfer.Hash)) /// no new transfer
 				return null;
  
 			rp.Transfer.From = from;
- 			Node.Mcv.FriendTransferRequests.Add(rp.Transfer);
+ 			Node.Mcv.RelatumTransferRequests.Add(rp.Transfer);
  
  			return null;
  		}
@@ -148,7 +148,7 @@ public class McvIccpLcpConnection: IccpLcpConnection
 		RequireSynchronized();
 		RequireMembership();
 
-		var s = Node.Mcv.Friends.Latest(from)
+		var s = Node.Mcv.Relatums.Latest(from)
 				??
 				throw new IccpException(IccpError.NotFound);
 
@@ -160,7 +160,7 @@ public class McvIccpLcpConnection: IccpLcpConnection
 		RequireSynchronized();
 		RequireMembership();
 
-		var s = Node.Mcv.Friends.Latest(from)
+		var s = Node.Mcv.Relatums.Latest(from)
 				??
 				throw new IccpException(IccpError.NotFound);
 

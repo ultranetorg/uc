@@ -59,7 +59,7 @@ public class CategoryMovement : VotableOperation
 
 		if(Parent == null)
 		{
-			Store.Categories = [..Store.Categories, c.Id];
+			Store.Categories = Store.Categories.Add(c.Id);
 			c.Parent = null;
 		} 
 		else

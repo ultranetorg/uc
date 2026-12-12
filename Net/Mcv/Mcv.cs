@@ -1,6 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using System.Data;
+﻿using System.Data;
 using System.Diagnostics;
 using System.Text.Json;
 using RocksDbSharp;
@@ -9,11 +7,11 @@ namespace Uccs.Net;
 
 public delegate void BlockDelegate(Vote b);
 public delegate void RoundDelegate(Round b);
-public delegate void SubnetDelegate(Execution execution, Friend friend);
+public delegate void SubnetDelegate(Execution execution, Relatum relatum);
 
 public enum McvTable : byte
 {
-	Meta, User, Asset, Friend, _Last = Friend
+	Meta, User, Asset, Relatum, _Last = Relatum
 }
 
 public enum VoteStatus
@@ -43,7 +41,6 @@ public abstract class Mcv /// Mutual chain voting
 	public static readonly Time						Forever = Time.FromYears(30);
 
 	public readonly static Secp256k1Key				God = new Secp256k1Key([1, ..new byte[31]]);
-	public readonly static byte[]					SpacetimeAsset = [1, ..new byte[31]];
 	public readonly static string					GodName = "";
 
 	public object									Lock = new();
@@ -64,14 +61,14 @@ public abstract class Mcv /// Mutual chain voting
 	public MetaTable								Metas;
 	public UserTable								Users;
 	public AssetTable								Assets;
-	public FriendTable								Friends;
+	public RelatumTable								Relatums;
 	public TableBase[] 								Tables;
 	public int										Size => Tables.Sum(i => i.Size);
 	public BlockDelegate							VoteAdded;
 	public RoundDelegate							ConsensusReached;
 	public RoundDelegate							ConsensusFailed;
 	public RoundDelegate							Confirmed;
-	public SubnetDelegate							FriendTransferFormed;
+	public SubnetDelegate							RelatumTransferFormed;
 
 	public List<OutworldResult>						OutworldResults = new();
 
@@ -96,8 +93,8 @@ public abstract class Mcv /// Mutual chain voting
 	public Round									NextTargetRound => GetRound(LastConfirmedRound.Id + 1);
 	public Round									NextVotingRound => GetRound(LastConfirmedRound.Id + 1 + Net.P);
 
-	public List<IccpTransfer>						FriendTransferRequests = [];
-	public Dictionary<IccpTransferResult, string>	FriendTransferResults = [];
+	public List<IccpTransfer>						RelatumTransferRequests = [];
+	public Dictionary<IccpTransferResult, string>	RelatumTransferResults = [];
 
 	public const string								ChainFamilyName = "Chain";
 	public ColumnFamilyHandle						ChainFamily	=> Rocks.GetColumnFamily(ChainFamilyName);

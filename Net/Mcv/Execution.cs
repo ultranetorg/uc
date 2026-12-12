@@ -7,7 +7,7 @@ public class Execution : ITableExecution
 {
 	public Dictionary<MetaId, MetaEntity>				AffectedMetas = new();
 	public Dictionary<AutoId, User>						AffectedUsers = new();
-	public FrientExecution								Friends;
+	public FrientExecution								Relatums;
 	public AssetExecution								Assets;
 
 	Dictionary<int, int>[]								_NextEids;
@@ -43,7 +43,7 @@ public class Execution : ITableExecution
 		Mcv = mcv;
 		Round = round;
 		Transaction = transaction;
-		Friends = new(this);
+		Relatums = new(this);
 		Assets = new(this);
 	}
 
@@ -71,7 +71,7 @@ public class Execution : ITableExecution
 	{
 		if(Mcv.Users.Id == table)	return this;
 		if(table == Mcv.Assets.Id)	return Assets;
-		if(table == Mcv.Friends.Id)	return Friends;
+		if(table == Mcv.Relatums.Id)	return Relatums;
 
 		return null;
 	}
@@ -80,7 +80,7 @@ public class Execution : ITableExecution
 	{
 		if(Mcv.Users.Id == table)		return FindUser(id as AutoId) != null ?			AffectUser(id as AutoId) : null;
 		if(Mcv.Assets.Id == table)		return Assets.Find(id as StringId) != null ?	Assets.Affect(id as StringId) : null;
-		if(Mcv.Friends.Id == table)		return Friends.Find(id as StringId) != null ?	Friends.Affect(id as StringId) : null;
+		if(Mcv.Relatums.Id == table)		return Relatums.Find(id as StringId) != null ?	Relatums.Affect(id as StringId) : null;
 
 		return null;
 	}
@@ -255,7 +255,7 @@ public class Execution : ITableExecution
 	public virtual User AffectSigner()
 	{
  		if(Round.Id == 0)
- 			return new User {Name = Mcv.GodName, Key = Mcv.God.Public, Balances = [] };
+ 			return new User {Name = Mcv.GodName, Key = Mcv.God.Public, Assets = [] };
 
 		var name = Transaction.User;
 
@@ -341,7 +341,7 @@ public class Execution : ITableExecution
 
 		a.Id			= LastCreatedId = new AutoId(IncrementMetaInt(MetaEntityType.UserIdCounter));
 		a.Name			= name;
-		a.Balances		= [];
+		a.Assets		= [];
 		//a.Permissions	= [new Permission {Operations = [], Users = [a.Id]}];
 
 		AffectedUsers[a.Id] = a;
@@ -395,7 +395,7 @@ public class Execution : ITableExecution
 
 	public AssetAmount AffectBalance(IAssetHolder holder, string name, BigInteger amount, ref string error)
 	{
-		var b = holder.Balances.FirstOrDefault(i =>i.Name == name);
+		var b = holder.Assets.FirstOrDefault(i =>i.Name == name);
 
 		if(amount < 0)
 		{
@@ -416,19 +416,19 @@ public class Execution : ITableExecution
 		{
 			b = new AssetAmount(name, amount);
 
-			holder.Balances = [..holder.Balances, b];
+			holder.Assets = [..holder.Assets, b];
 
 			return b;
 		} 
 		else
 		{
-			holder.Balances = [..holder.Balances];
+			holder.Assets = [..holder.Assets];
 	
-			var i = Array.IndexOf(holder.Balances, b);
+			var i = Array.IndexOf(holder.Assets, b);
 	
-			holder.Balances[i] = new AssetAmount(name, b.Amount + amount);
+			holder.Assets[i] = new AssetAmount(name, b.Amount + amount);
 	
-			return holder.Balances[i];
+			return holder.Assets[i];
 		}
 	}
 
@@ -436,7 +436,7 @@ public class Execution : ITableExecution
 	{
 		AssetAmount a = null;
 
-		foreach(var i in spender.Balances)
+		foreach(var i in spender.Assets)
 		{
 			foreach(var j in amount)
 			{

@@ -50,7 +50,7 @@ public class UserRegistration : VotableOperation
 	{
 		var s = Store;
 
-		s.Users = [..s.Users, User.Id];
+		s.Users = s.Users.Add(User.Id);
 
 		User.Stores = User.Stores.Add(Store.Id);
 //

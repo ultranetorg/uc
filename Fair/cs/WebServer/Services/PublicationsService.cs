@@ -253,18 +253,18 @@ public class PublicationsService
 		{
 			throw new EntityNotFoundException(nameof(Store), storeId);
 		}
-		if (store.Categories.Length == 0)
+		if (store.Categories.Count == 0)
 		{
 			return Enumerable.Empty<CategoryPublicationsModel>();
 		}
 
-		var result = new List<CategoryPublicationsModel>(store.Categories.Length);
+		var result = new List<CategoryPublicationsModel>(store.Categories.Count);
 		LoadCategoriesPublications(store.Categories, result, cancellationToken);
 
 		return result;
 	}
 
-	void LoadCategoriesPublications(AutoId[] categoriesIds, IList<CategoryPublicationsModel> result, CancellationToken cancellationToken)
+	void LoadCategoriesPublications(IList<AutoId> categoriesIds, IList<CategoryPublicationsModel> result, CancellationToken cancellationToken)
 	{
 		if (cancellationToken.IsCancellationRequested)
 			return;
@@ -399,7 +399,7 @@ public class PublicationsService
 		{
 			throw new EntityNotFoundException(nameof(Store).ToLower(), storeId);
 		}
-		if(store.ChangedPublications.Length == 0)
+		if(store.ChangedPublications.Count == 0)
 		{
 			return TotalItemsResult<ChangedPublicationModel>.Empty;
 		}
@@ -411,7 +411,7 @@ public class PublicationsService
 		return new TotalItemsResult<ChangedPublicationModel>
 		{
 			Items = result,
-			TotalItems = store.ChangedPublications.Length
+			TotalItems = store.ChangedPublications.Count
 		};
 	}
 

@@ -24,16 +24,16 @@ public class SearchService
 			nameof(SearchService), nameof(SearchService.SearchPublications), storeId, query, categoriesIds, type, page, pageSize);
 #endif
 
-		AutoId[] effectiveCategoriesIds = GetEffectiveCategories(storeId, categoriesIds, type);
+		var effectiveCategoriesIds = GetEffectiveCategories(storeId, categoriesIds, type);
 
-		HashSet<AutoId> allStoreCategories = new HashSet<AutoId>(effectiveCategoriesIds.Length * 4);
+		HashSet<AutoId> allStoreCategories = new HashSet<AutoId>(effectiveCategoriesIds.Count * 4);
 		GetAllNestedFilteredCategoriesNotOptimized(allStoreCategories, effectiveCategoriesIds, ProductType.None, type, cancellationToken);
 
 		List<PublicationSearchResult> searchResults = mcv.PublicationTitles.Search(query, allStoreCategories, page * pageSize, pageSize);
 		return searchResults.Count != 0 ? LoadPublications(searchResults, type, cancellationToken) : [];
 	}
 
-	AutoId[] GetEffectiveCategories(string storeId, string[]? categoriesIds, ProductType? productType)
+	IList<AutoId> GetEffectiveCategories(string storeId, string[]? categoriesIds, ProductType? productType)
 	{
 		if(categoriesIds.Length != 0)
 		{
@@ -86,7 +86,7 @@ public class SearchService
 			throw new EntityNotFoundException(nameof(Store).ToLower(), storeId);
 		}
 
-		HashSet<AutoId> allStoreCategories = new HashSet<AutoId>(store.Categories.Length * 4);
+		HashSet<AutoId> allStoreCategories = new HashSet<AutoId>(store.Categories.Count * 4);
 		GetAllNestedCategoriesNotOptimized(allStoreCategories, store.Categories, cancellationToken);
 
 		List<PublicationSearchResult> searchResults = mcv.PublicationTitles.Search(query, allStoreCategories, page * pageSize, pageSize);
@@ -135,7 +135,7 @@ public class SearchService
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
-	void GetAllNestedCategoriesNotOptimized(HashSet<AutoId> result, AutoId[] categoriesIds, CancellationToken cancellationToken)
+	void GetAllNestedCategoriesNotOptimized(HashSet<AutoId> result, IList<AutoId> categoriesIds, CancellationToken cancellationToken)
 	{
 		if(cancellationToken.IsCancellationRequested)
 			return;

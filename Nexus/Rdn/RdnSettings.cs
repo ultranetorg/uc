@@ -36,7 +36,7 @@ public class RdnNodeSettings : McvNodeSettings
 	public List<PublicKey>		ProposedFundJoiners = new();
 	public List<PublicKey>		ProposedFundLeavers = new();
 
-	public List<string>			ProposedFriendAttachments { get; set; } = [];
+	public List<string>			ProposedRelatumAttachments { get; set; } = [];
 
 	public SeedSettings			Seed { get; set; }
 	public SeedHubSettings		SeedHub { get; set; } = new ();

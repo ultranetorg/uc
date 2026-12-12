@@ -32,6 +32,6 @@ public class MoneyEmission : Operation
 
 		a = execution.Assets.Affect(a.Id);
 
-		a.Balances = [Amount];
+		a.Assets = [Amount];
 	}
 }

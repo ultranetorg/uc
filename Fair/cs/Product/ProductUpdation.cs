@@ -101,7 +101,7 @@ public class ProductUpdation : FairOperation
 			var s = execution.Stores.Affect(execution.Publications.Find(p).Store);
 				
 			if(!s.ChangedPublications.Contains(p))
-				s.ChangedPublications = [..s.ChangedPublications, p];
+				s.ChangedPublications = s.ChangedPublications.Add(p);
 		}
 
 		r.Updated = execution.Time;

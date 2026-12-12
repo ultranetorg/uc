@@ -83,7 +83,7 @@ public class FileCreation : FairOperation
 					return;
 
 				a = execution.Stores.Affect(a.Id);
-				a.Files = [..a.Files, f.Id];
+				a.Files = a.Files.Add(f.Id);
 				execution.Allocate(a, a, execution.Net.EntityLength + Data.Length, ref Error);
 				break;
 			}

@@ -19,8 +19,8 @@ public class Vote : IBinarySerializable
 	///public AccountAddress[]			FundJoiners = {};
 	///public AccountAddress[]			FundLeavers = {};
 	public AutoId[]						Violators = [];
-	public byte[][]						FriendTransferRequests = [];
-	public IccpTransferResult[]			FriendTransferConfirmations = [];
+	public byte[][]						RelatumTransferRequests = [];
+	public IccpTransferResult[]			RelatumTransferConfirmations = [];
 	public Transaction[]				Transactions = [];
 	public byte[]						Signature { get; set; }
 	public OutworldResult[]				OutworldResults = {};
@@ -129,8 +129,8 @@ public class Vote : IBinarySerializable
 		writer.Write(Transactions, t => t.Write(writer));
 
 		writer.Write(OutworldResults);
-		writer.Write(FriendTransferRequests, writer.WriteBytes);
-		writer.Write(FriendTransferConfirmations);
+		writer.Write(RelatumTransferRequests, writer.WriteBytes);
+		writer.Write(RelatumTransferConfirmations);
 	}
 
 	protected virtual void ReadPayload(Reader reader)
@@ -151,8 +151,8 @@ public class Vote : IBinarySerializable
 																});
 
 		OutworldResults				= reader.ReadArray<OutworldResult>();
-		FriendTransferRequests		= reader.ReadArray(reader.ReadBytes);
-		FriendTransferConfirmations	= reader.ReadArray<IccpTransferResult>();
+		RelatumTransferRequests		= reader.ReadArray(reader.ReadBytes);
+		RelatumTransferConfirmations	= reader.ReadArray<IccpTransferResult>();
 	}
 
 	public void Write(Writer writer)

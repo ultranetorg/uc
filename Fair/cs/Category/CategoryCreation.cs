@@ -46,7 +46,7 @@ public class CategoryCreation : VotableOperation
 			c.Store = Store.Id;
 			c.Title = Title;
 			
-			Store.Categories = [..Store.Categories, c.Id];
+			Store.Categories = Store.Categories.Add(c.Id);
 		}
 		else
 		{

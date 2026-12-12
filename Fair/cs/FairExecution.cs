@@ -181,21 +181,21 @@ public class FairExecution : Execution
 
 	public void Allocate(Store store, Author author, int space, ref string error)
 	{
-		var i = Array.FindIndex(store.Publishers, i => i.Author == author.Id);
-		var b = store.Publishers[i];
+		var i = store.Publishers.FindIndex(i => i.Author == author.Id);
+		var p = store.Publishers[i];
 
-		if(b.SpacetimeLimit != Publisher.Unlimit)
+		if(p.SpacetimeLimit != Publisher.Unlimit)
 		{
-			if(b.SpacetimeLimit - space < 0)
+			if(p.SpacetimeLimit - space < 0)
 			{
 				error = Operation.LimitExceeded;
 				return;
 			}
 
-			store.Publishers = [..store.Publishers];
-			b = store.Publishers[i] = store.Publishers[i].Clone(); 
+			p = store.Publishers[i].Clone(); 
+			store.Publishers = store.Publishers.SetItem(i, p);
 
-			b.SpacetimeLimit -= space;
+			p.SpacetimeLimit -= space;
 		}
 		
 		Allocate(author, author, space, ref error);
@@ -205,7 +205,7 @@ public class FairExecution : Execution
 	{
 		if(store.ModerationFee.Any(i => i.Amount > 0))
 		{
-			var i = Array.FindIndex(store.Publishers, i => i.Author == author.Id);
+			var i = store.Publishers.FindIndex(i => i.Author == author.Id);
 			var p = store.Publishers[i];
 
 			var f = TransaferAsset(store.ModerationFee, author, store, ref error);		if(error != null) return;
@@ -220,8 +220,8 @@ public class FairExecution : Execution
 					return;
 				}
 
-				store.Publishers = [..store.Publishers];
-				p = store.Publishers[i] = store.Publishers[i].Clone(); 
+				p = store.Publishers[i].Clone(); 
+				store.Publishers = store.Publishers.SetItem(i, p);
 
 				p.PaymentLimits = [..p.PaymentLimits];
 				var ii = Array.IndexOf(p.PaymentLimits, l);
@@ -247,7 +247,7 @@ public class FairExecution : Execution
 
 		p.Category						= null;
 		c.Publications					= c.Publications.Remove(publication);
-		store.UnpublishedPublications	= [..store.UnpublishedPublications, p.Id];
+		store.UnpublishedPublications	= store.UnpublishedPublications.Add(p.Id);
 	}
 
 

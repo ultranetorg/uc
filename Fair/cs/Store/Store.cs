@@ -143,17 +143,17 @@ public class Store : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, IS
 	public long							Space { get; set; }
 	public long							Spacetime { get; set; }
 	public bool							Free { get; set; }
-	public AssetAmount[]				Balances { get; set; }
+	public AssetAmount[]				Assets { get; set; }
 
-	public Publisher[]					Publishers { get; set; }
-	public Moderator[]					Moderators { get; set; }
-	public AutoId[]						Categories { get; set; }
-	public AutoId[]						Proposals { get; set; }
+	public ImmutableList<Publisher>		Publishers { get; set; }
+	public ImmutableList<Moderator>		Moderators { get; set; }
+	public ImmutableList<AutoId>		Categories { get; set; }
+	public ImmutableList<AutoId>		Proposals { get; set; }
 	public ImmutableList<Survey>		Surveys { get; set; }
-	public AutoId[]						UnpublishedPublications { get; set; }
-	public AutoId[]						ChangedPublications { get; set; }
-	public AutoId[]						Files { get; set; }
-	public AutoId[]						Users { get; set; }
+	public ImmutableList<AutoId>		UnpublishedPublications { get; set; }
+	public ImmutableList<AutoId>		ChangedPublications { get; set; }
+	public ImmutableList<AutoId>		Files { get; set; }
+	public ImmutableList<AutoId>		Users { get; set; }
 
 	public int							EnergyRating { get; set; }
 	
@@ -269,7 +269,7 @@ public class Store : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, IS
 					Space					= Space,
 					Spacetime				= Spacetime,
 					Free					= Free,
-					Balances				= Balances,
+					Assets				= Assets,
 
 					Publishers				= Publishers,
 					Moderators				= Moderators,
@@ -324,15 +324,15 @@ public class Store : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, IS
 		
 		Policies					= reader.ReadArray<Policy>();
 		
-		Publishers					= reader.ReadArray<Publisher>();
-		Moderators					= reader.ReadArray<Moderator>();
-		Categories					= reader.ReadArray<AutoId>();
-		Proposals					= reader.ReadArray<AutoId>();
+		Publishers					= reader.ReadImmutableList<Publisher>();
+		Moderators					= reader.ReadImmutableList<Moderator>();
+		Categories					= reader.ReadImmutableList<AutoId>();
+		Proposals					= reader.ReadImmutableList<AutoId>();
 		Surveys						= reader.ReadImmutableList<Survey>();
-		UnpublishedPublications		= reader.ReadArray<AutoId>();
-		ChangedPublications			= reader.ReadArray<AutoId>();
-		Files						= reader.ReadArray<AutoId>();
-		Users						= reader.ReadArray<AutoId>();
+		UnpublishedPublications		= reader.ReadImmutableList<AutoId>();
+		ChangedPublications			= reader.ReadImmutableList<AutoId>();
+		Files						= reader.ReadImmutableList<AutoId>();
+		Users						= reader.ReadImmutableList<AutoId>();
 
 		PublicationsCount			= reader.Read7BitEncodedInt();
 

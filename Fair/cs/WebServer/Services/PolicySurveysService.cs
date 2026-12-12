@@ -30,7 +30,7 @@ public class PolicySurveysService
 
 		IEnumerable<Survey> filteredSurveys = store.Surveys.Where(x => x.Options[0].Operation is not StoreModeratorRemoval);
 
-		return ToPerpetualSurveys(filteredSurveys, store.Publishers.Length);
+		return ToPerpetualSurveys(filteredSurveys, store.Publishers.Count);
 	}
 
 	public SurveyDetailsModel GetDetails([NotNull][NotEmpty] string storeId, [NotNull][NotEmpty] string surveyId)
@@ -56,7 +56,7 @@ public class PolicySurveysService
 			throw new EntityNotFoundException(nameof(Survey).ToLower(), surveyId);
 		}
 
-		return ToPerpetualSurvey<SurveyDetailsModel, SurveyOptionDetailsModel>(store.Publishers.Length, survey, (model, option) =>
+		return ToPerpetualSurvey<SurveyDetailsModel, SurveyOptionDetailsModel>(store.Publishers.Count, survey, (model, option) =>
 		{
 			model.YesVotes = option.Yes;
 		});

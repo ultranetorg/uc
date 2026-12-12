@@ -43,7 +43,7 @@ public class AuthorCreation : FairOperation
 		e.Owners				= [User.Id];
 		e.Title					= Title;
 		e.Space					= execution.Net.EntityLength;
-		e.Balances				= [];
+		e.Assets				= [];
 		e.VerifiedWebdomainRank = int.MaxValue;
 
 		execution.Prolong(User, e, Time.FromYears(Years), ref Error);		if(Error != null) return;

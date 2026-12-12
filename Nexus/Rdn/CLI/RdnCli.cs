@@ -38,7 +38,7 @@ public class RdnCli : McvCli
 		Commands.Add(typeof(NodeCommand));
 		Commands.Add(typeof(ReleaseCommand));
 		Commands.Add(typeof(ResourceCommand));
-		Commands.Add(typeof(SubnetCommand));
+		Commands.Add(typeof(RelatumCommand));
 		Commands.Add(typeof(UserCommand));
 	}
 }
