@@ -73,7 +73,7 @@ public class PublicationCreation : VotableOperation
 		p.AuthorRank		= a.VerifiedWebdomainRank;
 
 		r.Versions		= [..r.Versions[..^1], new ProductVersion {Id = v.Id, Fields = v.Fields, Refs = v.Refs + 1}];
-		r.Publications	= [..r.Publications, p.Id];
+		r.Publications	= r.Publications.Add(p.Id);
 
 		Store.PublicationsCount++;
 				
@@ -85,7 +85,7 @@ public class PublicationCreation : VotableOperation
 														PaymentLimits = [], 
 														SpacetimeLimit = Publisher.Unlimit
 													});
-			a.Stores = [..a.Stores, Store.Id];
+			a.Stores = a.Stores.Add(Store.Id);
 		}
 
 		Store.UnpublishedPublications = Store.UnpublishedPublications.Add(p.Id);

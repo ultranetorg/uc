@@ -46,8 +46,7 @@ public class StoreAuthorsRemoval : VotableOperation
 				return false;
 			}
 		}
-
-	
+			
 		error = null;
 		return true;
  	}

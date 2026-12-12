@@ -43,7 +43,7 @@ public class ProductCreation : FairOperation
 		p.Type = Type;
 		p.Author = a.Id;
 
-		a.Products = [..a.Products, p.Id];
+		a.Products = a.Products.Add(p.Id);
 
 		execution.DecreaseEnergyRating(a);
 		execution.Allocate(a, a, execution.Net.EntityLength, ref Error);

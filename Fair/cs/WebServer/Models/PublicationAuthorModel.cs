@@ -7,7 +7,7 @@ public class PublicationAuthorModel(Publication publication, Product product)
 
 	public AutoId? LogoId { get; init; }
 
-	public int PublicationsCount { get; init; } = product.Publications.Length;
+	public int PublicationsCount { get; init; } = product.Publications.Count;
 
 	public AutoId CategoryId { get; init; }
 	public string CategoryTitle { get; init; }

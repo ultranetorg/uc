@@ -40,7 +40,8 @@ public class PublicationPrioritization : FairOperation
 
 		r = execution.Products.Affect(r.Id);
 
-		r.Publications = [p.Id, ..r.Publications.Remove(p.Id)];
+		r.Publications = r.Publications.Remove(p.Id);
+		r.Publications = r.Publications.Insert(0, p.Id);
 
 		a = execution.Authors.Affect(a.Id);
 		execution.DecreaseEnergyRating(a);

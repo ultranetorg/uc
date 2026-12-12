@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text;
 
 namespace Uccs.Fair;
@@ -55,10 +56,10 @@ public class Author : IBinarySerializable, IEnergyHolder, IAssetHolder, ISpaceti
 	public AutoId[]					Owners { get; set; }
 	public AutoId					Avatar  { get; set; }
 	
-	public AutoId[]					Products { get; set; }
-	public AutoId[]					Stores { get; set; }
+	public ImmutableList<AutoId>	Products { get; set; }
+	public ImmutableList<AutoId>	Stores { get; set; }
 	public UriReference[]			References { get; set; }
-	public AutoId[]					Files  { get; set; }
+	public ImmutableList<AutoId>	Files  { get; set; }
 
 	public int						EnergyRating { get; set; }
 	public short					Expiration { get; set; }
@@ -166,10 +167,10 @@ public class Author : IBinarySerializable, IEnergyHolder, IAssetHolder, ISpaceti
 		Owners					= reader.ReadArray<AutoId>();
 		Avatar					= reader.ReadNullable<AutoId>();
 				
-		Products				= reader.ReadArray<AutoId>();
-		Stores					= reader.ReadArray<AutoId>();
+		Products				= reader.ReadImmutableList<AutoId>();
+		Stores					= reader.ReadImmutableList<AutoId>();
 		References				= reader.ReadArray<UriReference>();
-		Files					= reader.ReadArray<AutoId>();
+		Files					= reader.ReadImmutableList<AutoId>();
 
 		(this as IEnergyHolder).ReadEnergyHolder(reader);
 		(this as ISpacetimeHolder).ReadSpacetimeHolder(reader);

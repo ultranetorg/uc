@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Collections.Immutable;
+using System.Text;
 
 namespace Uccs.Fair;
 
@@ -364,19 +365,19 @@ public class ProductVersion  : IBinarySerializable
 
 public partial class Product : IBinarySerializable, ITableEntry<AutoId>
 {
-	public AutoId				Id { get; set; }
-	public AutoId				Author { get; set; }
-	public string				Name { get; set; }
-	public string				Title { get; set; }
-	public ProductType			Type { get; set; }
-	public ProductVersion[]		Versions { get; set; }
-	public Time					Updated { get; set; }
-	public AutoId[]				Publications { get; set; }
+	public AutoId					Id { get; set; }
+	public AutoId					Author { get; set; }
+	public string					Name { get; set; }
+	public string					Title { get; set; }
+	public ProductType				Type { get; set; }
+	public ProductVersion[]			Versions { get; set; }
+	public Time						Updated { get; set; }
+	public ImmutableList<AutoId>	Publications { get; set; }
 
-	public int					Length => Versions.Sum(i => i.Size); /// Data.Type.Length + Data.ContentType.Length  - not fully precise
+	public int						Length => Versions.Sum(i => i.Size); /// Data.Type.Length + Data.ContentType.Length  - not fully precise
 
-	public bool					Deleted { get; set; }
-	FairMcv						Mcv;
+	public bool						Deleted { get; set; }
+	FairMcv							Mcv;
 
 	public Product()
 	{
@@ -442,6 +443,6 @@ public partial class Product : IBinarySerializable, ITableEntry<AutoId>
 		Type			= reader.Read<ProductType>();
 		Updated			= reader.Read<Time>();
 		Versions		= reader.ReadArray<ProductVersion>();
-		Publications	= reader.ReadArray<AutoId>();
+		Publications	= reader.ReadImmutableList<AutoId>();
 	}
 }
