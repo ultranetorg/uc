@@ -171,7 +171,7 @@ public abstract class Mcv /// Mutual chain voting
 
 				if(i == 0)
 				{
- 					var t = new Transaction {Nonce = 0, Expiration = 0};
+ 					var t = new Transaction {Nonce = 0};
  					//t.Member = new(0, -1);
 					t.User = GodName;
 					t.AddOperation(Genesis);
@@ -376,7 +376,7 @@ public abstract class Mcv /// Mutual chain voting
 			return;
 		}
 		
-		if(vote.Transactions.Any(t => r.Senders.NearestBy(t.Signature).Generator != vote.Generator))
+		if(vote.Transactions.Any(t => r.Senders.NearestBy(GraphHash, t.User, t.Nonce).Generator != vote.Generator))
 		{	
 			vote.Status = VoteStatus.InvalidTransaction;
 			return;
@@ -545,12 +545,6 @@ public abstract class Mcv /// Mutual chain voting
 
 	public void Examine(Transaction transaction)
 	{
-		if(transaction.Expiration <= LastConfirmedRound.Id)
-		{	
-			transaction.Error = Operation.Expired;
-			return;
-		}
-
 		if(!transaction.Valid(this))
 		{	
 			transaction.Error = "Invalid data";

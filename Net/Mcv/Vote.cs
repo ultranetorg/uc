@@ -36,9 +36,6 @@ public class Vote : IBinarySerializable
 		{
 			foreach(var i in Transactions)
 			{
-				if(i.Expiration < RoundId)
-					return false;
-
 				if(!i.Valid(Mcv))
 					return false;
 			}
@@ -182,32 +179,27 @@ public class Vote : IBinarySerializable
 
 	public void Dump(Round round, Log log)
 	{
+		log.Report(this, $"RoundId {RoundId}");
+		log.Report(this, $"Signature {Signature.ToHex()}");
+		log.Report(this, $"Hash {Hashify().ToHex()}");
+		log.Report(this, $"RawPayload {RawPayload.ToHex()}");
+
 		foreach(var m in round.Senders)
-			log.ReportWarning(this, $"Member {m}");
+			log.Report(this, $"Sender {m}");
 
 		foreach(var t in Transactions)
 		{	
-			log.ReportWarning(this, $"----Transaction {t}" );
-			log.ReportWarning(this, $"----NearestBy {round.Senders.NearestBy(t.Signature).Generator}");
-			log.ReportWarning(this, $"----Signature {t.Signature.ToHex()}" );
-			log.ReportWarning(this, $"----Hash {t.Hashify(Mcv.Net).ToHex()}" );
-			//log.ReportWarning(this, $"----Zone {t.Net.Zone}");
-			//log.ReportWarning(this, $"----Net {t.Net.Address}");
-			//log.ReportWarning(this, $"----Member {t.Member}");
-			log.ReportWarning(this, $"----Nonce {t.Nonce}");
-			log.ReportWarning(this, $"----Expiration {t.Expiration}");
-			log.ReportWarning(this, $"----Tag {t.Tag?.ToHex()}");
-			log.ReportWarning(this, $"----User{t.User}");
-			//log.ReportWarning(this, $"----Sponsored {t.UserCreationRequest}");
+			log.Report(this, $"----Transaction {t}" );
+			log.Report(this, $"----NearestBy {round.Senders.NearestBy(round.Mcv.GraphHash, t.User, t.Nonce).Generator}");
+			log.Report(this, $"----Signature {t.Signature.ToHex()}" );
+			log.Report(this, $"----Hash {t.Hashify(Mcv.Net).ToHex()}" );
+			log.Report(this, $"----Nonce {t.Nonce}");
+			log.Report(this, $"----Tag {t.Tag?.ToHex()}");
+			log.Report(this, $"----User{t.User}");
 
 			foreach(var i in t.Operations)
-				log.ReportWarning(this, $"--------Operation {i}");
+				log.Report(this, $"--------Operation {i}");
 		}
-
-		log.ReportWarning(this, $"RoundId {RoundId}");
-		log.ReportWarning(this, $"Signature {Signature.ToHex()}");
-		log.ReportWarning(this, $"Hash {Hashify().ToHex()}");
-		log.ReportWarning(this, $"RawPayload {RawPayload.ToHex()}");
 	}
 
 }

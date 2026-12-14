@@ -93,7 +93,7 @@ public abstract class McvPeering : HomoPeering
 											}
 											
 											lock(CandidateTransactions)
-												CandidateTransactions.RemoveAll(t => t.Vote?.Round?.Id == r.Id || t.Expiration <= r.Id);
+												CandidateTransactions.RemoveAll(t => t.Vote?.Round?.Id == r.Id);
 										}
 									};
 
@@ -577,7 +577,7 @@ public abstract class McvPeering : HomoPeering
 						
 						CandidacyDeclarations.Add(gs.GeneratorId);
 					
-						Transact([Mcv.CreateCandidacyDeclaration(gs.BeneficiaryId)], gs.Generator, 0, null, s.Session, ActionOnResult.RetryUntilConfirmed, Flow);
+						Transact([Mcv.CreateCandidacyDeclaration(gs.BeneficiaryId)], gs.Generator, null, s.Session, ActionOnResult.RetryUntilConfirmed, Flow);
 					} 
 					else
 					{
@@ -642,18 +642,12 @@ public abstract class McvPeering : HomoPeering
 							if(v.Transactions.Sum(i => i.Operations.Length) + t.Operations.Length > pp.PerVoteOperationsMaximum)
 								return false;
 				
-							if(r.Id > t.Expiration)
-							{
-								CandidateTransactions.Remove(t);
-								return true;
-							}
-				
 							l += t.Length;
 							
 							if(l > Peer.PacketLengthMaximum)
 								return false;
 				
-							var nearest = r.Senders.NearestBy(t.Signature);
+							var nearest = r.Senders.NearestBy(Mcv.GraphHash, t.User, t.Nonce);
 				
 							if(nearest.Generator != gs.GeneratorId)
 							{
@@ -769,8 +763,8 @@ public abstract class McvPeering : HomoPeering
 					continue;
 				}
 
-			if(t.Pow != null && Cryptography.Hash([..Mcv.GraphHash, ..t.Pow]).Sum(i => BitOperations.PopCount(i)) < Net.PoWDifficulity)
-				continue;
+			//if(t.Pow != null && Cryptography.Hash([..Mcv.GraphHash, ..t.Pow]).Sum(i => BitOperations.PopCount(i)) < Net.PoWDifficulity)
+			//	continue;
 
 			if(t.Operations.Any(o => !ValidateIncoming(o)))
 			{	
@@ -814,7 +808,7 @@ public abstract class McvPeering : HomoPeering
 				{
 					var min = CandidateTransactions.MinBy(i => t.Operations.First().User.EnergyRating); /// find the one with the lowest bandwidth balance
 	
-					if(t.Operations.First().User.EnergyRating + t.Bonus > min.Operations.First().User.EnergyRating) /// if the new one is better, replace with the old one
+					if(t.Operations.First().User.EnergyRating > min.Operations.First().User.EnergyRating) /// if the new one is better, replace with the old one
 						CandidateTransactions.Remove(min);
 					else
 					{	
@@ -915,14 +909,8 @@ public abstract class McvPeering : HomoPeering
 					try
 					{
 						var pre = Call(new PretransactingPpc {User = t.User}, t.Flow);
-
-						/// TODO Maximion: use on node tx input processing side 
-						/// 
-						/// if(t.Bonus == 0 && pre.Bandwidth == 0)
-						///	t.CreatePow(Node);
 							
 						t.Nonce		 = pre.NextNonce;
-						t.Expiration = pre.LastConfirmedRound + Net.P * 2;
 						t.Signature  = VaultApi.Call(	new AuthorizeApc
 														{
 															Cryptography			= Net.Cryptography.Type,
@@ -935,7 +923,7 @@ public abstract class McvPeering : HomoPeering
 														t.Flow).Signature;
 
 
-						var m = members.NearestBy(t.Signature);
+						var m = members.NearestBy(pre.GraphHash, t.User, t.Nonce);
 
 						try
 						{
@@ -1132,7 +1120,7 @@ public abstract class McvPeering : HomoPeering
 		}
 	}
 
- 	public Transaction Transact(IEnumerable<Operation> operations, string user, long boost, byte[] tag, byte[] session, ActionOnResult aor, Flow flow)
+ 	public Transaction Transact(IEnumerable<Operation> operations, string user, byte[] tag, byte[] session, ActionOnResult aor, Flow flow)
  	{
 		if(operations.Count() > Net.OperationsPerTransactionMaximum)
 			throw new NodeException(NodeError.LimitExceeded);
@@ -1143,7 +1131,6 @@ public abstract class McvPeering : HomoPeering
 		var t = new Transaction()
 				{
 					User			= user,
-					Bonus			= boost,
 					Tag				= tag ?? Guid.NewGuid().ToByteArray(),
 					Session			= session ?? FindSession(user)?.Session,
 					Flow			= flow,

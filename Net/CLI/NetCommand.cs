@@ -33,7 +33,6 @@ public abstract class NetCommand : Command
 
 	public const string						AORKeyword = "aor";
 	public const string						ByKeyword = "by";
-	public const string						BoostKeyword = "boost";
 	
 	public const string						IdKeyword = "id";
 	public const string						NameKeyword = "name";
@@ -44,7 +43,7 @@ public abstract class NetCommand : Command
 	public AutoId							Id => AutoId.Parse(GetString(IdKeyword));
 	public string							Name => GetString(NameKeyword);
 	public string							Address => GetString(AddressKeyword);
-	public virtual string[]					TransactionKeywords => [AORKeyword, ByKeyword, BoostKeyword];
+	public virtual string[]					TransactionKeywords => [AORKeyword, ByKeyword];
 
 	public Argument							NameArgument(ArgumentType type, string entity) => new (NameKeyword, type, $"Name of the {entity}");
 	public Argument							AddressArgument(ArgumentType type, string entity) => new (AddressKeyword, type, $"Address of the {entity}");
@@ -122,13 +121,12 @@ public abstract class NetCommand : Command
 			WaitHandle.WaitAny([Flow.Cancellation.WaitHandle]);
 	}
 
-	public TransactionApe Transact(McvApiClient api, IEnumerable<Operation> operations, string user, long boost, ActionOnResult aor)
+	public TransactionApe Transact(McvApiClient api, IEnumerable<Operation> operations, string user, ActionOnResult aor)
 	{
 		var t = api.Call<TransactionApe>(new TransactApc
 										 {
 											Operations = operations,
 											User = user,
-											Boost = boost,
 											ActionOnResult = aor
 										 },
 										 Flow);

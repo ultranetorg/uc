@@ -178,7 +178,6 @@ public partial class TransferPanel : McvPanel
 														ToUser.Id,
 														new AssetAmount(a.Id.Text, BigInteger.Parse(Amount.Text)))], 
 									FromUser.Name, 
-									0,
 									null,
 									s.Session, 
 									ActionOnResult.RetryUntilConfirmed,
