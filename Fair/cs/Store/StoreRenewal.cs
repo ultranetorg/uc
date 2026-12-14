@@ -33,7 +33,7 @@ class StoreRenewal : FairOperation
 
 	public override void Execute(FairExecution execution)
 	{
-		if(!IsModerator(execution, StoreId, out var s, out Error))
+		if(!IsModerator(execution, StoreId, out var s, ref Error))
 			return;
 		
 		s = execution.Stores.Affect(StoreId);
@@ -44,6 +44,6 @@ class StoreRenewal : FairOperation
 			return;
 		}
 
-		execution.Prolong(s, s, Time.FromYears(Years));
+		execution.Prolong(s, s, Time.FromYears(Years), ref Error);
 	}
 }

@@ -38,7 +38,7 @@ public class DomainTransfer : RdnOperation
 			return;
 		}
 
-		if(!UserExists(execution, Owner, out var o, out Error))
+		if(!UserExists(execution, Owner, out var o, ref Error))
 			return;
 
 		if(DomainName.IsRoot(d.Name))
@@ -69,6 +69,6 @@ public class DomainTransfer : RdnOperation
 			d.Owner	= Owner;
 		}
 
-		execution.PayOperationEnergy(User);
+		execution.DecreaseEnergyRating(User);
 	}
 }

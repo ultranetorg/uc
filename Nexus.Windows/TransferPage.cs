@@ -171,7 +171,7 @@ public partial class TransferPage : Page
 																												new AssetBalanceIcca
 																												{
 																													Entity = e.Universal,
-																													Asset = (Asset.SelectedItem as Asset).Id
+																													Asset = (Asset.SelectedItem as Asset).Id.Bytes
 																												},
 																												f)
 																												.Balance.ToString();
@@ -218,7 +218,7 @@ public partial class TransferPage : Page
 										{
 											FromNet		= FromNet.Text,
 											FromEntity	= Nexus.IccpLcpServer.Call<AddressTextToUniversalIccr>(null, FromNet.Text, new AddressTextToUniversalIcca {Text = FromEntity.Text}, f).Universal,
-											Asset		= (Asset.SelectedItem as Asset).Id,
+											Asset		= (Asset.SelectedItem as Asset).Id.Bytes,
 											Amount		= BigInteger.Parse(Amount.Text),
 											ToNet		= ToNet.Text,
 											ToEntity	= Nexus.IccpLcpServer.Call<AddressTextToUniversalIccr>(null, ToNet.Text, new AddressTextToUniversalIcca {Text = ToEntity.Text}, f).Universal,

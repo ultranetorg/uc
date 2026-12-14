@@ -40,7 +40,7 @@ public class UserCommand : McvCommand
 		a.Execute = () =>	{
 								Flow.CancelAfter(Cli.Settings.PpcTimeout);
 
-								return new UserCreation {Owner = GetPublicKey(owner)};
+								return new UserCreation {Key = GetPublicKey(owner)};
 							};
 		return a;
 	}
@@ -62,29 +62,6 @@ public class UserCommand : McvCommand
 
 								return new UserKeyChange {Key = GetPublicKey(key)};
 							};
-		return a;
-	}
-
-	public CommandAction AllocateBandwidth_AB()
-	{
-		var a = new CommandAction(this, MethodBase.GetCurrentMethod());
-		
-		const string bandwidth = nameof(bandwidth);
-		const string months = nameof(months);
-
-		a.Description = "Allocates execution bandwidth";
-		a.Arguments =	[
-							new (bandwidth,	EC, "Amount of energy allocated per hour"),
-							new (months,	INT, "Number of months to allocate bandwidth for"),
-							ByArgument()
-						];
-
-		a.Execute = () =>	{
-								Flow.CancelAfter(Cli.Settings.TransactingTimeout);
-
-								return new UserBandwidthAllocation {Bandwidth = GetUInt16(bandwidth), Months = GetByte(months)};
-							};
-
 		return a;
 	}
 	

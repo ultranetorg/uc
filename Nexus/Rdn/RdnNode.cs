@@ -57,10 +57,10 @@ public class RdnNode : McvNode
 																		CurrentOutworlds.Remove(t);
 																	}
 																}
-																else if(t.Operation is FriendAttachment sa)
+																else if(t.Operation is RelatumAttachment sa)
 																{
 																	lock(Mcv.Lock)
-																		Mcv.OutworldResults.Add(new OutworldResult {User = t.User, Id = t.Id, Approved = Settings.ProposedFriendAttachments.Contains(sa.Name)});
+																		Mcv.OutworldResults.Add(new OutworldResult {User = t.User, Id = t.Id, Approved = Settings.ProposedRelatumAttachments.Contains(sa.Name)});
 																}
 															});
 										}
@@ -123,10 +123,7 @@ public class RdnNode : McvNode
 	{
 		new ResourceDownloadApc {Id = resource.Id}.Execute(this, null, null, flow);
 
-		LocalRelease l;
-
-		lock(ResourceHub.Lock)
-			l = ResourceHub.Find(resource.Data.Get<Urn>());
+		var	l = ResourceHub.Find(resource.Data.Get<Urn>());
 
 		do
 		{

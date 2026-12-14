@@ -20,9 +20,9 @@ public class PublicKey : IComparable, IComparable<PublicKey>, IEquatable<PublicK
 	public const int			Length = 32;
 	public virtual byte[]		Bytes { get; protected set; }
 	public string				Tag { get; protected set; }
+	public KeyFormat			Format { get; protected set; } = KeyFormat.Bech32t;
+	public Algorithm			Algorithm { get; protected set; } = Algorithm.Schnorr;
 	string						Text;
-	KeyFormat					Format = KeyFormat.Bech32t;
-	Algorithm	 				Algorithm = Algorithm.Schnorr;
 
 	public PublicKey()
 	{

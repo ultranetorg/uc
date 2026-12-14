@@ -67,10 +67,10 @@ public partial class AssetsPage : Page
 
 								foreach(var a in Nexus.IccpLcpServer.Call<HolderAssetsIccr>(null, net, new HolderAssetsIcca {Entity = e.Universal}, f).Assets)
 								{
-									var b = Nexus.IccpLcpServer.Call<AssetBalanceIccr>(null, net, new AssetBalanceIcca {Entity = e.Universal, Asset = a.Id}, f).Balance;
+									var b = Nexus.IccpLcpServer.Call<AssetBalanceIccr>(null, net, new AssetBalanceIcca {Entity = e.Universal, Asset = a.Id.Bytes}, f).Balance;
 			
 									var li = new ListViewItem(entity);
-									li.SubItems.Add(a.Name);
+									li.SubItems.Add(a.ToString());
 									li.SubItems.Add(a.Units);
 									li.SubItems.Add(b.ToString());
 								}

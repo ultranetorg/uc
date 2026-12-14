@@ -39,6 +39,6 @@ public class DomainRenaming :RdnOperation
 		d.Name = NewName;
 		a.Domain = d.Id;
 	
-		execution.PayOperationEnergy(User);
+		execution.DecreaseEnergyRating(User);
 	}
 }

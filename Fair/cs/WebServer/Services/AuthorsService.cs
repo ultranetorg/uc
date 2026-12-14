@@ -67,7 +67,7 @@ public class AuthorsService
 
 		return new TotalItemsResult<ProductAuthorModel>
 		{
-			TotalItems = author.Products.Length,
+			TotalItems = author.Products.Count,
 			Items = items,
 		};
 	}
@@ -84,9 +84,9 @@ public class AuthorsService
 			ProductAuthorModel model = new ProductAuthorModel(product)
 			{
 				Id = product.Id,
-				Title = PublicationUtils.GetLatestTitle(product),
+				Title = product.Title,
 				LogoId = PublicationUtils.GetLatestLogo(product),
-				PublicationsCount = product.Publications.Length
+				PublicationsCount = product.Publications.Count
 			};
 			items.Add(model);
 		}

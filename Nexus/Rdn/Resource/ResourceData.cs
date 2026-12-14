@@ -46,7 +46,6 @@ public class ResourceData : IBinarySerializable, IEquatable<ResourceData>
 	public Meaning		Meaning { get; set; }
 	public ContentType	Content { get; set; }
 	public byte[]		Value;
-	object				Object;
 	
  	public string Hex
  	{
@@ -146,28 +145,19 @@ public class ResourceData : IBinarySerializable, IEquatable<ResourceData>
 
 	public T Get<T>() where T : IBinarySerializable, new()
 	{
-		if(Object == null)
-		{
-			using var r = new Reader(Value, Rdn.Any.Constructor);
+		using var r = new Reader(Value, Rdn.Any.Constructor);
 	
-			Object = r.Read<T>();
-		}
-
-		return (T)Object;
+		return r.Read<T>();
 	}
 
 	public T GetVirtual<T>(Constructor constructor = null) where T : class, IBinarySerializable, ITypeCode
 	{
-		if(Object == null)
-		{
-			using var r = new Reader(Value, constructor ?? Rdn.Any.Constructor);
+		using var r = new Reader(Value, constructor ?? Rdn.Any.Constructor);
 
-			var o = r.Constructor.Construct(typeof(T), r.ReadUInt32()) as T;
-			o.Read(r);
-			Object = o;
-		}
+		var o = r.Constructor.Construct(typeof(T), r.ReadUInt32()) as T;
+		o.Read(r);
 
-		return (T)Object;
+		return o;
 	}
 
 	//public T Parse<T>()

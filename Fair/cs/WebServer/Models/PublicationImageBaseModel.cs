@@ -16,7 +16,7 @@ public class PublicationImageBaseModel
 
 	public PublicationImageBaseModel(Product product, AutoId? imageId)
 	{
-		Title = PublicationUtils.GetLatestTitle(product);
+		Title = product.Title;
 		ImageId = imageId;
 	}
 

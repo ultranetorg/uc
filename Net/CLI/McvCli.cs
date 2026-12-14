@@ -26,7 +26,7 @@ public abstract class McvCli : NetCli
 		Commands.Add(typeof(BatchCommand));
 		Commands.Add(typeof(LogCommand));
 		Commands.Add(typeof(UserCommand));
-		Commands.Add(typeof(UtilityCommand));
+		Commands.Add(typeof(AssetCommand));
 	}
 
 	public override void PostExecute(IEnumerable<Xon> args, Command command, object result, Flow flow)
@@ -49,7 +49,6 @@ public abstract class McvCli : NetCli
 				var t = c.Transact(	Api as McvApiClient, 
 									ops, 
 									c.GetString(NetCommand.ByKeyword), 
-									c.GetLong(NetCommand.BoostKeyword, 0), 
 									c.GetEnum(NetCommand.AORKeyword, ActionOnResult.CancelOnFailure));
 
 				c.Transacted?.Invoke();

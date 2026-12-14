@@ -17,7 +17,7 @@ public class McvIccpLcpConnection: IccpLcpConnection
 
 		if(Mcv != null)
 		{
-			Mcv.FriendTransferFormed += (e, f) =>	{
+			Mcv.RelatumTransferFormed += (e, f) =>	{
 											 			foreach(var i in node.Settings.Mcv.Memberships.Where(i => e.Round.Members.Any(j => j.Generator == i.GeneratorId)))
 											 			{
 															Task.Run(() =>	{
@@ -34,7 +34,7 @@ public class McvIccpLcpConnection: IccpLcpConnection
 	
 																					if(Bytes.Equal(f.LastOutgoingTransfer.Hash, rp.Result.Hash))
 																					{
-																						Mcv.FriendTransferResults.Add(rp.Result, f.Id.Text);
+																						Mcv.RelatumTransferResults.Add(rp.Result, f.Id.Text);
 																						break;
 																					}
 	
@@ -97,7 +97,7 @@ public class McvIccpLcpConnection: IccpLcpConnection
 	{
  		if(Peering.Synchronization == Synchronization.Synchronized)
  		{
-			var f = Mcv.Friends.Latest(args.Name)
+			var f = Mcv.Relatums.Latest(args.Name)
 					??
 					throw new IccpException(IccpError.NotFound);
 	
@@ -114,7 +114,7 @@ public class McvIccpLcpConnection: IccpLcpConnection
 
  		lock(Mcv.Lock)
  		{	
- 			var t = Mcv.FriendTransferRequests.Find(i => Bytes.Equal(i.Hash, args.Hash));
+ 			var t = Mcv.RelatumTransferRequests.Find(i => Bytes.Equal(i.Hash, args.Hash));
  
  			if(t != null)
  				return null;
@@ -131,13 +131,13 @@ public class McvIccpLcpConnection: IccpLcpConnection
  			/// TODO : Check signature
  			///
 
-			var f = Mcv.Friends.Latest(from);
+			var f = Mcv.Relatums.Latest(from);
 
 			if(Bytes.Equal(f.LastIncomingTransfer.Hash, rp.Transfer.Hash)) /// no new transfer
 				return null;
  
 			rp.Transfer.From = from;
- 			Node.Mcv.FriendTransferRequests.Add(rp.Transfer);
+ 			Node.Mcv.RelatumTransferRequests.Add(rp.Transfer);
  
  			return null;
  		}
@@ -148,7 +148,7 @@ public class McvIccpLcpConnection: IccpLcpConnection
 		RequireSynchronized();
 		RequireMembership();
 
-		var s = Node.Mcv.Friends.Latest(from)
+		var s = Node.Mcv.Relatums.Latest(from)
 				??
 				throw new IccpException(IccpError.NotFound);
 
@@ -160,7 +160,7 @@ public class McvIccpLcpConnection: IccpLcpConnection
 		RequireSynchronized();
 		RequireMembership();
 
-		var s = Node.Mcv.Friends.Latest(from)
+		var s = Node.Mcv.Relatums.Latest(from)
 				??
 				throw new IccpException(IccpError.NotFound);
 
@@ -257,58 +257,64 @@ public class McvIccpLcpConnection: IccpLcpConnection
 
 	public virtual Result AssetBalance(string from, AssetBalanceIcca args)
 	{
-		RequireSynchronized();
+		/// TODO Maximion
+		throw new NotImplementedException();
 
-		Read(args.Entity, out var c, out var n); 
-
-		if(!args.Asset.SequenceEqual(Asset.Energy(0, Node.Mcv.LastConfirmedRound.ConsensusTime.Years).Id) && 
-		   !args.Asset.SequenceEqual(Asset.Energy(1, (byte)(Node.Mcv.LastConfirmedRound.ConsensusTime.Years + 1)).Id) && 
-		   !args.Asset.SequenceEqual(Asset.Spacetime.Id))
-			throw new EntityException(EntityError.UnknownAsset);
-
-		ISpacetimeHolder sh;
-		IEnergyHolder eh;
-
-		Asset e, en;
-
-		GetHolder(c, n, out sh, out eh);
-
-		e = Asset.Energy(0, Node.Mcv.LastConfirmedRound.ConsensusTime.Years);
-		en = Asset.Energy(1, (byte)(Node.Mcv.LastConfirmedRound.ConsensusTime.Years + 1));
-
-		if(args.Asset.SequenceEqual(Asset.Spacetime.Id) && sh == null)
-			throw new EntityException(EntityError.NotHolder);
-
-		if(args.Asset.SequenceEqual(e.Id) && eh == null)
-			throw new EntityException(EntityError.NotHolder);
-
-		if(args.Asset.SequenceEqual(en.Id) && eh == null)
-			throw new EntityException(EntityError.NotHolder);
-
-		BigInteger b = 0;
-
-		if(args.Asset.SequenceEqual(Asset.Spacetime.Id))	b = sh.Spacetime; else
-		if(args.Asset.SequenceEqual(e.Id))					b = eh.Energy; else
-		if(args.Asset.SequenceEqual(en.Id))					b = eh.EnergyNext;
-			
-		return	new AssetBalanceIccr
-				{
-					Balance = b
-				};
+ 	///	RequireSynchronized();
+ 	///
+ 	///	Read(args.Entity, out var c, out var n); 
+ 	///
+ 	///	if(!args.Asset.SequenceEqual(Asset.Energy(0, Node.Mcv.LastConfirmedRound.ConsensusTime.Years).Id) && 
+ 	///	   !args.Asset.SequenceEqual(Asset.Energy(1, (byte)(Node.Mcv.LastConfirmedRound.ConsensusTime.Years + 1)).Id) && 
+ 	///	   !args.Asset.SequenceEqual(Asset.Spacetime.Id))
+ 	///		throw new EntityException(EntityError.UnknownAsset);
+ 	///
+ 	///	ISpacetimeHolder sh;
+ 	///	IEnergyHolder eh;
+ 	///
+ 	///	Asset e, en;
+ 	///
+ 	///	GetHolder(c, n, out sh, out eh);
+ 	///
+ 	///	e = Asset.Energy(0, Node.Mcv.LastConfirmedRound.ConsensusTime.Years);
+ 	///	en = Asset.Energy(1, (byte)(Node.Mcv.LastConfirmedRound.ConsensusTime.Years + 1));
+ 	///
+ 	///	if(args.Asset.SequenceEqual(Asset.Spacetime.Id) && sh == null)
+ 	///		throw new EntityException(EntityError.NotHolder);
+ 	///
+ 	///	if(args.Asset.SequenceEqual(e.Id) && eh == null)
+ 	///		throw new EntityException(EntityError.NotHolder);
+ 	///
+ 	///	if(args.Asset.SequenceEqual(en.Id) && eh == null)
+ 	///		throw new EntityException(EntityError.NotHolder);
+ 	///
+ 	///	BigInteger b = 0;
+ 	///
+ 	///	if(args.Asset.SequenceEqual(Asset.Spacetime.Id))	b = sh.Spacetime;// else
+ 	///	//if(args.Asset.SequenceEqual(e.Id))					b = eh.Energy; else
+ 	///	//if(args.Asset.SequenceEqual(en.Id))					b = eh.EnergyNext;
+ 	///		
+ 	///	return	new AssetBalanceIccr
+ 	///			{
+ 	///				Balance = b
+ 	///			};
 	}
 
 	public virtual Result HolderAssets(string from, HolderAssetsIcca args)
 	{
-		RequireSynchronized();
+		/// TODO Maximion
+		throw new NotImplementedException();
 
-		return	new HolderAssetsIccr 
-				{
-					Assets = [	
-								Asset.Spacetime,
-								Asset.Energy(0, Node.Mcv.LastConfirmedRound.ConsensusTime.Years),
-								Asset.Energy(1, (byte)(Node.Mcv.LastConfirmedRound.ConsensusTime.Years + 1))
-								]
-				};
+	///	RequireSynchronized();
+	///
+	///	return	new HolderAssetsIccr 
+	///			{
+	///				Assets = [	
+	///							Asset.Spacetime,
+	///							Asset.Energy(0, Node.Mcv.LastConfirmedRound.ConsensusTime.Years),
+	///							Asset.Energy(1, (byte)(Node.Mcv.LastConfirmedRound.ConsensusTime.Years + 1))
+	///						 ]
+	///			};
 	}
 
 //	public virtual Result HoldersByAccount(HoldersByAccountIcca args)

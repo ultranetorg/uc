@@ -1,4 +1,5 @@
 export * from "./useCloseFullscreen"
+export * from "./useCloseOnResize"
 export * from "./useCloseOnScrollOrResize"
 export * from "./useConfirmationModal"
 export * from "./useCreateProposal"

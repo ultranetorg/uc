@@ -33,9 +33,9 @@ public class PublicationCreation : VotableOperation
 		return o.Store == Store && o.Product == Product;
 	}
 	
-	 public override bool ValidateProposal(FairExecution execution, out string error)
+	 public override bool ValidateProposal(FairExecution execution, ref string error)
 	{
-		if(ProductExists(execution, Product, out var a, out var r, out error) == false)
+		if(ProductExists(execution, Product, out var a, out var r, ref error) == false)
 			return false;
 
 		if(r.Versions.Length == 0)
@@ -73,32 +73,32 @@ public class PublicationCreation : VotableOperation
 		p.AuthorRank		= a.VerifiedWebdomainRank;
 
 		r.Versions		= [..r.Versions[..^1], new ProductVersion {Id = v.Id, Fields = v.Fields, Refs = v.Refs + 1}];
-		r.Publications	= [..r.Publications, p.Id];
+		r.Publications	= r.Publications.Add(p.Id);
 
 		Store.PublicationsCount++;
 				
 		if(!Store.Publishers.Any(i => i.Author == r.Author))
 		{
-			Store.Publishers = [..Store.Publishers,	new Publisher
+			Store.Publishers = Store.Publishers.Add(new Publisher
 													{
 														Author = a.Id, 
-														EnergyLimit = Publisher.Unlimit, 
+														PaymentLimits = [], 
 														SpacetimeLimit = Publisher.Unlimit
-													}];
-			a.Stores = [..a.Stores, Store.Id];
+													});
+			a.Stores = a.Stores.Add(Store.Id);
 		}
 
-		Store.UnpublishedPublications = [..Store.UnpublishedPublications, p.Id];
+		Store.UnpublishedPublications = Store.UnpublishedPublications.Add(p.Id);
 
 		if(As == Role.Candidate || As == Role.Publisher)
 		{ 
 			p.Flags = PublicationFlags.RequestedByAuthor | PublicationFlags.ApprovedByAuthor;
-			execution.Allocate(a, a, execution.Net.EntityLength);
-			execution.PayOperationEnergy(a);
+			execution.Allocate(a, a, execution.Net.EntityLength, ref Error);		if(Error != null) return;
+			execution.DecreaseEnergyRating(a);
 		}
 		else
 		{	
-			execution.Allocate(Store, Store, execution.Net.EntityLength);
+			execution.Allocate(Store, Store, execution.Net.EntityLength, ref Error);
 		}
 	}
 }

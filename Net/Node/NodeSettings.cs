@@ -3,7 +3,7 @@
 public class PeeringSettings : Settings
 {
 	public Endpoint			Endpoint { get; set; }
-	public int				PermanentMin { get; set; } = 6;
+	public int				PermanentMin { get; set; } = 5;
 	public int				PermanentInboundMax { get; set; } = 128;
 	public int				InboundMax { get; set; } = 16 * 1024;
 	public bool				InitialRandomization { get; set; } = true;

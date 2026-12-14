@@ -84,7 +84,7 @@ export const Slider = memo(({ items }: SliderProps) => {
               type="button"
               onClick={() => swiper?.slideTo?.(idx)}
               className={twMerge(
-                "h-15 w-24 shrink-0 overflow-hidden rounded-md outline-hidden focus:outline-hidden focus-visible:outline-hidden",
+                "h-15 w-24 shrink-0 cursor-pointer overflow-hidden rounded-md outline-hidden focus:outline-hidden focus-visible:outline-hidden",
                 idx !== slideIndex && "opacity-60 hover:opacity-100",
               )}
             >

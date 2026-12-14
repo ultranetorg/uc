@@ -1,1 +1,1 @@
-export type VideoType = "video" | "youtube" | "vkVideo"
+export type VideoType = "video" | "youtube"

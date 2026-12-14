@@ -34,7 +34,7 @@ public class ModeratorSurveysService
 			.Skip(page * pageSize)
 			.Take(pageSize);
 
-		return ToPerpetualSurveys(moderatorSurveys, moderatorSurveys.Length, store.Publishers.Length);
+		return ToPerpetualSurveys(moderatorSurveys, moderatorSurveys.Length, store.Publishers.Count);
 	}
 
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]

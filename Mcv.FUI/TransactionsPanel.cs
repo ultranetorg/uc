@@ -72,7 +72,7 @@ public partial class TransactionsPanel : McvPanel
 					li.SubItems.Add(i.Status.ToString());
 					li.SubItems.Add(i.User);
 					li.SubItems.Add(i.Nonce.ToString());
-					li.SubItems.Add(i.Expiration.ToString());
+					li.SubItems.Add("");
 					li.SubItems.Add(i.Operations.Length.ToString());
 					li.SubItems.Add(i.Operations[0].ToString());
 					li.SubItems.Add(i.Error);

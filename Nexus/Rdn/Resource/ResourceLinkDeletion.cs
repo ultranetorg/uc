@@ -68,6 +68,6 @@ public class ResourceLinkDeletion : RdnOperation
 			}
 		}
 
-		execution.PayOperationEnergy(User);
+		execution.DecreaseEnergyRating(User);
 	}
 }

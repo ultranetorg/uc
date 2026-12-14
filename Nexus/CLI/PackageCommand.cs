@@ -14,7 +14,7 @@ public class PackageCommand : NexusCommand
 
 	public PackageCommand(NexusCli cli, List<Xon> args, Flow flow) : base(cli, args, flow)
 	{
-		Rapi = new RdnApiClient(Net.Api.ForNode(Rdn.Rdn.ByZone(Cli.Nexus.Settings.Zone), Cli.Nexus.Settings.Api.LocalIP));
+		Rapi = new RdnApiClient(Net.Api.ForNode(Rdn.Rdn.ByZone(Cli.Nexus.Settings.Zone), Cli.Nexus.Settings.Api.Local));
 	}
 
 	public PackageCommand()
@@ -166,7 +166,7 @@ public class PackageCommand : NexusCommand
 								
 								if(ops.Any())
 								{	
-									Transact(Rapi, ops, GetString(ByKeyword), GetLong(BoostKeyword, 0), GetEnum(NetCommand.AORKeyword, ActionOnResult.CancelOnFailure));
+									Transact(Rapi, ops, GetString(ByKeyword), GetEnum(NetCommand.AORKeyword, ActionOnResult.CancelOnFailure));
 																	
 									var r = Rapi.Ppc(new ResourceByAddressPpc(Address), Flow).Resource;
 									

@@ -61,8 +61,8 @@ public class DomainNameMigration : RdnOperation, IOutworldOperation
 												Expiration	= execution.Time + execution.Net.OutworldVerificationDurationLimit
 											 });
 	
-		execution.PayOperationEnergy(User);
-		execution.PayOutworldEnergy(User);
+		execution.DecreaseEnergyRating(User);
+		execution.DecreaseEnergyRating(User, execution.Net.MigrationEnergyCost);
 	}
 
 	public void SuccessExecute(Execution execution, OutworldTransaction task)

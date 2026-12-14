@@ -1,6 +1,6 @@
 ﻿namespace Uccs.Net;
 
-public abstract class EntityId : IBinarySerializable, IEquatable<EntityId>, IComparable<EntityId>//, ITableKey
+public abstract class EntityId : IBinarySerializable, IEquatable<EntityId>, IComparable<EntityId>, ITypeCode
 {
 	public abstract int				Bucket { get; }
 

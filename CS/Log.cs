@@ -194,58 +194,55 @@ public class Log
 		Report(sender, null, Severity.Error, t.ToArray());
 	}
 
+	readonly string[] Tabs = Enumerable.Range(0, 8).Select(i => new string(' ', i * 3)).ToArray();
+
 	public void Dump(object o, Type type = null)
 	{
+	
 		void dump(string name, object value, int tab)
 		{
 			if(value is null)
 			{
-				Report(new string(' ', tab * 3) + name + " :");
+				Report($"{Tabs[tab]}{name} :");
 			}
 			else if(value is ICollection e)
 			{
 				if(value is int[])
 				{
-					Report(new string(' ', tab * 3) + $"{name} : [{string.Join(", ", value as int[])}]");
+					Report($"{Tabs[tab]}{name} : [{string.Join(", ", value as int[])}]");
 				}
 				else if(value is byte[])
 				{
-					Report(new string(' ', tab * 3) + $"{name} : {(value as byte[]).ToHex()}");
+					Report($"{Tabs[tab]}{name} : {(value as byte[]).ToHex()}");
 				}
 				else if(value is IEnumerable<string> ||
 						value is IEnumerable<IPAddress>)
 				{
-					Report(new string(' ', tab * 3) + $"{name} : [{string.Join(", ", value as IEnumerable<object>)}]");
+					Report($"{Tabs[tab]}{name} : [{string.Join(", ", value as IEnumerable<object>)}]");
 				}
 				else if(TypesForExpanding.Contains(value.GetType()))
 				{
-					Report(new string(' ', tab * 3) + $"{name} :");
+					Report($"{Tabs[tab]}{name} :");
 
 					foreach(var i in value as IEnumerable)
-					{
 						dump(null, i, tab+1);
-					}
 				}
 				else
-					Report(new string(' ', tab * 3) + $"{name} : {{{e.Count}}}");
+					Report($"{Tabs[tab]}{name} : {{{e.Count}}}");
 			}
 			else if(TypesForExpanding.Contains(value.GetType()))
 			{
-				Report(new string(' ', tab * 3) + $"{name}");
+				Report($"{Tabs[tab]}{name}");
 
 				foreach(var i in value.GetType().GetProperties().Where(i => i.CanRead && i.CanWrite && i.SetMethod.IsPublic))
-				{
 					dump(i.Name, i.GetValue(value), tab + 1);
-				}
 			}
 			else
-				Report(new string(' ', tab * 3) + $"{(name == null ? null : (name + " : " ))}{value}");
+				Report($"{Tabs[tab]}{(name == null ? null : (name + " : " ))}{value}");
 		}
 
 		foreach(var i in o.GetType().GetProperties().Where(i => i.CanRead && i.CanWrite && i.SetMethod.IsPublic && (type == null || i.DeclaringType == type)))
-		{
 			dump(i.Name, i.GetValue(o), 0);
-		}
 	}
 
 	public void Dump<R>(IEnumerable<R> items, string[] columns, IEnumerable<Func<R, object>> gets, int tab = 0)

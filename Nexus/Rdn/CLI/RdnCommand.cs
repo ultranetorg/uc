@@ -67,7 +67,7 @@ public abstract class RdnCommand : McvCommand
 
 	protected ResourceData GetData()
 	{
-		var d = One("data");
+		var d = Find("data");
 			
 		if(d != null)
 		{
@@ -98,19 +98,17 @@ public abstract class RdnCommand : McvCommand
 					case Meaning.Ampp_Council :
 						return new ResourceData(m,	new Consil
 													{
-														Analyzers					= d.Get<string>("analyzers").Split(',').Select(PublicKey.Parse).ToArray(),  
-														SizeEnergyFeeMinimum		= d.Get<long>("sefm"),
-														ResultEnergyFeeMinimum		= d.Get<long>("refm"),
-														ResultSpacetimeFeeMinimum	= d.Get<long>("rstfm")
+														Analyzers			= d.Get<string>("analyzers").Split(',').Select(PublicKey.Parse).ToArray(),  
+														PerByteFeeMinimum	= d.Get<long>("pbfmin"),
+														ResultFeeMinimum	= d.Get<long>("rfmin"),
 													});
 					
 					case Meaning.Ampp_Analysis :
 						return new ResourceData(m,	new Analysis
 													{
-														Release			= Urn.Parse(d.Get<string>("release")), 
-														EnergyReward	= d.Get<long>("ereward"),
-														SpacetimeReward	= d.Get<long>("streward"),
-														Consil			= GetResourceId(d.Get<string>("consil"))
+														Release		= Urn.Parse(d.Get<string>("release")), 
+														Reward		= d.One("reward").Parse(AssetAmount.Parse),
+														Consil		= GetResourceId(d.Get<string>("consil"))
 													});
 					
 					case Meaning.Dns_Record :

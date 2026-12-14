@@ -36,7 +36,7 @@ public class PublishersService
 
 			Author author = mcv.Authors.Latest(publisher.Author);
 			var model = new PublisherModel(author, publisher);
-			return new TotalItemsResult<PublisherModel> {Items = [model], TotalItems = store.Publishers.Length};
+			return new TotalItemsResult<PublisherModel> {Items = [model], TotalItems = store.Publishers.Count};
 		}
 
 		return LoadPublishers(store.Publishers, page, pageSize, search, cancellationToken);

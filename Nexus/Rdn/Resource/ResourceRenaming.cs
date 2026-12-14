@@ -43,6 +43,6 @@ public class ResourceRenaming : RdnOperation
 	
 		execution.ResourceNames.Register(d.Name, NewName, r.Id);
 
-		execution.PayOperationEnergy(User);
+		execution.DecreaseEnergyRating(User);
 	}
 }

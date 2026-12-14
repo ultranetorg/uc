@@ -135,8 +135,8 @@ public partial class WalletsPage : Page
 
 			if(f.ShowDialog(this) == DialogResult.OK)
 			{
-				var acc = SecretKey.Create();
-				var w = Nexus.Vault.AddWallet(f.WalletName, new OrderedDictionary<SecretKey, string> {{acc, sender == null ? "YourFirstKey" : null}}, f.Password);
+				var acc = Secp256k1Key.Create();
+				var w = Nexus.Vault.AddWallet(f.WalletName, new OrderedDictionary<Secp256k1Key, string> {{acc, sender == null ? "YourFirstKey" : null}}, f.Password);
 
 				LoadWallets();
 			}

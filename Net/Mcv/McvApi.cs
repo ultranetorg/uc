@@ -282,7 +282,6 @@ public class TransactApc : McvApc
 	public string					User { get; set; }
 	public byte[]					Tag { get; set; } /// optional
 	public byte[]					Session { get; set; }
-	public long						Boost { get; set; } /// optional
 	public ActionOnResult			ActionOnResult { get; set; } = ActionOnResult.CancelOnFailure; /// optional
 
 	public override object Execute(McvNode node, HttpListenerRequest request, HttpListenerResponse response, Flow flow)
@@ -290,7 +289,7 @@ public class TransactApc : McvApc
 		if(!Operations.Any())
 			throw new ApiCallException("No operations");
 
-		var t = node.Peering.Transact(Operations, User, Boost, Tag, Session, ActionOnResult, flow);
+		var t = node.Peering.Transact(Operations, User, Tag, Session, ActionOnResult, flow);
 	
 		return new TransactionApe(t);
 	}
@@ -339,15 +338,11 @@ public class EstimateOperationApc : McvApc
 
 public class TransactionApe
 {
-	//public TransactionId			Id { get; set; }
 	public int						Nonce { get; set; }
-		
-	//public AutoId					Member { get; set; }
-	public int						Expiration { get; set; }
+	
 	public byte[]					Tag { get; set; }
 	public byte[]					Signature { get; set; }
 	
-	public PublicKey				Signer { get; set; }
 	public TransactionStatus		Status { get; set; }
 	public string					Error { get; set; }
 	public Endpoint					MemberEndpoint { get; set; }
@@ -363,18 +358,16 @@ public class TransactionApe
 	public TransactionApe(Transaction transaction)
 	{
 		Nonce				= transaction.Nonce;
-		Operations			= transaction.Operations;
 		   
-		//Member				= transaction.Member;
-		Expiration			= transaction.Expiration;
 		Tag					= transaction.Tag;
 		Signature			= transaction.Signature;
 		   
-		MemberEndpoint		= (transaction.Peer as Peer)?.EP;
 		Status				= transaction.Status;
 		Error				= transaction.Error;
+		MemberEndpoint		= (transaction.Peer as Peer)?.EP;
 		__ExpectedStatus	= transaction.ActionOnResult;
 
+		Operations			= transaction.Operations;
 		Log					= [..transaction.Flow.Log.Messages];
 	}
 }

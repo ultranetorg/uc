@@ -5,7 +5,7 @@ import { twMerge } from "tailwind-merge"
 
 import avatarFallback from "assets/fallback/user-avatar-2xl.png"
 import { ImageFallback, LinkFullscreen, RatingBar } from "ui/components"
-import { formatDate, routes } from "utils"
+import { formatDateInSecs, routes } from "utils"
 
 const NAME_CLASSNAME = "text-2sm font-semibold leading-4.5"
 const TEXT_CLASSNAME = "text-2sm leading-5"
@@ -68,7 +68,7 @@ export const Comment = memo((props: CommentProps) => {
               )}
               {menu}
             </div>
-            <span className={DATE_CLASSNAME}>{formatDate(created)}</span>
+            <span className={DATE_CLASSNAME}>{formatDateInSecs(created)}</span>
           </div>
         </div>
         {rating && <RatingBar value={rating} />}
@@ -93,7 +93,7 @@ export const Comment = memo((props: CommentProps) => {
               </>
             )}
           </div>
-          <span className={DATE_CLASSNAME}>{formatDate(created)}</span>
+          <span className={DATE_CLASSNAME}>{formatDateInSecs(created)}</span>
         </div>
       </div>
       {rating && <RatingBar value={rating} />}

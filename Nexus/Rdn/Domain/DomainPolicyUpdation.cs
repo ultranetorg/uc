@@ -61,6 +61,6 @@ public class DomainPolicyUpdation : RdnOperation
 			return;
 		}
 
-		execution.PayOperationEnergy(User);
+		execution.DecreaseEnergyRating(User);
 	}
 }

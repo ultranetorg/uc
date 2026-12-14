@@ -65,7 +65,7 @@ public class UserCommand : Net.UserCommand
 				
 								var rp = Ppc(new UserStoresPpc(Id));
 
-								Flow.Log.Dump(rp.Stores.Select(i => Ppc(new StorePpc(i)).Store), ["Id", "Title", "Owners", "Root Categories"], [i => i.Id, i => i.Title, i => i.Moderators[0] + (i.Moderators.Length > 1 ? $",  {{{i.Moderators.Length-1}}} more" : null), i => i.Categories?.Length]);
+								Flow.Log.Dump(rp.Stores.Select(i => Ppc(new StorePpc(i)).Store), ["Id", "Title", "Owners", "Root Categories"], [i => i.Id, i => i.Title, i => i.Moderators[0] + (i.Moderators.Count > 1 ? $",  {{{i.Moderators.Count -1}}} more" : null), i => i.Categories?.Count]);
 					
 								return rp.Stores;
 							};

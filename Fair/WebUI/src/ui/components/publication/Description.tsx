@@ -2,7 +2,9 @@ import { useMemo, useState } from "react"
 
 import { DropdownTertiary, ShowMoreButton } from "ui/components"
 import { Description as DescriptionType } from "types"
-import { formatLanguage } from "utils"
+import { formatLanguageByCode } from "utils"
+
+const COLLAPSED_TEXT_LENGTH = 80
 
 export type DescriptionProps = {
   descriptions: DescriptionType[]
@@ -21,13 +23,13 @@ export const Description = ({ descriptions, descriptionLabel, showMoreLabel, sho
     [descriptions, selectedLanguage],
   )
 
-  const isLong = currentText.length > 400
+  const isLong = currentText.length > COLLAPSED_TEXT_LENGTH
   const displayedText = useMemo(
-    () => (isLong && !expanded ? `${currentText.slice(0, 320)}...` : currentText),
+    () => (isLong && !expanded ? `${currentText.slice(0, COLLAPSED_TEXT_LENGTH)}...` : currentText),
     [currentText, isLong, expanded],
   )
 
-  const languageItems = descriptions?.map(d => ({ value: d.language, label: formatLanguage(d.language)! })) ?? []
+  const languageItems = descriptions?.map(d => ({ value: d.language, label: formatLanguageByCode(d.language)! })) ?? []
 
   return (
     <div className="divide-y divide-gray-300 rounded-lg border border-gray-300 bg-gray-100">

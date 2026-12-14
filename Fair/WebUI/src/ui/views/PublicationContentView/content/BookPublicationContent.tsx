@@ -2,18 +2,24 @@ import { memo, useMemo } from "react"
 import { twMerge } from "tailwind-merge"
 
 import { SvgStarXxs } from "assets"
+import { FieldValue } from "types"
 import { LinkFullscreen } from "ui/components"
 import { AuthorImageTitle } from "ui/components/publication/SoftwareInfo/components"
 import { ReviewsList } from "ui/components/specific"
-import { buildFileUrl, formatAverageRating, formatDate, routes } from "utils"
+import { buildFileUrl, formatAverageRating, formatDateInSecs, getDescriptions, routes } from "utils"
 
 import { ContentProps } from "../types"
 
-import { buildBookFields, getMaxDescription } from "./utils"
+import { buildBookFields } from "./utils"
 
 const LABEL_CLASSNAME = "w-28 shrink-0 text-2xs font-medium leading-4 sm:w-40"
 const VALUE_CLASSNAME = "min-w-0 truncate text-2sm leading-5"
 const LONG_VALUE_CLASSNAME = "line-clamp-3 text-2sm leading-5"
+
+const getAboutText = (fields: FieldValue[] | undefined): string | undefined => {
+  const descriptions = getDescriptions(fields ?? [], "description-maximal")
+  return (descriptions.find(x => x.language === "EN") ?? descriptions[0])?.text
+}
 
 export const BookPublicationContent = memo(
   ({
@@ -36,11 +42,11 @@ export const BookPublicationContent = memo(
       return buildFileUrl(bookFields.coverId)
     }, [bookFields.coverId])
 
-    const aboutText = useMemo(() => bookFields.about ?? getMaxDescription(fields), [bookFields.about, fields])
+    const aboutText = useMemo(() => bookFields.about ?? getAboutText(fields), [bookFields.about, fields])
 
     const publishedAt = useMemo(() => {
       if (bookFields.publicationDate) return bookFields.publicationDate
-      return formatDate(productOrPublication.updated)
+      return formatDateInSecs(productOrPublication.updated)
     }, [bookFields.publicationDate, productOrPublication.updated])
 
     const authorName = bookFields.author ?? productOrPublication.authorTitle

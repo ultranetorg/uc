@@ -60,6 +60,9 @@ public class ResourceHub
 
 	public LocalRelease Add(Urn address)
 	{
+		if(!Monitor.IsEntered(Lock))
+			Debugger.Break();
+
 		if(Releases.Any(i => i.Address == address))
 			throw new ResourceException(ResourceError.AlreadyExists);
 
@@ -72,6 +75,9 @@ public class ResourceHub
 
 	public LocalRelease Add(Dictionary<object, string> files)
 	{
+		if(!Monitor.IsEntered(Lock))
+			Debugger.Break();
+
 		var r = new LocalRelease(this, files);
 
 		if(Releases.Any(i => i.Address == r.Address))
@@ -84,26 +90,32 @@ public class ResourceHub
 
 	public LocalRelease Find(Urn address)
 	{
-		var r = Releases.Find(i => i.Address == address);
-
-		if(r != null)
-			return r;
-
-		var d = Node.Database.Get(address.Raw, ReleaseFamily);
-
-		if(d != null)
+		lock(Lock)
 		{
-			r = new LocalRelease(this, address);
-			Releases.Add(r);
-			return r;
+			var r = Releases.Find(i => i.Address == address);
+	
+			if(r != null)
+				return r;
+	
+			var d = Node.Database.Get(address.Raw, ReleaseFamily);
+	
+			if(d != null)
+			{
+				r = new LocalRelease(this, address);
+				Releases.Add(r);
+				return r;
+			}
+	
+			return null;
 		}
-
-		return null;
 	}
 
 	public CachedResource Get(AutoId id)
 	{
-		var c = Resources.Find(i => i.Id == id);
+		CachedResource c;
+
+		lock(Lock)
+			c = Resources.Find(i => i.Id == id);
 
 		if(c != null)
 		{	
@@ -130,7 +142,8 @@ public class ResourceHub
 					Updated = DateTime.UtcNow
 				};
 
-			Resources.Add(c);
+			lock(Lock)
+				Resources.Add(c);
 		}
 
 		return c;
@@ -138,7 +151,10 @@ public class ResourceHub
 
 	public CachedResource Get(Ura address)
 	{
-		var c = Resources.Find(i => i.Address == address);
+		CachedResource c;
+
+		lock(Lock)
+			c = Resources.Find(i => i.Address == address);
 
 		if(c != null)
 		{	
@@ -165,7 +181,8 @@ public class ResourceHub
 					Updated = DateTime.UtcNow
 				};
 
-			Resources.Add(c);
+			lock(Lock)
+				Resources.Add(c);
 		}
 
 		return c;

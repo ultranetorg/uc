@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react"
 import { SvgChevronLeftSm, SvgChevronRightSm } from "assets"
 import { getVideoType } from "utils"
 import { VideoType } from "types"
-import { VideoViewYouTube, VideoViewVk, VideoViewPlain } from "ui/components"
+import { VideoViewYouTube, VideoViewPlain } from "ui/components"
 import { IPublicationDescription } from "../types"
 import { PublicationViewDescription } from "./PublicationViewDescription"
 
@@ -49,8 +49,6 @@ const VideoContent = ({
       return <VideoViewPlain url={src} className={className} controls={controls} posterUrl={poster} muted={muted} />
     case "youtube":
       return <VideoViewYouTube url={src} className={className} />
-    case "vkVideo":
-      return <VideoViewVk url={src} className={className} />
   }
 }
 
@@ -153,7 +151,7 @@ export const PublicationViewArts: React.FC<PublicationViewArtsProps> = ({ items 
             <>
               <button
                 onClick={() => setActiveIndex(i => Math.max(0, i - 1))}
-                className="absolute left-2 top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full px-3 hover:bg-white/10"
+                className="absolute top-1/2 left-2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full px-3 hover:bg-white/10"
                 aria-label="Previous media"
               >
                 <SvgChevronLeftSm className="stroke-white" />
@@ -161,7 +159,7 @@ export const PublicationViewArts: React.FC<PublicationViewArtsProps> = ({ items 
 
               <button
                 onClick={() => setActiveIndex(i => Math.min(normalized.length - 1, i + 1))}
-                className="absolute right-2 top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full px-3 hover:bg-white/10"
+                className="absolute top-1/2 right-2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full px-3 hover:bg-white/10"
                 aria-label="Next media"
               >
                 <SvgChevronRightSm className="stroke-white" />

@@ -30,7 +30,7 @@ public class FavoriteStoreChange : FairOperation
 
 	public override void Execute(FairExecution execution)
 	{
-		if(!CanAccessUser(execution, User.Id, out var a, out Error))
+		if(!CanAccessUser(execution, User.Id, out var a, ref Error))
 			return;
 
 		if(Action)
@@ -48,6 +48,6 @@ public class FavoriteStoreChange : FairOperation
 			User.FavoriteStores = User.FavoriteStores.Remove(Store);
 		}
 
-		execution.PayOperationEnergy(User);
+		execution.DecreaseEnergyRating(User);
 	}
 }

@@ -36,7 +36,7 @@ public class RdnNodeSettings : McvNodeSettings
 	public List<PublicKey>		ProposedFundJoiners = new();
 	public List<PublicKey>		ProposedFundLeavers = new();
 
-	public List<string>			ProposedFriendAttachments { get; set; } = [];
+	public List<string>			ProposedRelatumAttachments { get; set; } = [];
 
 	public SeedSettings			Seed { get; set; }
 	public SeedHubSettings		SeedHub { get; set; } = new ();
@@ -75,7 +75,7 @@ public class RdnNodeSettings : McvNodeSettings
 	public void SetDefaults(NexusSettings settings)
 	{
 		Peering		= new () {Endpoint = new (settings.Host, Rdn.ByZone(settings.Zone).PpiPort)};
-		Api			= new () {LocalIP = settings.Host};
+		Api			= new () {Local = settings.Host};
 		Seed		= new();
 	}
 }

@@ -34,7 +34,7 @@ public class FileCommand : FairCommand
 
 								return	new FileCreation
 										{
-											Owner = EntityAddress.Parse<FairTable>(GetString(owner)), 
+											Owner = EntityAddress.Parse(Cli.Net, GetString(owner)), 
 											Data = System.IO.File.ReadAllBytes(GetString(path)),
 											Mime = GetEnum<FairMime>(mime, FairMime.None)
 										};

@@ -30,7 +30,7 @@ public class UserUnregistration : VotableOperation
 		return other is UserUnregistration o && o.User == User;
 	}
 
-	public override bool ValidateProposal(FairExecution execution, out string error)
+	public override bool ValidateProposal(FairExecution execution, ref string error)
 	{
 		if(!Store.Users.Contains(User))
 		{
@@ -38,7 +38,6 @@ public class UserUnregistration : VotableOperation
 			return false;
 		}
 
-		error = null;
 		return true;
 	}
 

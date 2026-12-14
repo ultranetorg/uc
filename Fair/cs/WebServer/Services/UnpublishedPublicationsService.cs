@@ -27,7 +27,7 @@ public class UnpublishedPublicationsService
 		{
 			throw new EntityNotFoundException(nameof(Store).ToLower(), storeId);
 		}
-		if(store.UnpublishedPublications.Length == 0)
+		if(store.UnpublishedPublications.Count == 0)
 		{
 			return TotalItemsResult<UnpublishedPublicationModel>.Empty;
 		}
@@ -39,7 +39,7 @@ public class UnpublishedPublicationsService
 		return new TotalItemsResult<UnpublishedPublicationModel>
 		{
 			Items = result,
-			TotalItems = store.UnpublishedPublications.Length
+			TotalItems = store.UnpublishedPublications.Count
 		};
 	}
 
@@ -68,7 +68,7 @@ public class UnpublishedPublicationsService
 			{
 				Id = publication.Id,
 				Type = product.Type,
-				Title = PublicationUtils.GetLatestTitle(product),
+				Title = product.Title,
 				LogoId = PublicationUtils.GetLatestLogo(product),
 				Updated = product.Updated,
 				AuthorId = author.Id,

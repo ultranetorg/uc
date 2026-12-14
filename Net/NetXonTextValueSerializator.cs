@@ -9,7 +9,7 @@ public class NetXonTextValueSerializator : XonTextValueSerializator
 		if(val == null)
 			return null;
 
-		if(val is SecretKey k)
+		if(val is Secp256k1Key k)
 			return k.Secret.ToHex();
 
 		if(	val is PublicKey ||
@@ -26,7 +26,7 @@ public class NetXonTextValueSerializator : XonTextValueSerializator
 	{
 		var v = value as string;
 
-		if(type == typeof(SecretKey))			return new SecretKey(v.FromHex());
+		if(type == typeof(Secp256k1Key))			return new Secp256k1Key(v.FromHex());
 		if(type == typeof(PublicKey))		return PublicKey.Parse(v);
 		if(type == typeof(Time))				return Time.Parse(v);
 		if(type == typeof(Unit))				return Unit.Parse(v);

@@ -35,14 +35,15 @@ public class PublicationPrioritization : FairOperation
 
 	public override void Execute(FairExecution execution)
 	{
-		if(!CanAccessPublication(execution, Publication, out var p, out var a, out var r,  out Error))
+		if(!CanAccessPublication(execution, Publication, out var p, out var a, out var r,  ref Error))
 			return;
 
 		r = execution.Products.Affect(r.Id);
 
-		r.Publications = [p.Id, ..r.Publications.Remove(p.Id)];
+		r.Publications = r.Publications.Remove(p.Id);
+		r.Publications = r.Publications.Insert(0, p.Id);
 
 		a = execution.Authors.Affect(a.Id);
-		execution.PayOperationEnergy(a);
+		execution.DecreaseEnergyRating(a);
 	}
 }

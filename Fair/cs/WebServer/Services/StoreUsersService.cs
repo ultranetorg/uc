@@ -30,12 +30,12 @@ public class StoreUsersService
 		}
 
 		IEnumerable<AutoId> paged = store.Users.Skip(page * pageSize).Take(pageSize);
-		IEnumerable<UserModel> items = store.Users.Length > 0 ? LoadUsers(paged, cancellationToken) : [];
+		IEnumerable<UserModel> items = store.Users.Count > 0 ? LoadUsers(paged, cancellationToken) : [];
 
 		return new TotalItemsResult<UserModel>
 		{
 			Items = items,
-			TotalItems = store.Users.Length
+			TotalItems = store.Users.Count
 		};
 	}
 

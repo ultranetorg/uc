@@ -28,7 +28,7 @@ public class StoreModeratorAddition : VotableOperation
 		return false;
 	}
 
- 	 public override bool ValidateProposal(FairExecution execution, out string error)
+ 	public override bool ValidateProposal(FairExecution execution, ref string error)
  	{
 		foreach(var i in Candidates)
 		{
@@ -38,11 +38,10 @@ public class StoreModeratorAddition : VotableOperation
 				return false;
 			}
 
-			if(!UserExists(execution, i, out _, out error))
+			if(!UserExists(execution, i, out _, ref error))
 				return false;
 		}
 	
-		error = null;
 		return true;
  	}
 
@@ -50,7 +49,7 @@ public class StoreModeratorAddition : VotableOperation
 	{
  		var s = Store;
  
- 		s.Moderators = [..s.Moderators, ..Candidates.Select(i => new Moderator {User = i})];
+ 		s.Moderators = s.Moderators.AddRange(Candidates.Select(i => new Moderator {User = i}));
 
 		s.Surveys = s.Surveys.AddRange(Candidates.Select(i =>	{
  																	var z = new Survey();

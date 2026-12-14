@@ -25,7 +25,7 @@ public class CategoriesService
 		{
 			throw new EntityNotFoundException(nameof(Store).ToLower(), storeId);
 		}
-		if (store.Categories.Length == 0)
+		if (store.Categories.Count == 0)
 		{
 			return [];
 		}
@@ -87,7 +87,7 @@ public class CategoriesService
 		return Tuple.Create(productType, path.AsEnumerable());
 	}
 
-	IEnumerable<CategoryBaseModel> LoadCategories(AutoId[] categoriesIds)
+	IEnumerable<CategoryBaseModel> LoadCategories(IList<AutoId> categoriesIds)
 	{
 		return categoriesIds.Select(id =>
 		{
@@ -113,18 +113,18 @@ public class CategoriesService
 			throw new EntityNotFoundException(nameof(Store).ToLower(), storeId);
 		}
 
-		if (store.Categories.Length == 0)
+		if (store.Categories.Count == 0)
 		{
 			return [];
 		}
 
-		List<CategoryParentBaseModel> result = new List<CategoryParentBaseModel>(store.Categories.Length);
+		List<CategoryParentBaseModel> result = new List<CategoryParentBaseModel>(store.Categories.Count);
 		LoadCategoriesRecursively(store.Categories, depth, ref result, cancellationToken);
 
 		return result;
 	}
 
-	void LoadCategoriesRecursively(AutoId[] categories, int? currentDepth, ref List<CategoryParentBaseModel> result, CancellationToken cancellationToken)
+	void LoadCategoriesRecursively(IList<AutoId> categories, int? currentDepth, ref List<CategoryParentBaseModel> result, CancellationToken cancellationToken)
 	{
 		if(cancellationToken.IsCancellationRequested)
 			return;

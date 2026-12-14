@@ -29,8 +29,9 @@ public interface IBinarySerializable
 		using var s = new MemoryStream();
 		var w = new Writer(s, constructor);
 					
-		if(this is ITypeCode c)
-			w.Write(constructor.TypeToCode(GetType()));
+		//if(this is ITypeCode c)
+		//	throw new NotSupportedException();
+		///w.Write(constructor.TypeToCode(GetType()));
 		
 		Write(w);
 								
@@ -125,8 +126,8 @@ public class Writer : BinaryWriter
 
 	public void WriteNullable(IBinarySerializable o)
 	{
-		if(o is ITypeCode c)
-			Debugger.Break();
+		//if(o is ITypeCode c)
+		//	Debugger.Break();
 
 		base.Write(o != null);
 
@@ -138,8 +139,8 @@ public class Writer : BinaryWriter
 
 	public void Write(IBinarySerializable o)
 	{
-		if(o is ITypeCode c)
-			Debugger.Break();
+		//if(o is ITypeCode c)
+		//	Debugger.Break();
 
 		o.Write(this);
 	}

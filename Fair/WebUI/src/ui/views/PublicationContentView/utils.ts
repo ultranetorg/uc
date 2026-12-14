@@ -5,7 +5,8 @@ import { ProductType } from "types"
 import {
   BookPublicationContent,
   DefaultPublicationContent,
-  GameSoftwarePublicationContent,
+  GamePublicationContent,
+  SoftwarePublicationContent,
   VideoPublicationContent,
   MusicPublicationContent,
 } from "./content"
@@ -13,10 +14,10 @@ import { ContentProps } from "./types"
 
 const publicationContentMap: Partial<Record<ProductType, ComponentType<ContentProps>>> = {
   book: BookPublicationContent,
-  game: GameSoftwarePublicationContent,
+  game: GamePublicationContent,
   movie: VideoPublicationContent,
   music: MusicPublicationContent,
-  software: GameSoftwarePublicationContent,
+  software: SoftwarePublicationContent,
 }
 
 export const getPublicationContentByType = (productType: ProductType): ComponentType<ContentProps> => {

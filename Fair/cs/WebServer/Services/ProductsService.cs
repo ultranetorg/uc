@@ -54,7 +54,7 @@ public class ProductsService
 		{
 			Id = product.Id,
 			Type = product.Type,
-			Title = PublicationUtils.GetLatestTitle(product),
+			Title = product.Title,
 			LogoId = PublicationUtils.GetLatestLogo(product),
 			Updated = product.Updated,
 			Fields = productFields,
@@ -131,7 +131,7 @@ public class ProductsService
 		}
 
 		IEnumerable<AutoId> publicationsIds = product.Publications.Skip(page * pageSize).Take(pageSize);
-		return LoadProductStores(publicationsIds, product.Publications.Length, cancellationToken);
+		return LoadProductStores(publicationsIds, product.Publications.Count, cancellationToken);
 	}
 
 	TotalItemsResult<ProductStoreModel> LoadProductStores(IEnumerable<AutoId> publicationsIds, int totalItems, CancellationToken cancellationToken)
@@ -240,7 +240,7 @@ public class ProductsService
 		IEnumerable<AutoId> publicationsIds = product.Publications.Skip(page * pageSize).Take(pageSize);
 		IEnumerable<ProductPublicationModel> publications = LoadPublications(publicationsIds, cancellationToken);
 
-		return new TotalItemsResult<ProductPublicationModel> { Items = publications, TotalItems = product.Publications.Length };
+		return new TotalItemsResult<ProductPublicationModel> { Items = publications, TotalItems = product.Publications.Count};
 	}
 
 	//public IEnumerable<ProductSearchResultBaseModel> SearchLite([NotNull][NotEmpty] string query, [NonNegativeValue][NonZeroValue] int limit, CancellationToken cancellationToken)

@@ -29,12 +29,12 @@ public class ModeratorsService
 		return LoadModerators(store.Moderators, cancellationToken);
 	}
 
-	public IEnumerable<ModeratorModel> LoadModerators(Moderator[] moderators, CancellationToken cancellationToken)
+	public IEnumerable<ModeratorModel> LoadModerators(IList<Moderator> moderators, CancellationToken cancellationToken)
 	{
 		if(cancellationToken.IsCancellationRequested)
 			return [];
 
-		List<ModeratorModel> result = new(moderators.Length);
+		List<ModeratorModel> result = new(moderators.Count);
 
 		foreach(Moderator moderator in moderators)
 		{

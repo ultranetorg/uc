@@ -25,12 +25,12 @@ public class CategoryMovement : VotableOperation
 		return other is CategoryMovement o && o.Category == Category;
 	}
 
- 	public override bool ValidateProposal(FairExecution execution, out string error)
+ 	public override bool ValidateProposal(FairExecution execution, ref string error)
  	{
-		if(!CategoryExists(execution, Category, out var _, out error))
+		if(!CategoryExists(execution, Category, out var _, ref error))
 	 		return false;
 
-		if(Parent != null && !CategoryExists(execution, Parent, out var _, out error))
+		if(Parent != null && !CategoryExists(execution, Parent, out var _, ref error))
 	 	{
 			error = NotFound;
 			return false;
@@ -59,12 +59,12 @@ public class CategoryMovement : VotableOperation
 
 		if(Parent == null)
 		{
-			Store.Categories = [..Store.Categories, c.Id];
+			Store.Categories = Store.Categories.Add(c.Id);
 			c.Parent = null;
 		} 
 		else
 		{
-			if(!CategoryExists(execution, Parent, out var p, out Error))
+			if(!CategoryExists(execution, Parent, out var p, ref Error))
 				return;
 
 			if(p.Store != c.Store)

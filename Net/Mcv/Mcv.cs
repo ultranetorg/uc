@@ -1,6 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using System.Data;
+﻿using System.Data;
 using System.Diagnostics;
 using System.Text.Json;
 using RocksDbSharp;
@@ -9,11 +7,11 @@ namespace Uccs.Net;
 
 public delegate void BlockDelegate(Vote b);
 public delegate void RoundDelegate(Round b);
-public delegate void SubnetDelegate(Execution execution, Friend friend);
+public delegate void SubnetDelegate(Execution execution, Relatum relatum);
 
 public enum McvTable : byte
 {
-	Meta, User, Friend, _Last = Friend
+	Meta, User, Asset, Relatum, _Last = Relatum
 }
 
 public enum VoteStatus
@@ -42,7 +40,7 @@ public abstract class Mcv /// Mutual chain voting
 	public const int								TransactionQueueLimit = 1000;
 	public static readonly Time						Forever = Time.FromYears(30);
 
-	public readonly static SecretKey				God = new SecretKey([1, ..new byte[31]]);
+	public readonly static Secp256k1Key				God = new Secp256k1Key([1, ..new byte[31]]);
 	public readonly static string					GodName = "";
 
 	public object									Lock = new();
@@ -62,14 +60,15 @@ public abstract class Mcv /// Mutual chain voting
 	static readonly byte[]							GenesisKey = [0x04];
 	public MetaTable								Metas;
 	public UserTable								Users;
-	public FriendTable								Friends;
+	public AssetTable								Assets;
+	public RelatumTable								Relatums;
 	public TableBase[] 								Tables;
 	public int										Size => Tables.Sum(i => i.Size);
 	public BlockDelegate							VoteAdded;
 	public RoundDelegate							ConsensusReached;
 	public RoundDelegate							ConsensusFailed;
 	public RoundDelegate							Confirmed;
-	public SubnetDelegate							FriendTransferFormed;
+	public SubnetDelegate							RelatumTransferFormed;
 
 	public List<OutworldResult>						OutworldResults = new();
 
@@ -94,8 +93,8 @@ public abstract class Mcv /// Mutual chain voting
 	public Round									NextTargetRound => GetRound(LastConfirmedRound.Id + 1);
 	public Round									NextVotingRound => GetRound(LastConfirmedRound.Id + 1 + Net.P);
 
-	public List<IccpTransfer>						FriendTransferRequests = [];
-	public Dictionary<IccpTransferResult, string>	FriendTransferResults = [];
+	public List<IccpTransfer>						RelatumTransferRequests = [];
+	public Dictionary<IccpTransferResult, string>	RelatumTransferResults = [];
 
 	public const string								ChainFamilyName = "Chain";
 	public ColumnFamilyHandle						ChainFamily	=> Rocks.GetColumnFamily(ChainFamilyName);
@@ -172,7 +171,7 @@ public abstract class Mcv /// Mutual chain voting
 
 				if(i == 0)
 				{
- 					var t = new Transaction {Nonce = 0, Expiration = 0};
+ 					var t = new Transaction {Nonce = 0};
  					//t.Member = new(0, -1);
 					t.User = GodName;
 					t.AddOperation(Genesis);
@@ -192,8 +191,8 @@ public abstract class Mcv /// Mutual chain voting
 
 			var r = GetRound(0);
 
-			r.ConsensusOperationCost = 1; ///1
-			r.ConsensusFundJoiners = [Net.Father0Signer];
+			r.ConsensusOperationCost = Net.OperationEnergyRatingCost;
+			r.ConsensusFundJoiners = [Net.Father0Key];
 
 			r.Hashify();
 			r.Confirm();
@@ -343,6 +342,20 @@ public abstract class Mcv /// Mutual chain voting
 			vote.Status = VoteStatus.Violator;
 			return;
 		}
+
+		if(!r.Senders.Any(i => i.Generator == vote.Generator))
+		{	
+			vote.Status = VoteStatus.NotMemeber;
+			return;
+		}
+	
+		var u = Users.Latest(vote.Generator);
+							
+		if(!Net.Cryptography.Verify(u.Key, vote.Hash, vote.Signature))
+		{
+			vote.Status = VoteStatus.AccessDenied;
+			return;
+		}
 	
 		var e = r.VotesOfTry.FirstOrDefault(i => i.Generator == vote.Generator);
 				
@@ -354,44 +367,19 @@ public abstract class Mcv /// Mutual chain voting
 			vote.Status = VoteStatus.Fork; /// Let others know about incident
 			return;
 		}
-
-		//if(r.Id >= JoinToVote)
-		{
-			if(!r.Senders.Any(i => i.Generator == vote.Generator))
-			{	
-				vote.Status = VoteStatus.NotMemeber;
-				return;
-			}
 	
-			var u = Users.Latest(vote.Generator);
-							
-			if(!Net.Cryptography.Verify(u.Key, vote.Hash, vote.Signature))
-			{
-				vote.Status = VoteStatus.AccessDenied;
-				return;
-			}
+		vote.Restore();
 	
-			vote.Restore();
-	
-
-			//if(v.Transactions.Length > r.VotersRound.PerVoteTransactionsLimit)
-			//{	
-			//	//Flow.Log.ReportWarning(this, $"Vote rejected v.Transactions.Length > r.Parent.PerVoteTransactionsLimit : {v}");
-			//	return false;
-			//}
+		if(vote.Transactions.Sum(i => i.Operations.Length) > r.PerVoteOperationsMaximum)
+		{	
+			vote.Status = VoteStatus.PerVoteOperationsMaximumExceeded;
+			return;
+		}
 		
-			//if(vote.Transactions.Sum(i => i.Operations.Length) > Mcv.Net.OperationsPerRoundMaximum / r.Voters.Count()) //r.VotersRound.PerVoteOperationsMaximum)
-			if(vote.Transactions.Sum(i => i.Operations.Length) > r.PerVoteOperationsMaximum)
-			{	
-				vote.Status = VoteStatus.PerVoteOperationsMaximumExceeded;
-				return;
-			}
-		
-			if(vote.Transactions.Any(t => r.Senders.NearestBy(t.Signature).Generator != vote.Generator))
-			{	
-				vote.Status = VoteStatus.InvalidTransaction;
-				return;
-			}
+		if(vote.Transactions.Any(t => r.Senders.NearestBy(GraphHash, t.User, t.Nonce).Generator != vote.Generator))
+		{	
+			vote.Status = VoteStatus.InvalidTransaction;
+			return;
 		}
 
 		vote.Status = VoteStatus.OK;
@@ -557,12 +545,6 @@ public abstract class Mcv /// Mutual chain voting
 
 	public void Examine(Transaction transaction)
 	{
-		if(transaction.Expiration <= LastConfirmedRound.Id)
-		{	
-			transaction.Error = Operation.Expired;
-			return;
-		}
-
 		if(!transaction.Valid(this))
 		{	
 			transaction.Error = "Invalid data";

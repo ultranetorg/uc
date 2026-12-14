@@ -35,9 +35,9 @@ public class CategoryTypeChange : VotableOperation
 		return o.Category == Category;
 	}
 
- 	public override bool ValidateProposal(FairExecution execution, out string error)
+ 	public override bool ValidateProposal(FairExecution execution, ref string error)
  	{
-		if(!CategoryExists(execution, Category, out var c, out error))
+		if(!CategoryExists(execution, Category, out var c, ref error))
 			return false;
 
 		if(c.Store != Store.Id)

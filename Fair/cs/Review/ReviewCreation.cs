@@ -32,9 +32,9 @@ public class ReviewCreation : VotableOperation
 		return Publication == o.Publication && o.User.Id == User.Id;
 	}
 	
-	public override bool ValidateProposal(FairExecution execution, out string error)
+	public override bool ValidateProposal(FairExecution execution, ref string error)
 	{
-		if(!PublicationExists(execution, Publication, out var p, out error))
+		if(!PublicationExists(execution, Publication, out var p, ref error))
 			return false;
 
 		if(!User.Stores.Contains(p.Store))
@@ -85,7 +85,7 @@ public class ReviewCreation : VotableOperation
 		var r = execution.Products.Find(p.Product);
 		var a = execution.Authors.Affect(r.Author);
 		
-		execution.Allocate(Store, a, execution.Net.EntityLength + Encoding.UTF8.GetByteCount(Text), out Error);
-		execution.RewardForModeration(Store, a, out Error);
+		execution.Allocate(Store, a, execution.Net.EntityLength + Encoding.UTF8.GetByteCount(Text), ref Error);			if(Error != null) return;
+		execution.RewardForModeration(Store, a, ref Error);
 	}
 }

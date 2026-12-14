@@ -45,7 +45,7 @@ public class AuthorVerification : FairOperation, IOutworldOperation
 			return;
 		}
 
-		if(!CanAccessAuthor(execution, Author, out var a, out Error))
+		if(!CanAccessAuthor(execution, Author, out var a, ref Error))
 			return;
 
 		a = execution.Authors.Find(a.Id);
@@ -60,8 +60,8 @@ public class AuthorVerification : FairOperation, IOutworldOperation
 											});
 
 	
-		execution.PayOperationEnergy(User);
-		execution.PayEnergy(User, execution.Net.OutworldVerificationEnergyCost);
+		execution.DecreaseEnergyRating(User);
+		execution.DecreaseEnergyRating(User, execution.Net.OutworldVerificationEnergyCost);
 	}
 
 	public void SuccessExecute(Execution execution, OutworldTransaction task)

@@ -33,12 +33,12 @@ public class DomainNameTransfer : RdnOperation
 		if(!RequireDomainNameAccess(execution, Name, out var d))
 			return;
 
-		if(!UserExists(execution, Owner, out var o, out Error))
+		if(!UserExists(execution, Owner, out var o, ref Error))
 			return;
 
 		d = execution.DomainNames.Affect(d.Id);
 		d.Owner = Owner;
 
-		execution.PayOperationEnergy(User);
+		execution.DecreaseEnergyRating(User);
 	}
 }

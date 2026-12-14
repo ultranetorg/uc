@@ -1,0 +1,266 @@
+﻿namespace Uccs.Fair;
+
+public partial class Product
+{
+	public static Field[] FindDeclaration(ProductType type) =>	type switch
+																{
+																	ProductType.Book => Book,
+																	ProductType.Game => Game,
+																	ProductType.Movie => Video,
+																	ProductType.Software => Software,
+																	ProductType.Music => Music,
+																	_ => throw new IntegrityException()
+																};
+
+	public static FieldValue[] ParseDefinition(Field[] definition, string text)
+	{
+		var x = new Xon(text);
+
+		FieldValue[] parse(Field parent, List<Xon> nodes)
+		{
+			var a = new List<FieldValue>();
+
+			foreach(var i in nodes)
+			{
+				var t = Enum.Parse<Token>(i.Name);
+				var d = (parent == null ? definition.FirstOrDefault(j => j.Name == t) : parent.FindChild(t)) ?? throw new ArgumentException($"Unknown field {i.Name}");
+
+				a.Add(new FieldValue(t, d.Type != FieldType.None ? FieldValue.Parse(d.Type, i.Get<string>()) : null, parse(d, i.Nodes)));
+			}
+
+			return a.ToArray();
+		}
+
+		return parse(null, x.Nodes);
+	}
+
+	static Field Country(Token token = Token.Country) => new(token, FieldType.StringAnsi, FieldFlag.Multi, length: 4); /// ISO 3166-1 alpha-2, ISO 3166-3 for former countries (SUHH)
+
+	static Field Localized(Token name, FieldFlag flags, FieldType type = FieldType.TextUtf8, long length = int.MaxValue)
+		=> new(name, flags: flags, fields: [
+												Language(),
+												new(Token.Value, type, length: length)
+											]);
+
+	static Field Language(FieldFlag fieldFlag = FieldFlag.None, Token token = Token.Language) => new(token, FieldType.LanguageCode, fieldFlag, length: 8);
+
+	static Field Uri(FieldFlag flag = FieldFlag.None) => new(Token.URI, FieldType.URI, flag, length: 1024);
+
+	static Field[] Common(bool includeEula = false) =>	[
+															new (Token.Metadata,
+															[
+																new (Token.Version, FieldType.StringUtf8, length: 16)
+															]),
+															Uri(),
+															Localized(Token.DescriptionMinimal, FieldFlag.Multi, length: 1024),
+															Localized(Token.DescriptionMaximal, flags: FieldFlag.Multi),
+															new (Token.LicenseType,			FieldType.StringUtf8, length: 256),
+															new (Token.LicensingDetailsUrl,	FieldType.URL, FieldFlag.Optional, length: 256), /// a link to publisher website where various licensing details are described
+															..(includeEula ? new Field[] { new (Token.EULA, FieldType.TextUtf8, length: 65536) } : []), /// full text of EULA
+															new (Token.OfficialReleaseDate,	FieldType.Date), // 1999 for StarCraft
+															new (Token.Price,				FieldType.Money, FieldFlag.Optional), /// if a price is fixed
+														];
+
+	/// an age rating differs from country to country
+	static readonly Field AgeRatings =	new(Token.AgeRating, flags: FieldFlag.Optional | FieldFlag.Multi, fields:	[
+																														new (Token.Authority,	FieldType.StringAnsi,	length: 16),
+																														new (Token.Value,		FieldType.StringAnsi,	length: 16),
+																													]);
+
+	static readonly Field Art = new(Token.Art,	[
+													new (Token.Screenshot, flags: FieldFlag.Optional, fields:
+													[
+														new (Token.Id, FieldType.FileId, FieldFlag.Multi),
+													]),
+													new (Token.Video, flags: FieldFlag.Optional, fields: /// trailers, gameplay
+													[
+														Uri(FieldFlag.Multi),
+													]),
+												]);
+
+	static readonly Field Distributive =	new(Token.Distributive, FieldType.StringUtf8, flags: FieldFlag.Multi | FieldFlag.Tree, fields:     /// a form of distribution
+											[
+												new (Token.Type,	FieldType.DistributionType),		/// archive, exe/msi installer, torrent, rdn package etc.
+												new (Token.Source,	FieldType.URI,				FieldFlag.Optional),	/// links
+											]);
+
+	static readonly Field Genre = new(Token.Genre,	[
+														new (Token.Value, FieldType.StringAnsi, FieldFlag.Multi, 32), // List of genres: Horror, RTS etc
+													]);
+
+	static readonly Field SoftwareRelease = new(Token.Release, FieldType.StringUtf8, length: 64, flags: FieldFlag.Multi, /// Windows | Linux | macOS | HarmonyOS - human readable string
+		fields:	[
+					new (Token.Date,	FieldType.Date, FieldFlag.Optional),
+					new (Token.Version,	FieldType.StringUtf8, length: 16),
+
+					Distributive,
+
+					new (Token.Requirements,
+					[
+						new (Token.Software, flags: FieldFlag.Optional, fields: // Can be windows or direct x or dotnet runtime.
+						[
+							new (Token.Name, FieldType.StringAnsi,  FieldFlag.Optional | FieldFlag.Multi),
+						]),
+						new (Token.Hardware,
+						[
+							new (Token.Minimal, flags: FieldFlag.Optional, fields:
+							[
+								new (Token.CPU,		FieldType.StringAnsi,	FieldFlag.Optional),
+								new (Token.GPU,		FieldType.StringAnsi,	FieldFlag.Optional),
+								new (Token.NPU,		FieldType.StringAnsi,	FieldFlag.Optional),
+								new (Token.RAM,		FieldType.StringAnsi,	FieldFlag.Optional),
+								new (Token.HDD,		FieldType.StringAnsi,	FieldFlag.Optional),
+							]),
+							new (Token.Recommended, flags: FieldFlag.Optional, fields:
+							[
+								new (Token.CPU,		FieldType.StringAnsi,	FieldFlag.Optional),
+								new (Token.GPU,		FieldType.StringAnsi,	FieldFlag.Optional),
+								new (Token.NPU,		FieldType.StringAnsi,	FieldFlag.Optional),
+								new (Token.RAM,		FieldType.StringAnsi,	FieldFlag.Optional),
+								new (Token.HDD,		FieldType.StringAnsi,	FieldFlag.Optional),
+							]),
+						]),
+					]),
+				]);
+
+	static readonly Field[] Book =	[
+										new (Token.DescriptionMinimal,  [
+																			new (Token.Language,	FieldType.LanguageCode,	length: 8),
+																			new (Token.Value,		FieldType.TextUtf8,		length: 1024),
+																		]),
+										new (Token.DescriptionMaximal,  [
+																			new (Token.Language,	FieldType.LanguageCode,	length: 8),
+																			new (Token.Value,		FieldType.TextUtf8,		length: int.MaxValue),
+																		]),
+										new (Token.ISBN, FieldType.StringAnsi, length: 13),
+									];
+
+	static readonly Field[] Video =	[
+										..Common(),
+										new (Token.Type,	[
+																new (Token.Value, FieldType.StringAnsi, length: 32),	/// Movie, Series, Miniseries, Short, Concert, Lecture, Clip
+															]),
+										Language(token: Token.OriginalLanguage, fieldFlag: FieldFlag.Optional),			/// zxx for a silent film, empty for music video without voice.
+										new(Token.Country,	[
+																Country(Token.Value)
+															]),
+										Art,
+										Genre,
+										AgeRatings,
+										new (Token.Duration,		FieldType.Integer,		FieldFlag.Optional),	/// minutes
+										new (Token.OriginalPoster,	FieldType.FileId),
+										new (Token.Poster, flags: FieldFlag.Optional|FieldFlag.Multi, fields:	[
+																													Country(), /// the language of the lettering
+																													new (Token.Id, FieldType.FileId),
+																												]),
+
+										new (Token.Episodes, flags: FieldFlag.Optional, fields:
+										[
+											new (Token.Episode, flags: FieldFlag.Optional|FieldFlag.Multi, fields:
+											[
+												new (Token.Season,					FieldType.Integer, FieldFlag.Optional),		// may be absent if there is only one season
+												new (Token.Number,					FieldType.Integer, FieldFlag.Optional),		// May be absent if not a series
+												new (Token.Date,					FieldType.Date),							// Release date
+												new (Token.OriginalTitle,			FieldType.StringUtf8, FieldFlag.Optional,						length: 256),
+												Localized(Token.Title,				FieldFlag.Optional | FieldFlag.Multi,	FieldType.StringUtf8,	256),
+												Localized(Token.DescriptionMaximal,	FieldFlag.Optional|FieldFlag.Multi),
+												new (Token.Still,					FieldType.FileId,   FieldFlag.Optional),
+												new (Token.Duration,				FieldType.Integer),							// Duration in minutes
+
+												//Localized(Token.DescriptionMinimal, FieldFlag.Optional|FieldFlag.Multi, 1024),
+												//Actors(FieldFlag.Optional|FieldFlag.Multi), /// guest actors
+												//Credits(Token.Crew, FieldFlag.Optional|FieldFlag.Multi), /// if differs from the crew of the series
+											]),
+										]),
+
+										new (Token.Release, FieldType.StringUtf8, length: 128, flags: FieldFlag.Multi, fields: /// LostFilm, WEB-DL 1080p, Дубляж (Audio + Video quality)
+										[
+											/// Season + Number - an episode; Season - a whole season; neither - a movie or a whole series. For a single-season series Number alone means an episode
+											new (Token.Season,			FieldType.Integer,		FieldFlag.Optional),
+											new (Token.Number,			FieldType.Integer,		FieldFlag.Optional),
+											new (Token.Date,			FieldType.Date),
+											new (Token.Video,
+											[
+												new(Token.Resolution,	FieldType.StringAnsi,						length: 16),	/// 1920x1080, 2160p
+												new(Token.Codec,		FieldType.StringAnsi,						length: 16),	/// H.264, HEVC, AV1
+
+												//new (Token.HDR,		FieldType.StringAnsi, FieldFlag.Optional, length: 32),		/// HDR10, Dolby Vision
+											]),
+											new (Token.Audio, flags: FieldFlag.Multi | FieldFlag.Optional, fields:					// Optional for silent film
+											[
+												new (Token.Type,		FieldType.StringAnsi,						length: 16),	/// Original, Dub, Voiceover, Commentary
+												Language(),
+												new (Token.Author,		FieldType.StringUtf8,	FieldFlag.Optional,	length: 256),	/// a dubbing or voiceover studio, a translator
+												new (Token.Format,		FieldType.StringAnsi,						length: 32),	/// AAC 2.0, AC3 5.1, DTS-HD MA 7.1
+											]),
+											new (Token.Subtitle, flags: FieldFlag.Multi | FieldFlag.Optional, fields:
+											[
+												new (Token.Type,		FieldType.StringAnsi,	FieldFlag.Optional,	length: 16),	/// Full, Forced, SDH
+												Language(),
+												new (Token.Author,		FieldType.StringUtf8,	FieldFlag.Optional,	length: 256),
+											]),
+
+											Distributive
+										]),
+
+										//Party(Token.Studio, FieldFlag.Optional|FieldFlag.Multi),
+										//Actors(FieldFlag.Optional|FieldFlag.Multi),
+										//Credits(Token.Crew, FieldFlag.Multi),
+										//Franchise()
+									];
+
+	static readonly Field[] Music = [
+										new (Token.DescriptionMinimal,  [
+																			new (Token.Language,FieldType.LanguageCode, length: 8),
+																			new (Token.Value, FieldType.TextUtf8, length: 1024),
+																		]),
+										new (Token.DescriptionMaximal,  [
+																			new (Token.Language,FieldType.LanguageCode, length: 8),
+																			new (Token.Value,   FieldType.TextUtf8, length: int.MaxValue),
+																		]),
+									];
+
+	static readonly Field[] Software = [
+											..Common(includeEula: true),
+											new (Token.Logo, FieldType.FileId),
+											new (Token.UILanguages,	flags : FieldFlag.Optional, fields:
+											[
+												new (Token.Language, flags: FieldFlag.Multi, type: FieldType.LanguageCode),
+											]),
+											Art,
+											SoftwareRelease,
+
+											//new (Token.Slogan, FieldType.StringUtf8, FieldFlag.Optional, length: 128)
+											//new (Token.Tags, FieldType.StringUtf8, FieldFlag.Optional, length: 128),
+											//new (Token.Logo16x16, FieldType.FileId),
+										];
+
+	static readonly Field[] Game = [
+										..Common(includeEula: true),
+										new (Token.Logo,	FieldType.FileId),
+										new (Token.Cover,	FieldType.FileId, FieldFlag.Optional),
+										Genre,
+										new (Token.Mode,	[
+																new (Token.Value, FieldType.StringAnsi, FieldFlag.Multi, 32), // List of modes: Singleplayer, Multiplayer, Co-op, Split-screen, MMO
+															]),
+										new (Token.Input,	[
+																new (Token.Value, FieldType.StringAnsi, FieldFlag.Multi, 32), // List of input methods: Keyboard+Mouse, Gamepad, Touch, VR
+															]),
+										new (Token.Localization, flags: FieldFlag.Optional, fields:
+										[
+											new (Token.Interface,	FieldType.LanguageCode,	FieldFlag.Multi,					length: 8),
+											new (Token.Audio,		FieldType.LanguageCode,	FieldFlag.Optional|FieldFlag.Multi,	length: 8),
+											new (Token.Subtitle,	FieldType.LanguageCode,	FieldFlag.Optional|FieldFlag.Multi,	length: 8),
+										]),
+										AgeRatings,
+										new(Token.Developer, flags: FieldFlag.Multi, fields:
+										[
+											new (Token.Name, FieldType.StringUtf8, length: 256),
+											Uri(FieldFlag.Optional),
+										]),
+										Art,
+										SoftwareRelease,
+
+										//new (Token.Players,      FieldType.Integer, FieldFlag.Optional), /// the maximum number of players if game not singleplayer
+									];
+}

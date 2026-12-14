@@ -38,7 +38,7 @@ public class ProposalVoting : FairOperation
 
 	public override void Execute(FairExecution execution)
 	{
- 		if(!ProposalExists(execution, Proposal, out var p, out Error))
+ 		if(!ProposalExists(execution, Proposal, out var p, ref Error))
  			return;
 
 		if(Choice >= p.Options.Length && Choice != (sbyte)SpecialChoice.Neither && Choice != (sbyte)SpecialChoice.Any && Choice != (sbyte)SpecialChoice.Ban && Choice != (sbyte)SpecialChoice.Banish)
@@ -58,18 +58,18 @@ public class ProposalVoting : FairOperation
 
 		if(s.IsReferendum(c) && c != FairOperationClass.StoreApprovalPolicyChange)
  		{
-			if(!IsPublisher(execution, s, Voter, out var x, out Error))
+			if(!IsPublisher(execution, s, Voter, out var x, ref Error))
 				return;
 
 			var a = execution.Authors.Affect(Voter);
-			execution.PayOperationEnergy(a);
+			execution.DecreaseEnergyRating(a);
  		}
 		else if(s.IsDiscussion(c))
  		{
-			if(!IsModerator(execution, s, Voter, out var _, out Error))
+			if(!IsModerator(execution, s, Voter, out var _, ref Error))
 				return;
 
-			execution.PayOperationEnergy(s);
+			execution.DecreaseEnergyRating(s);
  		}
 		else
 		{
@@ -86,9 +86,9 @@ public class ProposalVoting : FairOperation
     		return policy.Approval	switch
  									{
 										ApprovalRequirement.AnyModerator		=> votes.Count + p.Any.Count == 1,
- 										ApprovalRequirement.ModeratorsMajority	=> votes.Count + p.Any.Count >= s.Moderators.Length/2 + (s.Moderators.Length & 1),
- 										ApprovalRequirement.AllModerators		=> votes.Count + p.Any.Count == s.Moderators.Length,
- 										ApprovalRequirement.PublishersMajority	=> votes.Count + p.Any.Count >= s.Publishers.Length/2 + (s.Publishers.Length & 1),
+ 										ApprovalRequirement.ModeratorsMajority	=> votes.Count + p.Any.Count >= s.Moderators.Count/2 + (s.Moderators.Count & 1),
+ 										ApprovalRequirement.AllModerators		=> votes.Count + p.Any.Count == s.Moderators.Count,
+ 										ApprovalRequirement.PublishersMajority	=> votes.Count + p.Any.Count >= s.Publishers.Count/2 + (s.Publishers.Count & 1),
  										_ => throw new IntegrityException()
  									};
 		}
@@ -173,16 +173,16 @@ public class ProposalVoting : FairOperation
 				case (sbyte)SpecialChoice.Ban:
 					if(p.As == Role.Publisher)
  					{
-						var i = Array.FindIndex(s.Publishers, i => i.Author == p.By);
-						s.Publishers = [..s.Publishers];
-						s.Publishers[i] = s.Publishers[i].Clone(); 
-						s.Publishers[i].BannedTill = execution.Time + Time.FromDays(30);
+						var i = s.Publishers.FindIndex(i => i.Author == p.By);
+						var b = s.Publishers[i].Clone(); 
+						b.BannedTill = execution.Time + Time.FromDays(30);
+						s.Publishers = s.Publishers.SetItem(i, b);
  					}
 					else if(p.As == Role.Moderator)
  					{
-						var i = Array.FindIndex(s.Moderators, i => i.User == p.By);
-						s.Moderators = [..s.Moderators];
-						s.Moderators[i] = new Moderator {User = s.Moderators[i].User, BannedTill = execution.Time + Time.FromDays(30)};
+						var i = s.Moderators.FindIndex(i => i.User == p.By);
+						var m = new Moderator {User = s.Moderators[i].User, BannedTill = execution.Time + Time.FromDays(30)};
+						s.Moderators = s.Moderators.SetItem(i, m);
  					}
 					break;
  				
@@ -205,7 +205,9 @@ public class ProposalVoting : FairOperation
 
 					var e = execution.CreateChild();
 
-					if(o.Operation.ValidateProposal(e, out _))
+					string _e = null;
+
+					if(o.Operation.ValidateProposal(e, ref _e))
 					{
 						o.Operation.Execute(e);
 	

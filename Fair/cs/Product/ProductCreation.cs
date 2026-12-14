@@ -33,7 +33,7 @@ public class ProductCreation : FairOperation
 
 	public override void Execute(FairExecution execution)
 	{
-		if(CanAccessAuthor(execution, Author, out var a, out Error) == false)
+		if(CanAccessAuthor(execution, Author, out var a, ref Error) == false)
 			return;
 
 		a = execution.Authors.Affect(Author);
@@ -43,9 +43,9 @@ public class ProductCreation : FairOperation
 		p.Type = Type;
 		p.Author = a.Id;
 
-		a.Products = [..a.Products, p.Id];
+		a.Products = a.Products.Add(p.Id);
 
-		execution.Allocate(a, a, execution.Net.EntityLength);
-		execution.PayOperationEnergy(a);
+		execution.DecreaseEnergyRating(a);
+		execution.Allocate(a, a, execution.Net.EntityLength, ref Error);
 	}
 }

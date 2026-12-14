@@ -1,6 +1,4 @@
-﻿using System.Text;
-
-namespace Uccs.Net;
+﻿namespace Uccs.Net;
 
 public static class Extentions
 {
@@ -32,20 +30,10 @@ public static class Extentions
 
 		return s;
 	}
-
-	public static T NearestBy<T>(this IEnumerable<T> e, Func<T, PublicKey> by, PublicKey account, int nonce)
+ 
+	public static T NearestBy<T>(this IEnumerable<T> items, byte[] graphhash, string user, int nonce)
 	{
-		return e.MinBy(m => Cryptography.Hash(by(m).Bytes, [..account.Bytes, (byte)(nonce>>24), (byte)(nonce>>16), (byte)(nonce>>8), (byte)nonce]), Bytes.Comparer);
-	}
-
-	public static T NearestBy<T>(this IEnumerable<T> e, byte[] x, byte[] y, int nonce)
-	{
-		return e.MinBy(m => Cryptography.Hash([..x, ..y, (byte)(nonce>>24), (byte)(nonce>>16), (byte)(nonce>>8), (byte)nonce]), Bytes.Comparer);
-	}
-
-	public static T NearestBy<T>(this IEnumerable<T> items, byte[] signature)
-	{
-		var h = BitConverter.ToUInt32(signature) % items.Count();
+		var h = (uint)(BitConverter.ToInt32(graphhash) ^ user.Aggregate((r, i) => (char)(r ^ i)) ^ nonce) % items.Count();
 		int k = 0;
 
 		foreach(var i in items)
@@ -57,40 +45,15 @@ public static class Extentions
 
 		throw new IntegrityException();
 	}
-
-	//public static T NearestBy<T>(this T[] e, int x)
-	//{
-	//	return e[x % e.Length];
-	//}
-	//
-	//public static T NearestBy<T>(this List<T> e, int x)
-	//{
-	//	return e[x % e.Count];
-	//}
  
 	public static IEnumerable<T> OrderByHash<T>(this IEnumerable<T> e, Func<T, byte[]> by, byte[] hash)
 	{
 		return e.OrderBy(i => Cryptography.Hash(by(i), hash), Bytes.Comparer);
 	}
-//  
-// 		public static IEnumerable<Generator> OrderByHash(this IEnumerable<Generator> e, byte[] hash)
-// 		{
-// 			return e.OrderBy(i => Cryptography.Hash(i.Address.Bytes, hash), Bytes.Comparer);
-// 		}
-//  
-// 		public static IEnumerable<Vote> OrderByHash(this IEnumerable<Vote> e, byte[] hash)
-// 		{
-// 			return e.OrderBy(i => Cryptography.Hash(i.Generator.Bytes, hash), Bytes.Comparer);
-// 		}
 
 	public static byte[] ReadHash(this Reader r)
 	{
 		return r.ReadBytes(Cryptography.HashLength);
-	}
-
-	public static byte[] ReadSignature(this Reader r)
-	{
-		return r.ReadBytes(Cryptography.SignatureLength);
 	}
 
 	public static T[] RemoveAt<T>(this T[] s, int index)

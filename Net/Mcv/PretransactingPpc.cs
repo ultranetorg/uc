@@ -14,9 +14,8 @@ public class PretransactingPpc : McvPpc<PretransactingPpr>
 
 			return  new PretransactingPpr
 					{
-						LastConfirmedRound	= Mcv.LastConfirmedRound.Id,
-						NextNonce			= u?.LastNonce + 1 ?? 0,
-						Bandwidth			= u?.Bandwidth ?? 0
+						GraphHash	= Mcv.GraphHash,
+						NextNonce	= u?.LastNonce + 1 ?? 0,
 					};
 		}
 	}
@@ -34,21 +33,18 @@ public class PretransactingPpc : McvPpc<PretransactingPpr>
 
 public class PretransactingPpr : Result
 {
-	public int			LastConfirmedRound { get; set; }
+	public byte[]		GraphHash { get; set; }
 	public int			NextNonce { get; set; }
-	public int			Bandwidth { get; set; }
 
 	public override void Read(Reader reader)
 	{
-		LastConfirmedRound	= reader.Read7BitEncodedInt();
-		NextNonce			= reader.Read7BitEncodedInt();
-		Bandwidth			= reader.Read7BitEncodedInt();
+		GraphHash	= reader.ReadHash();
+		NextNonce	= reader.Read7BitEncodedInt();
 	}
 
 	public override void Write(Writer writer)
 	{
-		writer.Write7BitEncodedInt(LastConfirmedRound);
+		writer.Write(GraphHash);
 		writer.Write7BitEncodedInt(NextNonce);
-		writer.Write7BitEncodedInt(Bandwidth);
 	}
 }

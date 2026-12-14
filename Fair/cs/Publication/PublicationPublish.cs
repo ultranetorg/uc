@@ -29,9 +29,9 @@ public class PublicationPublish : VotableOperation
 		return (other as PublicationPublish).Publication == Publication;
 	}
 	
-	public override bool ValidateProposal(FairExecution execution, out string error)
+	public override bool ValidateProposal(FairExecution execution, ref string error)
 	{
-		if(!PublicationExists(execution, Publication, out var p, out error))
+		if(!PublicationExists(execution, Publication, out var p, ref error))
 			return false;
 
 		if(!p.Flags.HasFlag(PublicationFlags.ApprovedByAuthor))
@@ -40,7 +40,7 @@ public class PublicationPublish : VotableOperation
 			return false;
 		}
 
-		if(!CategoryExists(execution, Category, out var c, out error))
+		if(!CategoryExists(execution, Category, out var c, ref error))
 			return false;
 
 		if(c.Store != Store.Id)
@@ -109,6 +109,6 @@ public class PublicationPublish : VotableOperation
 		execution.PublicationTitles.Index(p);
 
 		var a = execution.Authors.Affect(r.Author);
-		execution.RewardForModeration(Store, a, out Error);
+		execution.RewardForModeration(Store, a, ref Error);
 	}
 }

@@ -13,7 +13,7 @@ public class AuthorCreation : FairOperation
 	
 	public override bool IsValid(McvNet net)
 	{
-		return	IsRentTimeValid(Years) && IsTitleValid(Title);;
+		return	IsRentTimeValid(Years) && IsTitleValid(Title);
 	}
 
 	public override void Read(Reader reader)
@@ -43,9 +43,10 @@ public class AuthorCreation : FairOperation
 		e.Owners				= [User.Id];
 		e.Title					= Title;
 		e.Space					= execution.Net.EntityLength;
+		e.Assets				= [];
 		e.VerifiedWebdomainRank = int.MaxValue;
 
-		execution.Prolong(User, e, Time.FromYears(Years));
-		execution.PayOperationEnergy(User);
+		execution.Prolong(User, e, Time.FromYears(Years), ref Error);		if(Error != null) return;
+		execution.DecreaseEnergyRating(User);
 	}
 }

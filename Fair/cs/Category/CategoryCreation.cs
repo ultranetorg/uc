@@ -25,11 +25,11 @@ public class CategoryCreation : VotableOperation
 		return false;
 	}
 
- 	public override bool ValidateProposal(FairExecution execution, out string error)
+ 	public override bool ValidateProposal(FairExecution execution, ref string error)
  	{
 		if(Parent != null)
  		{
- 			if(!CategoryExists(execution, Parent, out var c, out error))
+ 			if(!CategoryExists(execution, Parent, out var c, ref error))
  				return false;
 		}
 
@@ -46,7 +46,7 @@ public class CategoryCreation : VotableOperation
 			c.Store = Store.Id;
 			c.Title = Title;
 			
-			Store.Categories = [..Store.Categories, c.Id];
+			Store.Categories = Store.Categories.Add(c.Id);
 		}
 		else
 		{
@@ -62,6 +62,6 @@ public class CategoryCreation : VotableOperation
 		
 		}
 
-		execution.Allocate(Store, Store, execution.Net.EntityLength);
+		execution.Allocate(Store, Store, execution.Net.EntityLength, ref Error);
 	}
 }

@@ -32,7 +32,7 @@ public class StoreInfoUpdation : VotableOperation
 		return false;
 	}
 
- 	public override bool ValidateProposal(FairExecution execution, out string error)
+ 	public override bool ValidateProposal(FairExecution execution, ref string error)
  	{
 		error = null;
 		return true;
@@ -59,7 +59,7 @@ public class StoreInfoUpdation : VotableOperation
 				execution.Free(Store, Store, Encoding.UTF8.GetByteCount(Store.Description));
 
 			Store.Description = Description;
-			execution.Allocate(Store, Store, Encoding.UTF8.GetByteCount(Description));
+			execution.Allocate(Store, Store, Encoding.UTF8.GetByteCount(Description), ref Error);
 		}
 	}
 }
