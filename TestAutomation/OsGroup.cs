@@ -75,14 +75,14 @@ public class OsGroup
 		{
 			Name = name,
 			Host = ip,
-			Api = new() { LocalIP = ip },
+			Api = new() { Local = ip },
 		};
 
 		var vs = new VaultSettings(ns)
 		{
-			Api = new() { LocalIP = ip, AdminPasswordHash = Apc.HashifyAdminPassword(AdminPassword) },
 			CreateFirstKeyIfEmpty = false
 		};
+		vs.Api.AdminPasswordHash = Apc.HashifyAdminPassword(AdminPassword);
 		vs.Save();
 
 		if(x.Has("nn"))
@@ -108,7 +108,7 @@ public class OsGroup
 
 		if(os.Nexus.Vault.Wallets.Count == 0)
 		{
-			var w = os.Nexus.Vault.AddWallet(null, new Dictionary<SecretKey, string>(), TaEnvironment.Password);
+			var w = os.Nexus.Vault.AddWallet(null, new Dictionary<Secp256k1Key, string>(), TaEnvironment.Password);
 			foreach(var i in fs)
 			{
 				w.AddKey(i.Name, i.Key.Secret, i.Name);

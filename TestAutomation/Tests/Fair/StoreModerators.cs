@@ -33,7 +33,7 @@ class StoreModerators: FairTest
 		mods.Add(StoreAddNewMod(S.Id, authors));
 
 
-		Assert(S.Moderators.Length == 1 + 3, "Wrong final moderators count.");
+		Assert(S.Moderators.Count == 1 + 3, "Wrong final moderators count.");
 	}
 
 }

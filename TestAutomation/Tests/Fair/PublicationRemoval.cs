@@ -37,21 +37,21 @@ class PublicationRemoval : FairTest
 	public override void Logic()
 	{
 		Assert(S.PublicationsCount == 1);
-		Assert(S.UnpublishedPublications.Length == 1);
-		Assert(S.ChangedPublications.Length == 0);
+		Assert(S.UnpublishedPublications.Count == 1);
+		Assert(S.ChangedPublications.Count == 0);
 
 		AutoId pubId = McvFind<Product>(McvFind<Author>(FindFairUser(authors[0].User.Name).Authors[0]).Products[0]).Publications[0];
 		Propose(mods[0].Os, siteId, mods[0].User.Id, new PublicationPublish { Publication = pubId, Category = category }, mods[0].User.Name, Uccs.Fair.Role.Moderator);
 
 		Assert(S.PublicationsCount == 1);
-		Assert(S.UnpublishedPublications.Length == 0);
-		Assert(S.ChangedPublications.Length == 0);
+		Assert(S.UnpublishedPublications.Count == 0);
+		Assert(S.ChangedPublications.Count == 0);
 
 		Propose(mods[0].Os, siteId, mods[0].User.Id, new PublicationDeletion { Publication = pubId }, mods[0].User.Name, Uccs.Fair.Role.Moderator);
 
 		Assert(S.PublicationsCount == 0);
-		Assert(S.UnpublishedPublications.Length == 0);
-		Assert(S.ChangedPublications.Length == 0);
+		Assert(S.UnpublishedPublications.Count == 0);
+		Assert(S.ChangedPublications.Count == 0);
 	}
 
 }

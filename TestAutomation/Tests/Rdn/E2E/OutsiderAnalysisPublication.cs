@@ -40,7 +40,7 @@ class OutsiderAnalysisPublication : RdnTest
 		AcquireDomainWithDomainName(a2, domain2, 1);
 
 		// Counsil creation
-		NetExec(a1.Os, $"resource c /{domain1}/consil data={Meaning.Ampp_Council}{{analyzers={Net.Father0Signer},{a1.User.Key} sefm=1 refm=1 rstfm=1}} by={a1.User.Name}");
+		NetExec(a1.Os, $"resource c /{domain1}/consil data={Meaning.Ampp_Council}{{analyzers={Net.Father0Key},{a1.User.Key} sefm=1 refm=1 rstfm=1}} by={a1.User.Name}");
 
 		// Resource-to-analyze creation - single file.
 		string path = CreateTestFile("releaseFile.txt");

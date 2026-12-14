@@ -30,11 +30,12 @@ class Impersonation : RdnTest
 		// Attempt to acquire domain using foreign username.
 		ExpectException(() => CreateDomain(a.Os, domain, b.User.Name, years: 1));
 
-		// Attempt to steal resources from an account. Attempting to sign with victim's user.
-		NetExec(a.Os, $"utility t from=User/{b.User.Id} to=User/{a.User.Id} st=10by e=10 by={a.User.Name} aor=expectfailure");
+		// Attempt to steal resources from an account, signing as the victim. The thief's vault has no key of the victim,
+		// so the command cannot even be signed: exception expected.
+		ExpectException(() => NetExec(a.Os, $"asset t from=User/{b.User.Id} to=User/{a.User.Id} what=10st by={b.User.Name} aor=expectfailure"));
 
 		// Attempt to steal resources from an account. Thief signs himself.
-		NetExec(a.Os, $"utility t from=User/{b.User.Id} to=User/{a.User.Id} st=10by e=10 by={a.User.Name} aor=expectfailure");
+		NetExec(a.Os, $"asset t from=User/{b.User.Id} to=User/{a.User.Id} what=10st by={a.User.Name} aor=expectfailure");
 	}
 
 }

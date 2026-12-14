@@ -29,7 +29,7 @@ class RdnUserEntity : RdnTest
 	public override void Logic()
 	{
 		NetExec(Oses[0], $"user entity name={Net.Father0Name}");
-		Assert(IsLogTailContainsSubstr(Net.Father0Signer.ToString(), userEntityCmdOutputLen));
+		Assert(IsLogTailContainsSubstr(Net.Father0Key.ToString(), userEntityCmdOutputLen));
 		NetExec(Oses[1], $"user entity name={u.Name}");
 		Assert(IsLogTailContainsSubstr(u.Key.ToString(), userEntityCmdOutputLen));
 

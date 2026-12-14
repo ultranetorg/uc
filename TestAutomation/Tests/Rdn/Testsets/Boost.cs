@@ -24,7 +24,7 @@ class Boost : RdnTest
 
 	Os minterOs, member;
 	string minter;
-	SecretKey minterKey;
+	Secp256k1Key minterKey;
 	Actor bystander;
 
 	public Boost() : base("Boost Test") {}
@@ -36,14 +36,14 @@ class Boost : RdnTest
 		member = Oses.First(IsMember);
 
 		// The test signs raw transactions itself, so it needs the signer's secret key.
-		minterKey	= SecretKey.Create();
+		minterKey	= Secp256k1Key.Create();
 		minterOs	= CreateOsNodePair();
 		minter		= GetUnusedUserName();
 
 		Wallet w = WalletCreate(minterOs, unlock: true);
 		VaultExec(minterOs, $"wallet ak wallet={w.Name} alias={minter} key={minterKey.Secret.ToHex()}");
 		minterOs.CreateSession(minter);
-		UserCreate(minterOs, minter, minterKey.Puplic);
+		UserCreate(minterOs, minter, minterKey.Public);
 		TopUpUser(minter);
 
 		bystander = CreateActor(topUp: true);
@@ -113,23 +113,18 @@ class Boost : RdnTest
 	string SendSigned(User from, long boost)
 	{
 		McvNode memberNode = GetNode(member);
-		int lastConfirmed;
-
-		lock(memberNode.Mcv.Lock)
-			lastConfirmed = memberNode.Mcv.LastConfirmedRound.Id;
 
 		// Spacetime only: an energy transfer would put the signer on the energy spenders list, and that check
 		// would catch a negative balance the boost check misses.
 		var transfer = new UtilityTransfer();
-		transfer.From		= EntityAddress.Parse(Net.Tables, $"User/{from.Id}");
-		transfer.To			= EntityAddress.Parse(Net.Tables, $"User/{bystander.User.Id}");
+		transfer.From		= EntityAddress.Parse(Net, $"User/{from.Id}");
+		transfer.To			= EntityAddress.Parse(Net, $"User/{bystander.User.Id}");
 		transfer.Spacetime	= 1;
 
 		var t = new Transaction
 		{
 			User		= from.Name,
 			Nonce		= from.LastNonce + 1,
-			Expiration	= lastConfirmed + Net.P * 2,
 			Boost		= boost,
 			Tag			= Guid.NewGuid().ToByteArray()
 		};

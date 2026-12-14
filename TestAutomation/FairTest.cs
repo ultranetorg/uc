@@ -268,7 +268,7 @@ abstract class FairTest : TestBase
 	{
 		NetExec(os, $"product c author={authorId} type={ProductType.Software} title={title} by={username} {Aor(aor)}");
 		AutoId productId = McvFind<Author>(authorId).Products[^1];
-		NetExec(os, $"product u id={productId} definition=\"{Token.Tags}=hype\" by={username}");
+		NetExec(os, $"product u id={productId} definition=\"{Token.LicenseType}=hype\" by={username}");
 		return productId;
 	}
 
@@ -298,14 +298,14 @@ abstract class FairTest : TestBase
 		return NetExec(a.Os, $"author r {FindFairUser(a.User.Name).Authors[^1]} years={years} by={a.User.Name} {Aor(aor)}");
 	}
 
-	public void TopUpAuthor(AutoId authId, long st = 1000000, long e = 10000)
+	public void TopUpAuthor(AutoId authId, long st = 1000000)
 	{
-		NetExec(Oses[0], $"utility t from=User/{Net.Father0Id} to=Author/{authId} st={st} e={e} by={Net.Father0Name}");
+		NetExec(Oses[0], $"asset t from=User/{Net.Father0Id} to=Author/{authId} what={Spacetime(st)} by={Net.Father0Name}");
 	}
 
-	public void TopUpStore(AutoId siteId, uint st = 1000000, uint e = 10000)
+	public void TopUpStore(AutoId siteId, uint st = 1000000)
 	{
-		NetExec(Oses[0], $"utility t from={McvTable.User}/{Net.Father0Id} to={FairTable.Store}/{siteId} st={st} e={e} by={Net.Father0Name}");
+		NetExec(Oses[0], $"asset t from={McvTable.User}/{Net.Father0Id} to={FairTable.Store}/{siteId} what={Spacetime(st)} by={Net.Father0Name}");
 	}
 
 	public object ProductUpdate(Os os, AutoId prodId, string definition, PublicKey signer, TransactionStatus await = TransactionStatus.Confirmed)
@@ -340,42 +340,36 @@ abstract class FairTest : TestBase
 	}
 
 	public long GetSpacetimeDiff(User u, Action a) {
-		long stBefore = FindUser(u.Name).Spacetime;
+		long stBefore = GetSpacetime(FindUser(u.Name));
 		a?.Invoke();
-		long stAfter = FindUser(u.Name).Spacetime;
+		long stAfter = GetSpacetime(FindUser(u.Name));
 		return stAfter - stBefore;
 	}
 
-	public (long, long) GetBalance(AutoId authorId)
+	public long GetBalance(AutoId authorId)
 	{
 		Author au = Oses[0].McvFind<Author>(authorId, Flow);
-		return (au.Spacetime, au.Energy);
+		return GetSpacetime(au);
 	}
 
-	public (long stDiff, long eDiff) GetCurrencyDiff(AutoId authorId, Action a)
+	public long GetCurrencyDiff(AutoId authorId, Action a)
 	{
-		(long st, long e) = GetBalance(authorId);
+		long st = GetBalance(authorId);
 		a();
-		(long st_after, long e_after) = GetBalance(authorId);
-		return (st_after - st, e_after - e);
+		return GetBalance(authorId) - st;
 	}
 
-	public (long stDiff, long eDiff) GetSiteTokenDiff(AutoId siteId, Action a)
+	public long GetSiteTokenDiff(AutoId siteId, Action a)
 	{
-		Store s_ = McvFind<Store>(siteId);
-		(long st, long e) = (s_.Spacetime, s_.Energy);
+		long st = GetSpacetime(McvFind<Store>(siteId));
 		a?.Invoke();
-		s_ = McvFind<Store>(siteId);
-		(long st_after, long e_after) = (s_.Spacetime, s_.Energy);
-		return (st_after - st, e_after - e);
+		return GetSpacetime(McvFind<Store>(siteId)) - st;
 	}
 
-	public (long stDiff, long eDiff) GetAuthorTokenDiff(AutoId authId, Action a) {
-		Author au = McvFind<Author>(authId);
-		(long st, long e) = (au.Spacetime, au.Energy);
+	public long GetAuthorTokenDiff(AutoId authId, Action a) {
+		long st = GetSpacetime(McvFind<Author>(authId));
 		a?.Invoke();
-		au = McvFind<Author>(authId);
-		return (au.Spacetime - st, au.Energy - e);
+		return GetSpacetime(McvFind<Author>(authId)) - st;
 	}
 
 	public void WaitForSync()
@@ -417,7 +411,7 @@ abstract class FairTest : TestBase
 
 	public static void AssertNoProposals(Store s, string failMsg = "Proposals exist.")
 	{
-		Assert(s.Proposals.Length == 0, failMsg);
+		Assert(s.Proposals.Count == 0, failMsg);
 	}
 
 

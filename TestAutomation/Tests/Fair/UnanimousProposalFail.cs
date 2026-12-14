@@ -45,7 +45,7 @@ class UnanimousProposalFail : FairTest
 		Vote(S.Id, mods[..4], Role.Moderator, all: true);
 		Vote(S.Id, [mods[4]], Role.Moderator, vote: (sbyte)SpecialChoice.Neither);
 
-		Assert(S.Proposals.Length == 0);
+		Assert(S.Proposals.Count == 0);
 
 		Propose(mods[0].Os, S.Id, mods[0].User.Id,
 			new CategoryCreation
@@ -53,7 +53,7 @@ class UnanimousProposalFail : FairTest
 				Title = "New Category"
 			}, mods[0].User.Name, Uccs.Fair.Role.Moderator);
 		Vote(S.Id, [mods[0]], Role.Moderator, vote: (sbyte)SpecialChoice.Neither);
-		Assert(S.Proposals.Length == 0);
+		Assert(S.Proposals.Count == 0);
 	}
 }
 

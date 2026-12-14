@@ -105,8 +105,8 @@ abstract public class TestBase
 
 	/// <summary>
 	/// Makes every generator in the nodes' memberships a member. A node declares candidacy by itself once its
-	/// generator has an account with at least <see cref="McvNet.DeclarationCost"/> energy, so this creates the
-	/// accounts, funds them from Father0 and then confirms transactions until all of them vote.
+	/// generator has an account (declaring candidacy costs nothing since the economy rework), so this creates the
+	/// accounts, funds them with spacetime from Father0 as Simulation does and then confirms transactions until all of them vote.
 	/// </summary>
 	protected void MakeAllGeneratorsMembers(List<Os> oses, int maxRounds = 100)
 	{
@@ -119,8 +119,8 @@ abstract public class TestBase
 			if(FindUser(name) == null)
 				UserCreate(os, name, os.Nexus.Vault.Find(name).Public);
 
-			// Twice the declaration cost: the declaration and the following votes need some energy too.
-			UtilityTransactionU2U(Oses[0], Net.Father0Id, Net.Father0Name, FindUser(name).Id, e: Net.DeclarationCost * 2);
+			// The same amount Simulation gives its generators.
+			UtilityTransactionU2U(Oses[0], Net.Father0Id, Net.Father0Name, FindUser(name).Id, st: GeneratorFunding);
 		}
 
 		// Rounds only advance while there is something to confirm, so keep a small transaction going until
@@ -132,7 +132,7 @@ abstract public class TestBase
 			if(i >= maxRounds)
 				throw new Exception($"Not all generators became members after {maxRounds} transactions. Not members: {string.Join(", ", oses.Where(o => !AreAllGeneratorsMembers(o)).Select(o => o.Name))}.");
 
-			UtilityTransactionU2U(Oses[0], Net.Father0Id, Net.Father0Name, pinged, e: 1);
+			UtilityTransactionU2U(Oses[0], Net.Father0Id, Net.Father0Name, pinged, st: 1);
 		}
 	}
 
@@ -168,7 +168,7 @@ abstract public class TestBase
 
 		var settings = CreateSettings(os);
 
-		settings.Api							= new() { LocalIP = os.IP };
+		settings.Api							= new() { Local = os.IP };
 		settings.Peering.Endpoint				= new(os.IP, Net.PpiPort);
 		settings.Peering.PermanentMin			= 2;
 		settings.Peering.InitialRandomization	= false;
@@ -342,14 +342,14 @@ abstract public class TestBase
 	}
 
 	/// <summary>
-	/// Confirms <paramref name="count"/> transactions that change no test account: Father0 sends 1 energy to itself.
+	/// Confirms <paramref name="count"/> transactions that change no test account: Father0 sends 1 spacetime to itself.
 	/// Rounds only advance while there is something to confirm, so use this to give a transaction you expect
 	/// to be rejected (or one accepted earlier) the chance to be executed before you check the result.
 	/// </summary>
 	public void ConfirmMoreRounds(int count = 2)
 	{
 		for(int i = 0; i < count; i++)
-			UtilityTransactionU2U(Oses[0], Net.Father0Id, Net.Father0Name, Net.Father0Id, e: 1);
+			UtilityTransactionU2U(Oses[0], Net.Father0Id, Net.Father0Name, Net.Father0Id, st: 1);
 	}
 
 	protected static void Assert(bool condition, string failMessage = "Assertion failed.")
@@ -451,12 +451,11 @@ abstract public class TestBase
 		return (PackageApe)NexusExec(a.Os, $"package c address={address} source={source} {(publish ? "publish" : "")} {Aor(aor)} by={a.User.Name}");
 	}
 
-	/// <summary> Get user's spacetime and energy balance.</summary>
-	/// <returns> Tuple(spacetime(byte/days), energy)</returns>
-	public (long, long) GetBalance(string userName)
+	/// <summary> Get user's spacetime balance (the `st` asset).</summary>
+	public long GetBalance(string userName)
 	{
 		User u = NetExec(Oses[0], $"user entity name={userName}") as User;
-		return (u.Spacetime, u.Energy);
+		return GetSpacetime(u);
 	}
 
 	public DateTime GetDomainExpirationDate(string domainAddress)
@@ -477,21 +476,29 @@ abstract public class TestBase
 		return (int)left.TotalDays;
 	}
 
+	/// <summary> How much spacetime a generator's account gets from Father0. </summary>
+	public const long GeneratorFunding = 1_000_000;
+
+	/// <summary> The spacetime balance of a user, author, store or any other asset holder. </summary>
+	public static long GetSpacetime(IAssetHolder holder) => (long)holder.GetBalance(Asset.Spacetime);
+
+	/// <summary> An amount of spacetime in the form commands take, e.g. `100st`. </summary>
+	public static string Spacetime(long amount) => new AssetAmount(Asset.Spacetime, amount).ToString();
+
 	/// <summary> User to user </summary>
-	public void UtilityTransactionU2U(Os os, AutoId from, string byUsername, AutoId to, long st = 0, long e = 0) {
-		NetExec(os, $"utility t from=User/{from} to=User/{to} st={st} e={e} by={byUsername}");
+	public void UtilityTransactionU2U(Os os, AutoId from, string byUsername, AutoId to, long st) {
+		NetExec(os, $"asset t from=User/{from} to=User/{to} what={Spacetime(st)} by={byUsername}");
 	}
 
-	public void UtilityTransactionU2U(Actor fromActor, Actor toActor, long st = 0, long e = 0)
+	public void UtilityTransactionU2U(Actor fromActor, Actor toActor, long st)
 	{
-		NetExec(fromActor.Os, $"utility t from=User/{fromActor.User.Id} to=User/{toActor.User.Id} st={st} e={e} by={fromActor.User.Name}");
+		NetExec(fromActor.Os, $"asset t from=User/{fromActor.User.Id} to=User/{toActor.User.Id} what={Spacetime(st)} by={fromActor.User.Name}");
 	}
 
-	public User TopUpUser(string username, uint st = 10000000, uint e = 100000)
+	public User TopUpUser(string username, uint st = 10000000)
 	{
 		User u = FindUser(username);
-		//NetExec(Oses[0], $"utility t from=User/{Net.Father0Id} to=User/{u.Id} st={st} e={e} by={Net.Father0Name}");
-		UtilityTransactionU2U(Oses[0], Net.Father0Id, Net.Father0Name, u.Id, st, e);
+		UtilityTransactionU2U(Oses[0], Net.Father0Id, Net.Father0Name, u.Id, st);
 		return FindUser(username);
 	}
 
@@ -867,20 +874,18 @@ abstract public class TestBase
 	//		sync = !Oses.Any((os) => os.Nodes.Any((n) => n.Peering.Synchronization != Synchronization.Synchronized));
 	//		if(!sync)
 	//		{
-	//			UserCreate(GetUnusedUserName(), Net.Father0Signer);
+	//			UserCreate(GetUnusedUserName(), Net.Father0Key);
 	//		}
 	//		Thread.Sleep(200);
 	//	}
 	//}
 
-	/// <summary> Get account spacetime and energy difference after and before the function execution.</summary>
-	/// <returns> Tuple(spacetime(byte/days), energy)</returns>
-	public (long stDiff, long eDiff) GetUserActionTokenDiff(string userName, Action a)
+	/// <summary> Get the change of the user's spacetime balance caused by the function execution.</summary>
+	public long GetUserActionTokenDiff(string userName, Action a)
 	{
-		(long st, long e) = GetBalance(userName);
+		long st = GetBalance(userName);
 		a();
-		(long st_after, long e_after) = GetBalance(userName);
-		return (st_after - st, e_after - e);
+		return GetBalance(userName) - st;
 	}
 
 	public T McvFind<T>(AutoId id) where T : class

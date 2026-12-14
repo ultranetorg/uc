@@ -58,7 +58,7 @@ class AnalysisPublication_E2E7 : RdnTest
 		uint sefm = 100;          // Size-Energy Fee Minimum (Bonus reward for the size of the resource that is analized)
 		uint refm = 5;          // Result Energy Fee Minimum
 		uint rstfm = 10;         // Result Space-Time Fee Minimum
-		AccountAddress[] zers = [Net.Father0Signer, analizer.User.Owner];
+		AccountAddress[] zers = [Net.Father0Key, analizer.User.Owner];
 		Uccs.Rdn.ResourceCreation counsilRC = NetExec(analizer.Os, $"resource c {counsilRes} data={nameof(DataType.Data)}{{type={ContentType.Ampp_Council} " +
 			$"analyzers={zers[0]},{zers[1]} sefm={sefm} refm={refm} rstfm={rstfm}}} by={analizer.User.Name}") as Uccs.Rdn.ResourceCreation;
 		(long stAfter_bd, long eAfter) = GetBalance(analizer.User.Name);

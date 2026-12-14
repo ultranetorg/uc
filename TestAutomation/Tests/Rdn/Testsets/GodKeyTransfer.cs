@@ -39,7 +39,7 @@ class GodKeyTransfer : RdnTest
 		Wallet w = WalletCreate(godOs, unlock: true);
 		VaultExec(godOs, $"wallet ak wallet={w.Name} alias={god} key={Mcv.God.Secret.ToHex()}");
 		godOs.CreateSession(god);
-		UserCreate(godOs, god, Mcv.God.Puplic);
+		UserCreate(godOs, god, Mcv.God.Public);
 
 		// Give it a known balance, so "more than it has" and "within it" are both well defined.
 		UtilityTransactionU2U(Oses[0], Net.Father0Id, Net.Father0Name, FindUser(god).Id, e: GodFunding);
@@ -73,8 +73,8 @@ class GodKeyTransfer : RdnTest
 	TransactionStatus Transfer(long energy)
 	{
 		var transfer = new UtilityTransfer();
-		transfer.From	= EntityAddress.Parse(Net.Tables, $"User/{FindUser(god).Id}");
-		transfer.To		= EntityAddress.Parse(Net.Tables, $"User/{receiver.User.Id}");
+		transfer.From	= EntityAddress.Parse(Net, $"User/{FindUser(god).Id}");
+		transfer.To		= EntityAddress.Parse(Net, $"User/{receiver.User.Id}");
 		transfer.Energy	= energy;
 
 		TransactionApe t = TransactUntilSettled(godOs, [transfer], god);

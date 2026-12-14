@@ -59,88 +59,11 @@ namespace TestAutomation;
 /// `Init()` and `Logic()` methods that our test launcher expectes test classes to have.
 /// </summary>
 /// 
-//InvalidResourceDownload PASSED
-//PackagesTest PASSED
-//WalletCreation PASSED
-//WalletLock PASSED
-//AuthorInfo PASSED
-//StoreCreation FAILED
-//DiscussedProposalCloseFail PASSED
-//FeeValidation FAILED
-//MiscTest FAILED
-//PublicationRemoval PASSED
-//ReviewCreationAndEdit PASSED
-//StoreCategoryCreation PASSED
-//StoreModerators PASSED
-//StorePolicyChange PASSED
-//StoreTextChange PASSED
-//StoreVoting PASSED
-//UnanimousProposalFail PASSED
-//VariadicProposal FAILED
-//FairUserNameUpdate PASSED
-//DomainCreation PASSED
-//DomainEntity FAILED
-//DomainNameMigrate PASSED
-//DomainPolicyUpdate FAILED
-//DomainRenew FAILED
-//DomainSecurity FAILED
-//EconomyCost FAILED
-//LinkCreate FAILED
-//LinkDeletion FAILED
-//LinkListInbounds FAILED
-//LinkListOutbounds FAILED
-//RdnUserCreation PASSED
-//RdnUserEntity PASSED
-//RdnUserNameUpdate PASSED
-//RdnUserUtilityTransfer FAILED
-//ResourceCreation PASSED
-//ResourceDestroy FAILED
-//ResourceDownloadCancellation FAILED
-//ResourceEntity FAILED
-//ResourceLocal FAILED
-//ResourceLocalSearch FAILED
-//ResourceUpdate FAILED
-//SubDomainCreation FAILED
-//UserBandwidthAllocation PASSED
-//WalletAccountAdd FAILED
-//WalletImport PASSED
-//WalletImportAccountByKey FAILED
-//WalletUnlock FAILED
-//AuthorExpiration PASSED
-//AccountListAuthors FAILED
-//AuthorAvatar FAILED
-//AuthorCreation PASSED
-//AuthorDomainVerification PASSED
-//AuthorEntity PASSED
-//AuthorName PASSED
-//AuthorRenewal FAILED
-//AuthorSecurity PASSED
-//FairUserCreation PASSED
-//FairUserEntity PASSED
-//FairUserUtilityTransfer FAILED
-//FileCreation PASSED
-//FileDestroy PASSED
-//FileEntity FAILED
-//ProductCreation FAILED
-//ProductEntity FAILED
-//StoreEntity FAILED
-//StoreRenewal FAILED
-//StoreExpiration PASSED
-//DirectorySharing FAILED
-//DomainAcquisitionConflict FAILED
-//DomainExpiration FAILED
-//FileSharing FAILED
-//OutsiderAnalysisPublication FAILED
-//SoloCreator FAILED
-//Dependencies PASSED
-//Impersonation PASSED
-//TransactionIntegrity FAILED
-//WrongResourceDataType FAILED
 
 class Program
 {
 	static List<Type> Only = [];
-	//static List<Type> Only = [typeof(FeeValidation)];
+	//static List<Type> Only = [typeof(ModeratorVoteImpersonation)];
 	static List<Type> TestsToSkip = [];
 
 	static int TimeoutSec = 60;

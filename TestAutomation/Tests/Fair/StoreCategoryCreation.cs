@@ -34,19 +34,19 @@ class StoreCategoryCreation: FairTest
 
 	public override void Logic()
 	{
-		Assert(S.Categories.Length == 0);
+		Assert(S.Categories.Count == 0);
 
 		Propose(mods[0].Os, S.Id, mods[0].User.Id,
 			new CategoryCreation { Title = "Social" }, mods[0].User.Name, Role.Moderator);
 		Vote(S.Id, mods, Role.Moderator, all: true);
 
-		Assert(S.Categories.Length == 1, "New category expected to be added.");
+		Assert(S.Categories.Count == 1, "New category expected to be added.");
 
 		Propose(mods[0].Os, S.Id, mods[0].User.Id,
 			new CategoryCreation { Title = "Games" }, mods[0].User.Name, Uccs.Fair.Role.Moderator);
 		Vote(S.Id, mods, Role.Moderator, all: true);
 
-		Assert(S.Categories.Length == 2, "New category expected to be added.");
+		Assert(S.Categories.Count == 2, "New category expected to be added.");
 
 		Propose(mods[0].Os, S.Id, mods[0].User.Id,
 			new CategoryCreation { Parent = S.Categories[^1], Title = "Games" }, mods[0].User.Name, Uccs.Fair.Role.Moderator);
@@ -54,7 +54,7 @@ class StoreCategoryCreation: FairTest
 
 		Category gamesCategory = McvFind<Category>(S.Categories[^1]);
 
-		Assert(S.Categories.Length == 2, "No new root categories is expected to be added.");
+		Assert(S.Categories.Count == 2, "No new root categories is expected to be added.");
 		Assert(gamesCategory.Categories.Length == 1, "New sub-category expected to be added.");
 
 		Category shootersSubCategory = McvFind<Category>(gamesCategory.Categories[^1]);
@@ -66,7 +66,7 @@ class StoreCategoryCreation: FairTest
 		gamesCategory = McvFind<Category>(S.Categories[^1]);
 		shootersSubCategory = McvFind<Category>(gamesCategory.Categories[^1]);
 
-		Assert(S.Categories.Length == 2, "No new root categories is expected to be added.");
+		Assert(S.Categories.Count == 2, "No new root categories is expected to be added.");
 		Assert(gamesCategory.Categories.Length == 1, "New sub-category expected to be added.");
 		Assert(shootersSubCategory.Categories.Length == 1, "New sub-category expected to be added.");
 	}

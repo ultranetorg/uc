@@ -71,21 +71,16 @@ class EmptySignatureTransaction : RdnTest
 	string SendUnsigned(Os member, User from)
 	{
 		McvNode memberNode = GetNode(member);
-		int lastConfirmed;
-
-		lock(memberNode.Mcv.Lock)
-			lastConfirmed = memberNode.Mcv.LastConfirmedRound.Id;
 
 		var transfer = new UtilityTransfer();
-		transfer.From	= EntityAddress.Parse(Net.Tables, $"User/{from.Id}");
-		transfer.To		= EntityAddress.Parse(Net.Tables, $"User/{attacker.User.Id}");
+		transfer.From	= EntityAddress.Parse(Net, $"User/{from.Id}");
+		transfer.To		= EntityAddress.Parse(Net, $"User/{attacker.User.Id}");
 		transfer.Energy	= Math.Max(1, from.Energy / 2);
 
 		var t = new Transaction
 		{
 			User		= from.Name,
 			Nonce		= from.LastNonce + 1,
-			Expiration	= lastConfirmed + Net.P * 2,
 			Tag			= Guid.NewGuid().ToByteArray(),
 			Signature	= [] // Zero-length on the wire; the receiver reads it back as null.
 		};

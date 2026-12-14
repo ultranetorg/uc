@@ -36,7 +36,7 @@ class ResourceCreation : RdnTest
 		
 		CreateResourceRaw(a, $"/{domain}/testResource", data);
 
-		CreateResource(a, $"/{domain}/consil", $"{Meaning.Ampp_Council}{{analyzers={Net.Father0Signer} sefm=1 refm=1 rstfm=1}}");
+		CreateResource(a, $"/{domain}/consil", $"{Meaning.Ampp_Council}{{analyzers={Net.Father0Key} pbfmin=1 rfmin=1}}");
 
 		// Exactly maximum size for a resorce creation data.
 		string hex = GetHexString(ResourceData.LengthMax);

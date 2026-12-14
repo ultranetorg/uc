@@ -133,7 +133,7 @@ class ForgedForkVote : RdnTest
 		{
 			// Members vote only while there is something to confirm, so an idle network has no real vote to attack.
 			// Each transaction makes the members vote for a few rounds; one of those votes is our chance.
-			Task traffic = Task.Run(() => UtilityTransactionU2U(alice, bob, e: 1));
+			Task traffic = Task.Run(() => UtilityTransactionU2U(alice, bob, st: 1));
 
 			while(!traffic.IsCompleted)
 			{
@@ -210,8 +210,8 @@ class ForgedForkVote : RdnTest
 		v.TargetHash					= real.TargetHash;
 		v.Leavers						= real.Leavers;
 		v.Violators						= real.Violators;
-		v.FriendTransferRequests		= real.FriendTransferRequests;
-		v.FriendTransferConfirmations	= real.FriendTransferConfirmations;
+		v.RelatumTransferRequests		= real.RelatumTransferRequests;
+		v.RelatumTransferConfirmations	= real.RelatumTransferConfirmations;
 		v.OutworldResults				= real.OutworldResults;
 
 		// One second later, so the payload and therefore the hash differ from the real vote. A fix that only
@@ -220,9 +220,9 @@ class ForgedForkVote : RdnTest
 		v.Time							= new Time(real.Time.Seconds + 1);
 
 		// No transactions: they would have to pass the "nearest member" rule and would only add noise.
-		// Random bytes of the right length: the attacker has no key, but the wire format reads exactly 64 bytes,
-		// so the vote is well-formed in every way except that the signature is not valid.
-		v.Signature						= RandomNumberGenerator.GetBytes(Cryptography.SignatureLength);
+		// The algorithm byte followed by 64 random bytes: the attacker has no key, but this is the shape of a real
+		// Secp256k1 signature, so the vote is well-formed in every way except that the signature is not valid.
+		v.Signature						= [(byte)SignatureAlgorithm.Secp256k1, ..RandomNumberGenerator.GetBytes(64)];
 
 		return v;
 	}
@@ -265,7 +265,7 @@ class ForgedForkVote : RdnTest
 	/// <summary> Pushes a legitimate transaction through. Returns null if it was confirmed, or why the network failed. </summary>
 	string CheckNetworkAlive()
 	{
-		Task legit = Task.Run(() => UtilityTransactionU2U(alice, bob, e: 1));
+		Task legit = Task.Run(() => UtilityTransactionU2U(alice, bob, st: 1));
 		DateTime deadline = DateTime.UtcNow + LivenessTimeout;
 
 		while(true)

@@ -82,7 +82,7 @@ class DiscussedProposalCloseFail : FairTest
 		}], authors[5].User.Name);
 		Vote(S.Id, [authors[5]], Role.Publisher, vote: (sbyte)SpecialChoice.Neither);
 
-		Assert(S.Proposals.Length == 0);
+		Assert(S.Proposals.Count == 0);
 		Assert(string.IsNullOrEmpty(S.Description));
 	}
 }

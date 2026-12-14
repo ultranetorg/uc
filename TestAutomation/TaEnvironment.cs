@@ -13,10 +13,10 @@ namespace TestAutomation;
 /// </summary>
 public class Father
 {
-	public SecretKey	Key { get; }
+	public Secp256k1Key	Key { get; }
 	public string		Name => Key.Tag;
 
-	public Father(SecretKey key)
+	public Father(Secp256k1Key key)
 	{
 		Key = key;
 	}
@@ -51,11 +51,11 @@ public static class TaEnvironment
 		var name = $"f{i:000}";
 		var seed = SHA256.HashData(Encoding.UTF8.GetBytes($"Ultranet TestAutomation father {name}"));
 
-		return new Father(new SecretKey(seed, name));
+		return new Father(new Secp256k1Key(seed, name));
 	}
 
 	/// <summary>
-	/// Every network has the same Father0 public key built into UC (`McvNet.Father0Signer`).
+	/// Every network has the same Father0 public key built into UC (`McvNet.Father0Key`).
 	/// Its private key is not public, so TA gives its own networks a test Father0 instead,
 	/// whose private key is `Fathers[0]`. All TA nodes run in this process and use the same
 	/// `Rdn.TA` and `Fair.TA` objects, so setting the field on them is enough.
@@ -63,11 +63,11 @@ public static class TaEnvironment
 	/// </summary>
 	public static void UseTestFather0()
 	{
-		var field = typeof(McvNet).GetField(nameof(McvNet.Father0Signer), BindingFlags.Instance | BindingFlags.Public)
-					?? throw new Exception($"{nameof(McvNet)}.{nameof(McvNet.Father0Signer)} is not a public instance field anymore: update {nameof(TaEnvironment)}.{nameof(UseTestFather0)}.");
+		var field = typeof(McvNet).GetField(nameof(McvNet.Father0Key), BindingFlags.Instance | BindingFlags.Public)
+					?? throw new Exception($"{nameof(McvNet)}.{nameof(McvNet.Father0Key)} is not a public instance field anymore: update {nameof(TaEnvironment)}.{nameof(UseTestFather0)}.");
 
 		// Strip tag to match original format.
-		var key = new PublicKey(Fathers[0].Key.Puplic.Bytes);
+		var key = new PublicKey(Fathers[0].Key.Public.Bytes);
 
 		foreach(McvNet net in new McvNet[] {Uccs.Rdn.Rdn.TA, Uccs.Fair.Fair.TA})
 		{
@@ -76,7 +76,7 @@ public static class TaEnvironment
 
 			field.SetValue(net, key);
 
-			if(!net.Father0Signer.Bytes.SequenceEqual(key.Bytes))
+			if(!net.Father0Key.Bytes.SequenceEqual(key.Bytes))
 				throw new Exception($"Could not set the test Father0 on {net.GetType().Name}.");
 		}
 	}

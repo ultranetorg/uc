@@ -63,7 +63,7 @@ class AuthorExpiration : FairTest
 		// According to @Maximion nothing gets deleted when author expires.
 		// Publication is not deleted on the site - it is present. This is expected according to @Maximion.
 		Assert(McvFind<Store>(storeId).PublicationsCount == 1);
-		Assert(McvFind<Product>(publishedProductId).Publications.Length == 1);
+		Assert(McvFind<Product>(publishedProductId).Publications.Count == 1);
 	}
 
 }

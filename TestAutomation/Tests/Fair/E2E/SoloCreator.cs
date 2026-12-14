@@ -47,10 +47,10 @@ class SoloCreator : FairTest
 
 		Author au = McvFind<Author>(authorId);
 		Store s = McvFind<Store>(siteId);
-		Assert(au.Products.Length == 1);
+		Assert(au.Products.Count == 1);
 		Assert(s.PublicationsCount == 1);
-		Assert(s.UnpublishedPublications.Length == 0);
-		Assert(s.ChangedPublications.Length == 0);
+		Assert(s.UnpublishedPublications.Count == 0);
+		Assert(s.ChangedPublications.Count == 0);
 
 		NetExec(Oses[1], $"site e {s.Id}");
 		NetExec(Oses[1], $"product e {au.Products[0]}");

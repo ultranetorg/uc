@@ -37,7 +37,7 @@ class FileDestroy : FairTest
 	public override void Logic()
 	{
 		DestroyFile(a, McvFind<Author>(authorId).Files[0]);
-		Assert(McvFind<Author>(authorId).Files.Length == 0);
+		Assert(McvFind<Author>(authorId).Files.Count == 0);
 
 		ParamsTest();
 	}
