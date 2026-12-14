@@ -36,13 +36,6 @@ public partial class Product
 
 	static Field Country(Token token = Token.Country) => new(token, FieldType.StringAnsi, FieldFlag.Multi, length: 4); /// ISO 3166-1 alpha-2, ISO 3166-3 for former countries (SUHH)
 
-	static Field Distributive(FieldFlag fieldFlag = FieldFlag.Multi | FieldFlag.Tree) =>
-		new(Token.Distributive, FieldType.StringUtf8, fieldFlag, fields:     /// a form of distribution
-		[
-			new (Token.Type,	FieldType.DistributionType),		/// archive, exe/msi installer, torrent, rdn package etc.
-			new (Token.Source,	FieldType.URI,				FieldFlag.Optional),	/// links
-		]);
-
 	static Field Localized(Token name, FieldFlag flags, FieldType type = FieldType.TextUtf8, long length = int.MaxValue)
 		=> new(name, flags: flags, fields: [
 												Language(),
@@ -85,6 +78,12 @@ public partial class Product
 													]),
 												]);
 
+	static readonly Field Distributive =	new(Token.Distributive, FieldType.StringUtf8, flags: FieldFlag.Multi | FieldFlag.Tree, fields:     /// a form of distribution
+											[
+												new (Token.Type,	FieldType.DistributionType),		/// archive, exe/msi installer, torrent, rdn package etc.
+												new (Token.Source,	FieldType.URI,				FieldFlag.Optional),	/// links
+											]);
+
 	static readonly Field Genre = new(Token.Genre,	[
 														new (Token.Value, FieldType.StringAnsi, FieldFlag.Multi, 32), // List of genres: Horror, RTS etc
 													]);
@@ -94,7 +93,7 @@ public partial class Product
 					new (Token.Date,	FieldType.Date, FieldFlag.Optional),
 					new (Token.Version,	FieldType.StringUtf8, length: 16),
 
-					Distributive(),
+					Distributive,
 
 					new (Token.Requirements,
 					[
@@ -201,7 +200,7 @@ public partial class Product
 												new (Token.Author,		FieldType.StringUtf8,	FieldFlag.Optional,	length: 256),
 											]),
 
-											Distributive()
+											Distributive
 										]),
 
 										//Party(Token.Studio, FieldFlag.Optional|FieldFlag.Multi),
