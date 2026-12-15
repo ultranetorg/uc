@@ -15,7 +15,7 @@ public class RdnRound : Round
 
 	public RdnRound(RdnMcv mcv) : base(mcv)
 	{
-		DomainNames	= new (mcv.DomainNames);
+		DomainNames		= new (mcv.DomainNames);
 		Domains			= new (mcv.Domains);
 		Resources		= new (mcv.Resources);
 		Releases		= new (mcv.Releases);

@@ -134,7 +134,7 @@ public abstract class McvNet : Net
 	public long									OperationEnergyRatingCost			{get; protected set;} = 1;
 	public long									CandidacyDeclarationRatingCost		{get; protected set;} = 1000;
 	public const long							SpacetimeDayEmission				= 1024L * 1024L * IdealRoundsPerDay;
-	public long									AssetCost							{get; protected set;} = 1000_0000_000;
+	public long									AssetCost							{get; protected set;} = 1_000_000_000;
 
 	public readonly string						Father0Name = "f000000000";
 	public readonly AutoId						Father0Id = new (1);
