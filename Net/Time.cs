@@ -6,11 +6,11 @@ namespace Uccs.Net;
 
 public struct Time : IBinarySerializable
 {
-	public int						Seconds;
-	public int						Hours => (int)(Seconds/TimeSpan.SecondsPerHour);
-	public short					Days => (short)(Seconds/TimeSpan.SecondsPerDay);
-	public short					Months => (short)(Seconds/(TimeSpan.SecondsPerDay * 30));
-	public byte						Years => (byte)(Seconds/(TimeSpan.SecondsPerDay * 365));
+	public long						Seconds;
+	public long						Hours => Seconds/TimeSpan.SecondsPerHour;
+	public long						Days => Seconds/TimeSpan.SecondsPerDay;
+	public long						Months => Seconds/(TimeSpan.SecondsPerDay * 30);
+	public long						Years => Seconds/(TimeSpan.SecondsPerDay * 365);
 	public const string				DateFormat = "yyyy-MM-dd HH:mm:ss";
 
 	public static readonly Time		Zero = new Time(0);
@@ -32,11 +32,24 @@ public struct Time : IBinarySerializable
 	public TimeSpan					ToTimeSpan() => TimeSpan.FromSeconds(Seconds);
 	public static Time				Max(Time a, Time b) => a > b ? a : b;
 
+	public int DaysInt
+	{
+		get
+		{
+			var d = Seconds/TimeSpan.SecondsPerDay;
+
+			if(d < int.MinValue || d > int.MaxValue)
+				throw new OverflowException();
+
+			return (int)d;
+		}
+	}
+
 	public Time()
 	{
 	}
 
-	public Time(int seconds)
+	public Time(long seconds)
 	{
 		Seconds = seconds;
 	}
@@ -68,7 +81,7 @@ public struct Time : IBinarySerializable
 
 	public static Time FromHours(int hours)
 	{
-		return new Time(hours * (int)TimeSpan.SecondsPerHour);
+		return new Time(hours * TimeSpan.SecondsPerHour);
 	}
 
 	public static Time FromYears(int years)
@@ -78,17 +91,17 @@ public struct Time : IBinarySerializable
 
 	public static Time FromDays(int days)
 	{
-		return new Time(days * (int)TimeSpan.SecondsPerDay);
+		return new Time(days * TimeSpan.SecondsPerDay);
 	}
 
 	public void Read(Reader r)
 	{
-		Seconds = r.Read7BitEncodedInt();
+		Seconds = r.Read7BitEncodedInt64();
 	}
 
 	public void Write(Writer w)
 	{
-		w.Write7BitEncodedInt(Seconds);
+		w.Write7BitEncodedInt64(Seconds);
 	}
 }
 

@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+﻿using System.Collections.Immutable;
+using System.Diagnostics;
 
 namespace Uccs.Rdn;
 
@@ -25,11 +26,6 @@ public class RdnRound : Round
 	public override Execution CreateExecution(Transaction transaction)
 	{
 		return new RdnExecution(Mcv, this, transaction);
-	}
-
-	public override long UserAllocationFee()
-	{
-		return Execution.ToBD(Mcv.Net.EntityLength, Uccs.Net.Mcv.Forever);
 	}
 
 	public override System.Collections.IDictionary AffectedByTable(TableBase table)
@@ -104,7 +100,7 @@ public class RdnRound : Round
 	{
 		base.ReadGraphState(reader);
 
-		Candidates	= reader.Read<RdnGenerator>(m => m.ReadCandidate(reader)).Cast<Member>().ToList();
-		Members		= reader.ReadMany<RdnGenerator>().Cast<Member>().ToList();
+		Candidates	= reader.Read<RdnGenerator>(m => m.ReadCandidate(reader)).Cast<Member>().ToImmutableList();
+		Members		= reader.ReadMany<RdnGenerator>().Cast<Member>().ToImmutableList();
 	}
 }

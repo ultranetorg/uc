@@ -16,8 +16,6 @@ public abstract class Round : IBinarySerializable
 	public Round										Target		=> Mcv.FindRound(TargetId);
 	public Round										Voting		=> Mcv.FindRound(Id + Net.P);
 	public long											PerVoteOperationsMaximum		=> Mcv.Net.OperationsPerRoundMaximum / (Id < Mcv.JoinToVote ? 1 : Senders.Count());
-	//public long										PerVoteTransactionsLimit		=> Mcv.Net.TransactionsPerRoundMaximum / Members.Count;
-	//public long										PerVoteBandwidthAllocationLimit	=> Mcv.Net.BandwidthAllocationPerRoundMaximum / Members.Count;
 
 	public bool											IsFull => AffectedCount >= Net.AffectedsMaximum;
 	public virtual int									AffectedCount => Mcv.Tables.Sum(i => AffectedByTable(i).Count);
@@ -28,11 +26,10 @@ public abstract class Round : IBinarySerializable
 	public TableState<StringId, Asset, AssetTable>		Assets;
 	public TableState<StringId, Relatum, RelatumTable>	Relatums;
 	public long[]										Spacetimes;
-	public long[]										Bandwidths;
-	public List<Member>									Candidates;
+	public ImmutableList<Member>						Candidates;
+	public ImmutableList<Member>						Members;
 	public List<OutworldTransaction>					OutworldTransactions;
 	public OrderedDictionary<IccpTransaction, string>	IccTransactions;
-	public List<Member>									Members;
 
 	public Member[]										Senders;
 	public Member[]										Voters;
@@ -53,7 +50,6 @@ public abstract class Round : IBinarySerializable
 	public PublicKey[]									ConsensusFundJoiners = [];
 	public PublicKey[]									ConsensusFundLeavers = [];
 	public long											ConsensusOperationCost;
-	//public int											ConsensusOverloadRound;
 	public byte[][]										ConsensusIncomingTransfers;
 	public IccpTransferResult[]							ConsensusOutgoingTransfers;
 	public OutworldResult[]								ConsensusOutworlds = {};
@@ -68,7 +64,6 @@ public abstract class Round : IBinarySerializable
 
 	public byte[]										Raw { get; set; }
 
-	public abstract long								UserAllocationFee();
 	public virtual void									CopyConfirmed(){}
 	public virtual void									RegisterForeign(Operation operation, Time time){}
 
@@ -367,7 +362,6 @@ public abstract class Round : IBinarySerializable
 		Candidates			= Id == 0 ? [] : Previous.Candidates; /// cloned in Execution.AffectCandidate
 		Members				= Id == 0 ? [] : Previous.Members;
 		Funds				= Id == 0 ? [] : Previous.Funds;
-		Bandwidths			= Id == 0 ? [] : Previous.Bandwidths;
 		Spacetimes			= Id == 0 ? [] : Previous.Spacetimes;
 		OutworldTransactions= Id == 0 ? [] : Previous.OutworldTransactions;
 		IccTransactions		= Id == 0 ? [] : Previous.IccTransactions;
@@ -425,7 +419,6 @@ public abstract class Round : IBinarySerializable
 		AffectedUsers			= AffectedUsers.SetItems(execution.AffectedUsers);
 		Candidates				= execution.Candidates;
 		Spacetimes				= execution.Spaces;
-		Bandwidths				= execution.Bandwidths;
 		OutworldTransactions	= execution.OutworldTransactions;
 		IccTransactions			= execution.IccTransactions;
 
@@ -447,7 +440,7 @@ public abstract class Round : IBinarySerializable
 		Execute(ConsensusTransactions);
 
 		OutworldTransactions	= [..OutworldTransactions];
-		IccTransactions		= new(IccTransactions);
+		IccTransactions			= new(IccTransactions);
 
 		CopyConfirmed();
 		
@@ -469,53 +462,51 @@ public abstract class Round : IBinarySerializable
 		foreach(var t in OrderedTransactions)	t.Status = TransactionStatus.FailedOrNotFound;
 		foreach(var t in ConsensusTransactions)	t.Status = TransactionStatus.Confirmed;
 
-		Members = [..Members];
-
 		foreach(var i in ConsensusViolators.Select(i => Members.Find(j => j.Generator == i)))
 		{
-			e.AffectUser(i.Generator).AverageUptime = 0;
-			Members.Remove(i);
+			var u = e.AffectUser(i.Generator);
+			u.TotalUptime		= 0;
+			u.TotalMemberships	= 0;
+
+			Members = Members.Remove(i);
 		}
 
 		foreach(var i in ConsensusMemberLeavers.Select(i => Members.Find(j => j.Generator == i)))
 		{
 			var a = e.AffectUser(i.Generator);
 			
-			a.AverageUptime = (a.AverageUptime + Id - i.Since)/(a.AverageUptime == 0 ? 1 : 2);
+			a.TotalMemberships	+= 1;
+			a.TotalUptime		+= Id - i.Since;
 			
-			Members.Remove(i);
+			Members = Members.Remove(i);
 
 			Mcv.Log?.Report(this, $"Left - Round {Id} - {a}");
-
-			///if(Mcv.Settings.Generators.Any(i => i.Id == a.Id))
-			///	Debugger.Break();
 		}
 
-		foreach(var i in e.Candidates.TakeLast(Mcv.Net.MembersMaximum - Members.Count).ToArray())
+		foreach(var i in e.Candidates.TakeLast(Mcv.Net.MembersMaximum - Members.Count).ToArray()) /// TODO Maximion : take with a reserve
 		{
 			var c = e.AffectCandidate(i.Generator);
 			
 			c.Since = Id + Mcv.JoinToVote;
 			
-			e.Candidates.Remove(c);
-			Members.Add(c);
+			e.Candidates = e.Candidates.Remove(c);
+			Members = Members.Add(c);
 		}
 
 		Funds = [..Funds];
 		Funds.RemoveAll(i => ConsensusFundLeavers.Contains(i));
 		Funds.AddRange(ConsensusFundJoiners);
 
-
 		if(Id > 0)
 		{
-			var d = ConsensusTime.Days - Previous.ConsensusTime.Days;
+			var d = ConsensusTime.DaysInt - Previous.ConsensusTime.DaysInt;
 			
 			if(d > 0) /// day switched
 			{
 				foreach(var i in Members.Select(i => e.AffectUser(i.Beneficiary)))
 				{
 					string _e = null;
-					e.AffectBalance(i, Asset.Spacetime, d * (McvNet.SpacetimeDayEmission + e.Spaces.Skip(ConsensusTime.Days).Take(d).Sum()) / Members.Count, ref _e);
+					e.AffectBalance(i, Asset.Spacetime, d * (McvNet.SpacetimeDayEmission + e.Spaces.Skip(ConsensusTime.DaysInt).Take(d).Sum()) / Members.Count, ref _e);
 				}
 			}
 		}
@@ -687,7 +678,6 @@ public abstract class Round : IBinarySerializable
 	{
 		writer.Write7BitEncodedInt(Id);
 		writer.Write(Hash);
-		writer.Write(Bandwidths, writer.Write7BitEncodedInt64);
 		writer.Write(Funds);
 		writer.Write(Spacetimes, writer.Write7BitEncodedInt64);
 
@@ -701,7 +691,6 @@ public abstract class Round : IBinarySerializable
 	{
 		Id						= reader.Read7BitEncodedInt();
 		Hash					= reader.ReadHash();
-		Bandwidths				= reader.ReadArray(reader.Read7BitEncodedInt64);
 		Funds					= reader.ReadList<PublicKey>();
 		Spacetimes				= reader.ReadArray(reader.Read7BitEncodedInt64);
 

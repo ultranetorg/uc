@@ -32,6 +32,12 @@ public class UserRenaming : RdnOperation
 			return;
 		}
 
+		if(User.Name.Length < Uccs.Net.User.FreeNameLengthMin)
+		{
+			var fee = Execution.NameSpacetimeFee(Mcv.Forever.Years, User.Name);
+			execution.AffectBalance(User, Asset.Spacetime, fee, ref Error);
+		}
+
 		execution.UserNames.Unregister(User.Name);
 
 		User.Name = Name;
@@ -39,5 +45,11 @@ public class UserRenaming : RdnOperation
 		execution.UserNames.Register(User.Name, User.Id);
 
 		execution.DecreaseEnergyRating(User);
+
+		if(Name.Length < Uccs.Net.User.FreeNameLengthMin)
+		{
+			var fee = Execution.NameSpacetimeFee(Mcv.Forever.Years, Name);
+			execution.AffectBalance(User, Asset.Spacetime, -fee, ref Error);
+		}
 	}
 }

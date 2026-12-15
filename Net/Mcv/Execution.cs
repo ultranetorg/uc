@@ -1,4 +1,5 @@
-﻿using System.Numerics;
+﻿using System.Collections.Immutable;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 
 namespace Uccs.Net;
@@ -12,15 +13,12 @@ public class Execution : ITableExecution
 
 	Dictionary<int, int>[]								_NextEids;
 	long[]												AffectedSpaces;
-	long[]												AffectedBandwidths;
 	List<OutworldTransaction>							AffectedOutworldTransactions;
 	OrderedDictionary<IccpTransaction, string>			AffectedIccTransaction;
-	List<Member>										_Candidates;
 	
+	public ImmutableList<Member>						Candidates;
 	public Dictionary<int, int>[]						NextEids => _NextEids ??= [..Mcv.Tables.Select(i => new Dictionary<int, int>())];
 	public long[]										Spaces  { get => AffectedSpaces ?? Round.Spacetimes; set => AffectedSpaces = value; }
-	public long[]										Bandwidths { get => AffectedBandwidths ?? Round.Bandwidths; set => AffectedBandwidths = value; }
-	public List<Member>									Candidates { get => _Candidates ?? Round.Candidates; }
 	public List<OutworldTransaction>					OutworldTransactions { get => AffectedOutworldTransactions ?? Round.OutworldTransactions; set => AffectedOutworldTransactions = value; }
 	public OrderedDictionary<IccpTransaction, string>	IccTransactions { get => AffectedIccTransaction ?? Round.IccTransactions; set => AffectedIccTransaction = value; }
 
@@ -45,11 +43,14 @@ public class Execution : ITableExecution
 		Transaction = transaction;
 		Relatums = new(this);
 		Assets = new(this);
+		Candidates = Round.Candidates;
 	}
 
-	public void AffectBandwidths()
+	public static long NameSpacetimeFee(long years, string address)
 	{
-		AffectedBandwidths ??= [..Round.Bandwidths];
+		var l = Math.Min((long)address.Length, 10);
+
+		return 10_000_000L * years / (l * l * l * l);
 	}
 
 	public void AffectSpaces()
@@ -80,7 +81,7 @@ public class Execution : ITableExecution
 	{
 		if(Mcv.Users.Id == table)		return FindUser(id as AutoId) != null ?			AffectUser(id as AutoId) : null;
 		if(Mcv.Assets.Id == table)		return Assets.Find(id as StringId) != null ?	Assets.Affect(id as StringId) : null;
-		if(Mcv.Relatums.Id == table)		return Relatums.Find(id as StringId) != null ?	Relatums.Affect(id as StringId) : null;
+		if(Mcv.Relatums.Id == table)	return Relatums.Find(id as StringId) != null ?	Relatums.Affect(id as StringId) : null;
 
 		return null;
 	}
@@ -219,7 +220,7 @@ public class Execution : ITableExecution
 		else
 			AffectSpaces(); /// needed below
 
-		for(int i = start; i < exp; i++)
+		for(var i = start; i < exp; i++)
 			Spaces[i] += consumer.Space;
 
 	}
@@ -271,12 +272,12 @@ public class Execution : ITableExecution
 
 		if(u == null)
 		{	
-//			if(!User.IsNameValid(name))
-//			{
-//				Transaction.Error = Operation.InvalidName;
-//				return null;
-//			}
-//		
+			if(!User.IsFirstNameValid(name))
+			{
+				Transaction.Error = Operation.InvalidName;
+				return null;
+			}
+		
 			u = CreateUser(name);
 		}
 		else
@@ -334,15 +335,11 @@ public class Execution : ITableExecution
 
 	public virtual User CreateUser(string name)
 	{
-		//var b = UserTable.KeyToBucket(name);
-		//int e = GetNextEid(Mcv.Users, b);
-
 		var a = Mcv.Users.Create();
 
 		a.Id			= LastCreatedId = new AutoId(IncrementMetaInt(MetaEntityType.UserIdCounter));
 		a.Name			= name;
 		a.Assets		= [];
-		//a.Permissions	= [new Permission {Operations = [], Users = [a.Id]}];
 
 		AffectedUsers[a.Id] = a;
 
@@ -372,24 +369,26 @@ public class Execution : ITableExecution
 
 	public Member AffectCandidate(AutoId generator)
 	{
-		_Candidates ??= [..Round.Candidates];
-
 		var i = Candidates.FindIndex(i => i.Generator == generator);
 
 		if(i == -1)
 		{
 			var c = Mcv.CreateGenerator();
 
-			Candidates.Add(c);
+			Candidates = Candidates.Add(c);
 		
 			if(Candidates.Count > Mcv.Net.CandidatesMaximum)
-				Candidates.RemoveAt(0);
+				Candidates = Candidates.RemoveAt(0);
 
 			return c;
 		}
 		else
 		{
-			 return Candidates[i] = Candidates[i].Clone();
+			var c = Candidates[i].Clone();
+			
+			Candidates = Candidates.SetItem(i, c) ;
+
+			return c;
 		}
 	}
 

@@ -74,11 +74,4 @@ public class RdnExecution : Execution
 			AffectBalance(user, Asset.Spacetime, -fee, ref error);
 		}
 	}
-
-	public static int NameSpacetimeFee(int years, string address)
-	{
-		var l = Math.Min(address.Length, 10);
-
-		return 10_000_000 * years / (l * l * l * l);
-	}
 }
