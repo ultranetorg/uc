@@ -36,6 +36,14 @@ public partial class Product
 
 	static Field Country(Token token = Token.Country) => new(token, FieldType.StringAnsi, FieldFlag.Multi, length: 4); /// ISO 3166-1 alpha-2, ISO 3166-3 for former countries (SUHH)
 
+	static Field Credit(FieldFlag flags) =>
+		new(Token.Credit, flags: flags, fields:
+		[
+			new (Token.Type,	FieldType.StringAnsi,	length: 32),		/// Author, Compiler, Illustrator, Translator, Editor, Narrator
+			new (Token.Name,	FieldType.StringUtf8,	length: 256),
+			Uri(FieldFlag.Optional),
+		]);
+
 	static Field Localized(Token name, FieldFlag flags, FieldType type = FieldType.TextUtf8, long length = int.MaxValue)
 		=> new(name, flags: flags, fields: [
 												Language(),
@@ -65,7 +73,6 @@ public partial class Product
 															new (Token.LicenseType,			FieldType.StringUtf8, length: 256),
 															new (Token.LicensingDetailsUrl,	FieldType.URL, FieldFlag.Optional, length: 256), /// a link to publisher website where various licensing details are described
 															..(includeEula ? new Field[] { new (Token.EULA, FieldType.TextUtf8, length: 65536) } : []), /// full text of EULA
-															new (Token.OfficialReleaseDate,	FieldType.Date), // 1999 for StarCraft
 															new (Token.Price,				FieldType.Money, FieldFlag.Optional), /// if a price is fixed
 														];
 
@@ -132,19 +139,59 @@ public partial class Product
 				]);
 
 	static readonly Field[] Book =	[
-										new (Token.DescriptionMinimal,  [
-																			new (Token.Language,	FieldType.LanguageCode,	length: 8),
-																			new (Token.Value,		FieldType.TextUtf8,		length: 1024),
-																		]),
-										new (Token.DescriptionMaximal,  [
-																			new (Token.Language,	FieldType.LanguageCode,	length: 8),
-																			new (Token.Value,		FieldType.TextUtf8,		length: int.MaxValue),
-																		]),
-										new (Token.ISBN, FieldType.StringAnsi, length: 13),
+										..Common(),
+										Language(token: Token.OriginalLanguage, fieldFlag: FieldFlag.Optional),		// Optional, если книга содержит только картинки (?)
+										new (Token.OfficialReleaseYear, FieldType.Integer),							// год первой публикации, < 0 — до н. э.
+										Genre,
+										AgeRatings,
+										Credit(FieldFlag.Optional | FieldFlag.Multi),								// авторы, составители
+										new (Token.OriginalCover, FieldType.FileId, FieldFlag.Optional),
+
+										// нет Series — отдельная книга
+										new (Token.Series, FieldType.StringUtf8, length: 128, flags: FieldFlag.Optional, fields:						// "Сказки народов мира"
+										[
+											new (Token.Total,	FieldType.Integer, FieldFlag.Optional),													// томов в серии: 10
+											new (Token.Number,	FieldType.Integer, FieldFlag.Optional | FieldFlag.ThisOrAnother),						// продукт — отдельный том: его номер
+											new (Token.Book,	flags: FieldFlag.Optional | FieldFlag.Multi, fields:			// продукт — вся серия: её тома
+											[
+												new (Token.Number,			FieldType.Integer),
+												new (Token.OriginalTitle,	FieldType.StringUtf8,	FieldFlag.Optional, length: 256),	// "Сказки русских писателей XX века"
+												new (Token.Cover,			FieldType.FileId,		FieldFlag.Optional),
+												Localized(Token.Title, FieldFlag.Optional | FieldFlag.Multi, FieldType.StringUtf8, 256),
+												Localized(Token.DescriptionMaximal, FieldFlag.Optional | FieldFlag.Multi),
+												Credit(FieldFlag.Optional | FieldFlag.Multi),
+											]),
+										]),
+
+										new (Token.Release, FieldType.StringUtf8, flags: FieldFlag.Multi, length: 128, fields:			// "Эксмо, 2015, твёрдый переплёт"
+										[
+											new (Token.Number,	FieldType.Integer,		FieldFlag.Optional),							// том серии; нет — комплект или отдельная книга
+											new (Token.Date,	FieldType.Date),
+											new (Token.ISBN,	FieldType.StringAnsi,	FieldFlag.Optional,	length: 17),				// бывает и у аудиокниг
+											Language(),
+											Credit(FieldFlag.Optional | FieldFlag.Multi),												// переводчик, редактор, иллюстратор, чтец
+											Party(Token.Publisher,  FieldFlag.Optional | FieldFlag.Multi),
+											new (Token.Cover, FieldType.FileId, FieldFlag.Optional),
+
+											new (Token.Print, flags: FieldFlag.Optional | FieldFlag.ThisOrAnother, fields:
+											[
+												new (Token.Pages,	FieldType.Integer,		FieldFlag.Optional),
+												new (Token.Format,	FieldType.StringAnsi,	FieldFlag.Optional, length: 32),			// Hardcover, Paperback
+											]),
+											new (Token.Audio, flags: FieldFlag.Optional | FieldFlag.ThisOrAnother, fields:
+											[
+												new (Token.Duration,	FieldType.Integer),												// секунды
+												new (Token.Type,		FieldType.StringAnsi,	FieldFlag.Optional,		length: 16),	// Unabridged, Abridged, Dramatized
+												new (Token.Format,		FieldType.StringAnsi,	FieldFlag.Optional,		length: 32),	// MP3 128 kbps, M4B, FLAC
+											]),
+
+											Distributive,
+										]),
 									];
 
 	static readonly Field[] Video =	[
 										..Common(),
+										new (Token.OfficialReleaseDate, FieldType.Date),
 										Party(Token.Studio, FieldFlag.Optional|FieldFlag.Multi),
 										new (Token.Type,	[
 																new (Token.Value, FieldType.StringAnsi, length: 32),	/// Movie, Series, Miniseries, Short, Concert, Lecture, Clip
@@ -217,19 +264,14 @@ public partial class Product
 										//Franchise()
 									];
 
-	static readonly Field[] Music = [
-										new (Token.DescriptionMinimal,  [
-																			new (Token.Language,FieldType.LanguageCode, length: 8),
-																			new (Token.Value, FieldType.TextUtf8, length: 1024),
-																		]),
-										new (Token.DescriptionMaximal,  [
-																			new (Token.Language,FieldType.LanguageCode, length: 8),
-																			new (Token.Value,   FieldType.TextUtf8, length: int.MaxValue),
-																		]),
+	static readonly Field[] Music =	[
+										..Common(),
+										new (Token.OfficialReleaseDate, FieldType.Date),
 									];
 
-	static readonly Field[] Software = [
+	static readonly Field[] Software =	[
 											..Common(includeEula: true),
+											new (Token.OfficialReleaseDate, FieldType.Date),
 											new (Token.Logo, FieldType.FileId),
 											new (Token.UILanguages,	flags : FieldFlag.Optional, fields:
 											[
@@ -245,6 +287,7 @@ public partial class Product
 
 	static readonly Field[] Game = [
 										..Common(includeEula: true),
+										new (Token.OfficialReleaseDate, FieldType.Date), // 1999 for StarCraft
 										new (Token.Logo,	FieldType.FileId),
 										new (Token.Cover,	FieldType.FileId, FieldFlag.Optional),
 										Genre,
