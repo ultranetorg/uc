@@ -30,14 +30,14 @@ class FairUserCreation : FairTest
 		Wallet w = WalletCreate(os1);
 		WalletUnlock(os1, w);
 		username = GetUnusedUserName();
-		PublicKey ak1 = WalletAddAccount(os1, w, username);
+		PublicKey ak1 = WalletAddKey(os1, w, username);
 		os1.CreateSession(username);
 		u1 = (os1, ak1);
 
 		Os os2 = CreateOsNodePair();
 		w = WalletCreate(os2);
 		WalletUnlock(os2, w);
-		PublicKey ak2 = WalletAddAccount(os2, w, username);
+		PublicKey ak2 = WalletAddKey(os2, w, username);
 		os2.CreateSession(username);
 		u2 = (os2, ak2);
 	}

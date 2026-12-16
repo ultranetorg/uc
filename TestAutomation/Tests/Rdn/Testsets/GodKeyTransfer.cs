@@ -37,7 +37,7 @@ class GodKeyTransfer : RdnTest
 		god		= GetUnusedUserName();
 
 		Wallet w = WalletCreate(godOs, unlock: true);
-		VaultExec(godOs, $"wallet ak wallet={w.Name} alias={god} key={Mcv.God.Secret.ToHex()}");
+		WalletAddKey(godOs, w, god, Mcv.God);
 		godOs.CreateSession(god);
 		UserCreate(godOs, god, Mcv.God.Public);
 

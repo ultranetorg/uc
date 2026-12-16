@@ -32,9 +32,11 @@ class WalletImport : RdnTest
 
 	void ParamsTest()
 	{
-		void a(string s, ProbeType pt) { ExpectException(() => NetExec(Oses[2], s)); };
+		void a(string s, ProbeType pt) { ExpectException(() => VaultExec(Oses[2], s)); };
 
-		Prober.Probe($"wallet import name={{0}} path={walletToImport}", a);
+		// Only names that can't be a file name are refused, the other probes are valid wallet names.
+		Prober.Probe($"wallet import name={{0}} path={walletToImport}", a,
+			only: [ProbeType.LatinSpecial, ProbeType.NumbersSpecial]);
 		Prober.Probe($"wallet import name={GetUnusedWalletName(Oses[2])} path={{0}}", a);
 	}
 }

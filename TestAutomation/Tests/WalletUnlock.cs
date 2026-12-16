@@ -30,7 +30,7 @@ class WalletUnlock : RdnTest
 	public override void Logic()
 	{
 		// Attempt to add an account to the locked wallet. Exception expected.
-		ExpectException(() => WalletAddAccount(Oses[1], w, GetUnusedUserName()));
+		ExpectException(() => WalletAddKey(Oses[1], w, GetUnusedUserName()));
 
 		// Attempt to unlock a wallet with wrong password. Exception expected.
 		ExpectException(() => WalletUnlock(Oses[1], w, pass: "wrong_password"));
@@ -46,9 +46,12 @@ class WalletUnlock : RdnTest
 
 	void ParamsTest()
 	{
-		void a(string s, ProbeType pt) => ExpectException(() => NetExec(Oses[1], s));
+		void a(string s, ProbeType pt) => ExpectException(() => VaultExec(Oses[1], s));
 
 		Prober.Probe($"wallet unlock name={{0}} password={pass}", a);
-		Prober.Probe($"wallet unlock name={w!.Name} password={{0}}", a);
+
+		// The password is only checked when the wallet is locked.
+		VaultExec(Oses[1], $"wallet lock name={w.Name}");
+		Prober.Probe($"wallet unlock name={w.Name} password={{0}}", a);
 	}
 }

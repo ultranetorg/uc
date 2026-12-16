@@ -514,9 +514,15 @@ abstract public class TestBase
 		VaultExec(os, $"wallet unlock name={w.Name} password={pass}");
 	}
 
-	public PublicKey WalletAddAccount(Os os, Wallet targetWallet, string newUsername)
+	/// <summary> Adds a key to an unlocked wallet. </summary>
+	/// <param name="alias"> Name of the key in the wallet. To act as a user, it has to be the user's name. </param>
+	/// <param name="key"> Key to import. Default `null` to create a new one. </param>
+	/// <returns> Public part of the added key. </returns>
+	public PublicKey WalletAddKey(Os os, Wallet wallet, string alias, Secp256k1Key key = null)
 	{
-		return (PublicKey)VaultExec(os, $"wallet ak wallet={targetWallet.Name} alias={newUsername}");
+		// The wallet argument is `name`: an unknown argument is ignored and the key goes to the first wallet.
+		string k = key == null ? "" : $" key={key.Secret.ToHex()}";
+		return (PublicKey)VaultExec(os, $"wallet ak name={wallet.Name} alias={alias}{k}");
 	}
 
 	public void CreateLink(Os os,
@@ -563,7 +569,7 @@ abstract public class TestBase
 		WalletUnlock(os, w);
 
 		string username = GetUnusedUserName();
-		PublicKey key = WalletAddAccount(os, w, username);
+		PublicKey key = WalletAddKey(os, w, username);
 		
 		os.CreateSession(username);
 

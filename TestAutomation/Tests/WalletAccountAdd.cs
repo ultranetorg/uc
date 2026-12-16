@@ -4,7 +4,7 @@ using System.Diagnostics;
 namespace TestAutomation.Tests.Rdn;
 
 /// <summary>
-/// Tests command to add a new account to a wallet. Verifies that wallet object contains +1 account after execution.
+/// Tests `wallet ak` command, which adds a new key to a wallet. Verifies that wallet object contains +1 key after execution.
 /// </summary>
 [TestType(TestType.CommandLine)]
 class WalletAccountAdd : RdnTest
@@ -21,7 +21,7 @@ class WalletAccountAdd : RdnTest
 	public override void Logic()
 	{
 		int prev = Oses[1].Nexus.Vault.Wallets[0].Keys.Count;
-		VaultExec(Oses[1], "wallet addaccount");
+		VaultExec(Oses[1], "wallet ak");
 		Assert(Oses[1].Nexus.Vault.Wallets[0].Keys.Count == prev + 1);
 		
 	}

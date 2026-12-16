@@ -37,7 +37,7 @@ class WalletLock : RdnTest
 
 	void ParamsTest()
 	{
-		Action<string, ProbeType> a = (s, pt) => ExpectException(() => NetExec(Oses[1], s));
+		Action<string, ProbeType> a = (s, pt) => ExpectException(() => VaultExec(Oses[1], s));
 
 		string fmtcmd = $"wallet lock name={{0}}";
 		Prober.Probe(fmtcmd, a);
