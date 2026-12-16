@@ -64,8 +64,6 @@ public class AssetCreation : Operation
 		a.Units		= Units;
 		a.Key		= Key;
 
-		var f = Execution.ToBD(execution.Net.EntityLength, Mcv.Forever);
-
-		execution.AffectBalance(User, Asset.Spacetime,  -f, ref Error);
+		execution.AffectBalance(User, Asset.Spacetime, -execution.Net.AssetCost, ref Error);
 	}
 }

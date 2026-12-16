@@ -7,7 +7,7 @@ public class DomainRenaming :RdnOperation
 
 	public override string		Explanation => $"{nameof(Domain)}={Domain}, {nameof(NewName)}={NewName}";
 	
-	public override bool		IsValid(McvNet net) => Uccs.Net.User.IsNameValid(NewName) && DomainName.IsRoot(NewName);
+	public override bool		IsValid(McvNet net) => DomainName.IsValid(NewName) && DomainName.IsRoot(NewName);
 
 	public DomainRenaming()
 	{

@@ -40,11 +40,6 @@ public class FairRound : Round
 		return new FairExecution(Mcv, this, transaction);
 	}
 
-	public override long UserAllocationFee()
-	{
-		return FairExecution.ToBD(Net.EntityLength, Uccs.Net.Mcv.Forever);
-	}
-
 	public override System.Collections.IDictionary AffectedByTable(TableBase table)
 	{
 		if(table == Mcv.Authors)			return Authors.Affected;
@@ -134,7 +129,7 @@ public class FairRound : Round
 	{
 		base.ReadGraphState(reader);
 
-		Candidates	= reader.ReadList<Member>(() => { var g = new Member(); g.ReadCandidate(reader); return g;});
-		Members		= reader.ReadList<Member>();
+		Candidates	= reader.ReadImmutableList<Member>(() => { var g = new Member(); g.ReadCandidate(reader); return g;});
+		Members		= reader.ReadImmutableList<Member>();
 	}
 }

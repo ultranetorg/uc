@@ -105,35 +105,37 @@ public interface IEnergyHolder : IHolder
 
 public class User : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, ISpacetimeHolder, IAssetHolder
 {
+	public const int		NameLengthMin = 1;
+	public const int		FreeNameLengthMin = 10;
+	public const int		NameLengthMax = 32;
+
 	public AutoId			Id { get; set; }
 	public string			Name { get; set; }
 	public PublicKey		Key { get; set; }
 	//public Permission[]		Permissions { get; set; }
 	public int				LastNonce { get; set; } = -1;
 	public int				LastOutworld { get; set; } = -1;
-	public long				AverageUptime { get; set; }
+	public int				TotalUptime { get; set; }
+	public int				TotalMemberships { get; set; }
 	
-	//public long				Spacetime { get; set; }
 	public bool				Free { get; set; }
 	public int				EnergyRating { get; set; }
 	public AssetAmount[]	Assets { get; set; }
 
 	public bool				Deleted { get; set; }
-
 	Mcv						Mcv;
 
-	public static bool		IsNameValid(string name) =>	name.Length is >= NameLengthMin and <= NemaLengthMax && NameRegex.Match(name).Success;
+	public int				Rank => TotalMemberships == 0 ? 0 : TotalUptime / TotalMemberships;
+	static readonly Regex	NameRegex = new ("^[a-z0-9_]+$", RegexOptions.Compiled);
+
+	public static bool		IsFirstNameValid(string name) => name.Length is >= FreeNameLengthMin and <= NameLengthMax && NameRegex.Match(name).Success;
+	public static bool		IsNameValid(string name) => name.Length is >= NameLengthMin and <= NameLengthMax && NameRegex.Match(name).Success;
 	public static byte[]	NameToBytes(string name) => Encoding.ASCII.GetBytes(name);
 	public static string	BytesToName(byte[] bytes) => Encoding.ASCII.GetString(bytes); 
 
-	public const int		NameLengthMin = 4;
-	public const int		NemaLengthMax = 32;
-
-	static readonly Regex	NameRegex = new ("^[a-z0-9_]+$", RegexOptions.Compiled);
-
 	public override string ToString()
 	{
-		return $"{Name}, {Id}, {Key}, {nameof(LastNonce)}={LastNonce}, {nameof(AverageUptime)}={AverageUptime}";
+		return $"{Name}, {Id}, {Key}, {nameof(LastNonce)}={LastNonce}, {nameof(TotalUptime)}={TotalUptime}, {nameof(TotalMemberships)}={TotalMemberships}";
 	}
 
 	public static long ParseSpacetime(string t)
@@ -161,7 +163,8 @@ public class User : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, ISp
 		writer.Write(Key);
 		writer.Write7BitEncodedInt(LastNonce);
 		writer.Write7BitEncodedInt(LastOutworld);
-		writer.Write7BitEncodedInt64(AverageUptime);
+		writer.Write7BitEncodedInt(TotalUptime);
+		writer.Write7BitEncodedInt(TotalMemberships);
 
 		(this as IEnergyHolder).WriteEnergyHolder(writer);
 		(this as ISpacetimeHolder).WriteSpacetimeHolder(writer);
@@ -175,7 +178,8 @@ public class User : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, ISp
 		Key					= reader.Read<PublicKey>();
 		LastNonce			= reader.Read7BitEncodedInt();
 		LastOutworld		= reader.Read7BitEncodedInt();
-		AverageUptime		= reader.Read7BitEncodedInt64();
+		TotalUptime			= reader.Read7BitEncodedInt();
+		TotalMemberships	= reader.Read7BitEncodedInt();
 
 		(this as IEnergyHolder).ReadEnergyHolder(reader);
 		(this as ISpacetimeHolder).ReadSpacetimeHolder(reader);
@@ -200,7 +204,8 @@ public class User : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, ISp
 		a.Key					= Key;
 		a.LastNonce				= LastNonce;
 		a.LastOutworld			= LastOutworld;
-		a.AverageUptime			= AverageUptime;
+		a.TotalUptime			= TotalUptime;
+		a.TotalMemberships		= TotalMemberships;
 
 		(this as IEnergyHolder).Copy(a);
 		(this as ISpacetimeHolder).Copy(a);

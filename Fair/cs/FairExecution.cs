@@ -151,11 +151,11 @@ public class FairExecution : Execution
 	{
 		var a = base.CreateUser(name) as FairUser;
 
-		a.Reviews			= ImmutableList<AutoId>.Empty;	
-		a.ModeratedStores	= ImmutableList<AutoId>.Empty;
-		a.Authors			= ImmutableList<AutoId>.Empty;
-		a.Stores			= ImmutableList<AutoId>.Empty;
-		a.FavoriteStores	= ImmutableList<AutoId>.Empty;
+		a.Reviews			= [];	
+		a.ModeratedStores	= [];
+		a.Authors			= [];
+		a.Stores			= [];
+		a.FavoriteStores	= [];
 
 		Names.Register(name, EntityTextField.UserName, a.Id);
 

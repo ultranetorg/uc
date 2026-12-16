@@ -4,27 +4,27 @@ using System.Text.RegularExpressions;
 
 public class DomainName : IBinarySerializable, ITableEntry<StringId>, IExpirable
 {
-	public const int				LengthMinimum = 1;
-	public const int				LengthMaximum = 256;
-	public const char				National = '~';
-	public const char				Subdomain = '.';
-	static readonly Regex			NameRegex = new ($@"^[a-z0-9\{Subdomain}]+[a-z0-9{Subdomain}{National}]*$", RegexOptions.Compiled);
-	public static readonly string[] PriorityTlds = ["com", "org", "net", "info", "biz"];
+	public const int					LengthMinimum = 1;
+	public const int					LengthMaximum = 256;
+	public const char					National = '~';
+	public const char					Subdomain = '.';
+	static readonly Regex				NameRegex = new ($@"^([a-z0-9]+)(\.[a-z0-9]+)*$", RegexOptions.Compiled);
+	public static readonly string[]		PriorityTlds = ["com", "org", "net", "info", "biz"];
 
-	public StringId					Id { get; set; }
-	public AutoId					Owner { get; set; }
-	public AutoId					Domain { get; set; }
+	public StringId						Id { get; set; }
+	public AutoId						Owner { get; set; }
+	public AutoId						Domain { get; set; }
 
-	public short					Expiration { get; set; }
+	public short						Expiration { get; set; }
 
-	public bool						Deleted { get; set; }
-	Mcv								Mcv;
+	public bool							Deleted { get; set; }
+	Mcv									Mcv;
 
-	public static bool				IsRoot(string name) => !name.Contains(Subdomain); 
-	public static bool				IsSubdomain(string name) => name.Contains(Subdomain); 
+	public static bool					IsRoot(string name) => !name.Contains(Subdomain); 
+	public static bool					IsSubdomain(string name) => name.Contains(Subdomain); 
 	
-	public static string			GetParent(string name) => name.Substring(name.IndexOf(Subdomain) + 1); 
-	public static string			GetFirstName(string name) => name.Substring(0, name.IndexOf(Subdomain));
+	public static string				GetParent(string name) => name.Substring(name.IndexOf(Subdomain) + 1); 
+	public static string				GetFirstName(string name) => name.Substring(0, name.IndexOf(Subdomain));
 
 	public DomainName()
 	{

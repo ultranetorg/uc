@@ -59,9 +59,8 @@ public class DomainNameMigration : RdnOperation, IOutworldOperation
 												User		= User.Id, 
 												Operation	= this,
 												Expiration	= execution.Time + execution.Net.OutworldVerificationDurationLimit
-											 });
+											});
 	
-		execution.DecreaseEnergyRating(User);
 		execution.DecreaseEnergyRating(User, execution.Net.MigrationEnergyCost);
 	}
 
