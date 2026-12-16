@@ -5,7 +5,7 @@ using TestAutomation.ParamProber;
 namespace TestAutomation.Tests.Rdn;
 
 /// <summary>
-/// Tests `economy cost` command - network fee information query. Command parameters input tested.
+/// Tests `economy cost` command - query of domain and resource rent prices. Command parameters input tested.
 /// </summary>
 [TestType(TestType.CommandLine)]
 class EconomyCost : RdnTest
@@ -35,7 +35,6 @@ class EconomyCost : RdnTest
 
 	void ValidateOutput()
 	{
-		if(LogContains("Fee") == null) throw new Exception("Ouput contains no \"Fee\" sub-string");
 		if(LogContains("Domains Rent") == null) throw new Exception("Output contains no \"Domains Rent\" sub-string");
 		if(LogContains("Resource Rent") == null) throw new Exception("Output contains no \"Resource Rent\" sub-string");
 		if(LogContains("Resource Data Per Byte Rent") == null) throw new Exception("Output contains no \"Resource Data Per Byte Rent\" sub-string");
