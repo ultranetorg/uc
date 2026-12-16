@@ -20,6 +20,7 @@ using Rdn = Uccs.Rdn.Rdn;
 class TransactionIntegrity : RdnTest
 {
 	Actor a, b;
+	Actor c; // Never leaves the free plan.
 
 	const long entityDayFee = 100;
 
@@ -34,6 +35,7 @@ class TransactionIntegrity : RdnTest
 
 		a = CreateActor(topUp: true);
 		b = CreateActor(topUp: true);
+		c = CreateActor(topUp: true);
 	}
 
 	public override void Logic()
@@ -78,18 +80,22 @@ class TransactionIntegrity : RdnTest
 		9					1,524		7,621		15,242
 		10					1,000		5,000		10,000
 		*/
+		/* The free plan belongs to the user. Every new user is on it and pays 
+		 * nothing, whatever the name length, until the user takes a name for 
+		 * more than 1 year, holds a domain for 2 or more years ahead or puts 
+		 * more than 4 KB in one domain. After that the user always pays.
+		 */
 		string domainFree = "qwertyui"; // 8 chars.
-		long stDiff = GetUserActionTokenDiff(a.User.Name, () => 
-			AcquireDomainWithDomainName(a, domainFree, years: 1));
-		// Free plan domain rent.
-		// For domains longer or equal to 8 chars and rented only for 1 year.
-		Assert(stDiff == 0); // 8 chars long for a year.
+		long stDiff = GetUserActionTokenDiff(c.User.Name, () => 
+			AcquireDomainWithDomainName(c, domainFree, years: 1));
+		Assert(stDiff == 0); // Free plan, 8 chars long for a year.
 
 		string domain0 = "aboba"; // 5 chars.
 		stDiff = GetUserActionTokenDiff(a.User.Name, () => 
 			AcquireDomainWithDomainName(a, domain0, years: 1));
-		Assert(stDiff == -16000); // 5 chars long for a year.
+		Assert(stDiff == 0); // Free plan, 5 chars long for a year.
 
+		// More than 1 year: `a` leaves the free plan here and pays from now on.
 		string domain1 = "qwertyuy"; // 8 chars.
 		stDiff = GetUserActionTokenDiff(a.User.Name, () => 
 			AcquireDomainWithDomainName(a, domain1, years: 2));
@@ -116,14 +122,13 @@ class TransactionIntegrity : RdnTest
 		 * to the price. Lets say we create data resource of 6 bytes size. Now 
 		 * annual cost will be (100 + 6) * 5 = 530 byte/years.
 		 * 
-		 * But there is a free plan. If a resource is created in the "free" 
-		 * domain (rented for only one year and with a name of at least 8 
-		 * characters), it is free until the total volume of resources 
-		 * exceeds 4 KB.
+		 * But there is a free plan. Resources of a user who is still on it 
+		 * are free until the total volume of resources in a domain exceeds 
+		 * 4 KB.
 		 */
 		Ura res0 = new(domain3, "resource0");
 		stDiff = GetUserActionTokenDiff(a.User.Name, () => 
-			NetExec(a.Os, $"resource create {res0} by={a.User.Name}")); // No data.
+			NetExec(a.Os, $"resource create address={res0} by={a.User.Name}")); // No data.
 		Assert(stDiff == -entityDayFee * 365 * 5);
 
 		Ura res1 = new(domain3, "resource1");
@@ -137,13 +142,13 @@ class TransactionIntegrity : RdnTest
 		Assert(stDiff == -(entityDayFee + 5) * 365 * 5); // +5 bytes.
 
 		Ura freeResource0 = new(domainFree, "resource0");
-		stDiff = GetUserActionTokenDiff(a.User.Name, () =>
-			NetExec(a.Os, $"resource create {freeResource0} by={a.User.Name}")); // No data.
+		stDiff = GetUserActionTokenDiff(c.User.Name, () =>
+			NetExec(c.Os, $"resource create address={freeResource0} by={c.User.Name}")); // No data.
 		Assert(stDiff == 0); // Empty resource => no fee because free plan.
 
 		Ura freeResource1dep = new(domainFree, "resource1"); // Dependable.
-		stDiff = GetUserActionTokenDiff(a.User.Name, () =>
-			CreateResource(a, freeResource1dep.ToString(), $"{Meaning.Raw}{{hex=0101}}", dependable: true));
+		stDiff = GetUserActionTokenDiff(c.User.Name, () =>
+			CreateResource(c, freeResource1dep.ToString(), $"{Meaning.Raw}{{hex=0101}}", dependable: true));
 		Assert(stDiff == 0); // 2 byte resource => no fee because free plan.
 
 		/* Resource exists in the domain until domain expires. In the previous 
@@ -196,8 +201,8 @@ class TransactionIntegrity : RdnTest
 			DeleteResource(a, shortLived));
 		Assert(stDiff == (entityDayFee + 6) * (5 - 1)); // - 1 day because same day.
 
-		stDiff = GetUserActionTokenDiff(a.User.Name, () =>
-		DeleteResource(a, freeResource0));
+		stDiff = GetUserActionTokenDiff(c.User.Name, () =>
+			DeleteResource(c, freeResource0));
 		Assert(stDiff == 0); // Free plan resource - created for free, so
 							 // nothing to be refunded.
 
@@ -264,18 +269,19 @@ class TransactionIntegrity : RdnTest
 		// 3. Final expected difference: 25280 - 3795 = 21980
 		Assert(stDiff == 21485);
 
-		/* Transaction integrity test of the file and directory resources. Both these resource types represent a release Urrh.
-		   Urr contains 70 characters: Urrh:/01D448AFD928065458CF670B60F5A594D735AF0172C8D67F22A81680132681CA
-		   hence expected space byte/years fee is expected to be 70 bytes. 
+		/* Transaction integrity test of the file and directory resources. Both these resource types store the address (Urn) of a release,
+		   e.g. urn:blake3:04325A61D78B7B6C0E25A4D7806746D1C0DC6D4022B8C184B0D53DAA644C5F01
+		   It is stored in binary form: 4 bytes of namespace and 32 bytes of hash.
 		 */
+		const int urnLength = 4 + 32;
 		string filePath = CreateTestFile("file.txt");
 		var lra = CreateRelease(a.Os, filePath);
 		stDiff = GetUserActionTokenDiff(a.User.Name, () => 
 			CreateResource(a, $"/{domain3}/my_file", $"{Meaning.ExternalContent}/{ContentType.File}{{address={lra.Address}}}"));
 		// Default resource maintanance: 100 byte/days.
-		// Urrh occuppies 70 byte/days.
+		// Urn occupies 36 byte/days.
 		// 1265 days left until domain expiration.
-		long expectedDiff = (entityDayFee + 70) * 1265;
+		long expectedDiff = (entityDayFee + urnLength) * 1265;
 		Assert(stDiff == -expectedDiff);
 		File.Delete(filePath);
 
@@ -284,9 +290,9 @@ class TransactionIntegrity : RdnTest
 		stDiff = GetUserActionTokenDiff(a.User.Name, () =>
 			CreateResource(a, $"/{domain3}/my_dir", $"{Meaning.ExternalContent}/{ContentType.File}{{address={lra.Address}}}"));
 		// Default resource maintanance: 100 byte/days.
-		// Urrh occuppies 70 byte/days.
+		// Urn occupies 36 byte/days.
 		// 1265 days left until domain expiration.
-		expectedDiff = (entityDayFee + 70) * 1265;
+		expectedDiff = (entityDayFee + urnLength) * 1265;
 		Assert(stDiff == -expectedDiff);
 		Directory.Delete(dirPath, recursive: true);
 
@@ -315,11 +321,11 @@ class TransactionIntegrity : RdnTest
 			DeleteLink(a, res1, 1));
 		Assert(stDiff == (5 * 365 - fastForwardedDays - 1) * (entityDayFee + 3));
 
-		// Domain migration. Consumes additional 100 energy rating.
+		// Domain migration. Consumes additional energy rating.
 		int erBefore = FindUser(a.User.Name).EnergyRating;
 		NetExec(a.Os, $"domainname m name=ultranet wtld=org by={a.User.Name}");
 		int erAfter = FindUser(a.User.Name).EnergyRating;
-		Assert(erBefore - erAfter == 100 + 1);
+		Assert(erBefore - erAfter == 1000 + 1);
 
 		// Actor passes ownership of the domain to another actor.
 		string domain = GetUnusedLongDomainName();
