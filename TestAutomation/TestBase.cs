@@ -881,7 +881,7 @@ abstract public class TestBase
 	//}
 
 	/// <summary> Get the change of the user's spacetime balance caused by the function execution.</summary>
-	public long GetUserActionTokenDiff(string userName, Action a)
+	public long GetSpacetimeDiff(string userName, Action a)
 	{
 		long st = GetBalance(userName);
 		a();

@@ -55,7 +55,7 @@ class TransactionIntegrity : RdnTest
 		 */
 		long sending = 100;
 		long bStPre = GetBalance(b.User.Name);
-		long aStDiff = GetUserActionTokenDiff(a.User.Name, () =>
+		long aStDiff = GetSpacetimeDiff(a.User.Name, () =>
 			UtilityTransactionU2U(a, b, st: sending)
 		);
 		long bStAfter = GetBalance(b.User.Name);
@@ -86,28 +86,28 @@ class TransactionIntegrity : RdnTest
 		 * more than 4 KB in one domain. After that the user always pays.
 		 */
 		string domainFree = "qwertyui"; // 8 chars.
-		long stDiff = GetUserActionTokenDiff(c.User.Name, () => 
+		long stDiff = GetSpacetimeDiff(c.User.Name, () => 
 			AcquireDomainWithDomainName(c, domainFree, years: 1));
 		Assert(stDiff == 0); // Free plan, 8 chars long for a year.
 
 		string domain0 = "aboba"; // 5 chars.
-		stDiff = GetUserActionTokenDiff(a.User.Name, () => 
+		stDiff = GetSpacetimeDiff(a.User.Name, () => 
 			AcquireDomainWithDomainName(a, domain0, years: 1));
 		Assert(stDiff == 0); // Free plan, 5 chars long for a year.
 
 		// More than 1 year: `a` leaves the free plan here and pays from now on.
 		string domain1 = "qwertyuy"; // 8 chars.
-		stDiff = GetUserActionTokenDiff(a.User.Name, () => 
+		stDiff = GetSpacetimeDiff(a.User.Name, () => 
 			AcquireDomainWithDomainName(a, domain1, years: 2));
 		Assert(stDiff == 2 * -2441); // 8 chars long for 2 years.
 
 		string domain2 = "qwertyuiopasdf"; // 14 chars.
-		stDiff = GetUserActionTokenDiff(a.User.Name, () => 
+		stDiff = GetSpacetimeDiff(a.User.Name, () => 
 			AcquireDomainWithDomainName(a, domain2, years: 3));
 		Assert(stDiff == -1000 * 3); // 14 chars long for 3 years.
 
 		string domain3 = "zazzz"; // 5 chars.
-		stDiff = GetUserActionTokenDiff(a.User.Name, () => 
+		stDiff = GetSpacetimeDiff(a.User.Name, () => 
 			AcquireDomainWithDomainName(a, domain3, years: 5));
 		Assert(stDiff == -16000 * 5); // 5 chars long for 5 years.
 
@@ -127,27 +127,27 @@ class TransactionIntegrity : RdnTest
 		 * 4 KB.
 		 */
 		Ura res0 = new(domain3, "resource0");
-		stDiff = GetUserActionTokenDiff(a.User.Name, () => 
+		stDiff = GetSpacetimeDiff(a.User.Name, () => 
 			NetExec(a.Os, $"resource create address={res0} by={a.User.Name}")); // No data.
 		Assert(stDiff == -entityDayFee * 365 * 5);
 
 		Ura res1 = new(domain3, "resource1");
-		stDiff = GetUserActionTokenDiff(a.User.Name, () => 
+		stDiff = GetSpacetimeDiff(a.User.Name, () => 
 			CreateResource(a, res1.ToString(), $"{Meaning.Raw}{{hex=00}}"));
 		Assert(stDiff == -(entityDayFee + 1) * 365 * 5); // +1 byte.
 
 		Ura res2dep = new(domain3, "resource2"); // Dependable.
-		stDiff = GetUserActionTokenDiff(a.User.Name, () => 
+		stDiff = GetSpacetimeDiff(a.User.Name, () => 
 			CreateResource(a, res2dep.ToString(), $"{Meaning.Raw}{{hex=0001020304}}", dependable: true));
 		Assert(stDiff == -(entityDayFee + 5) * 365 * 5); // +5 bytes.
 
 		Ura freeResource0 = new(domainFree, "resource0");
-		stDiff = GetUserActionTokenDiff(c.User.Name, () =>
+		stDiff = GetSpacetimeDiff(c.User.Name, () =>
 			NetExec(c.Os, $"resource create address={freeResource0} by={c.User.Name}")); // No data.
 		Assert(stDiff == 0); // Empty resource => no fee because free plan.
 
 		Ura freeResource1dep = new(domainFree, "resource1"); // Dependable.
-		stDiff = GetUserActionTokenDiff(c.User.Name, () =>
+		stDiff = GetSpacetimeDiff(c.User.Name, () =>
 			CreateResource(c, freeResource1dep.ToString(), $"{Meaning.Raw}{{hex=0101}}", dependable: true));
 		Assert(stDiff == 0); // 2 byte resource => no fee because free plan.
 
@@ -172,7 +172,7 @@ class TransactionIntegrity : RdnTest
 		TimeFastForward(TimeSpan.FromDays(360));
 
 		Ura shortLived = new(domain0, "short_lived");
-		stDiff = GetUserActionTokenDiff(a.User.Name, () =>
+		stDiff = GetSpacetimeDiff(a.User.Name, () =>
 			CreateResource(a, shortLived.ToString(), $"{Meaning.Raw}{{hex=010203040506}}"));
 		Assert(stDiff == -(entityDayFee + 6) * 5); // 6 bytes for 5 days
 														// (5 days until domain expiration).
@@ -197,11 +197,11 @@ class TransactionIntegrity : RdnTest
 		 * destroyed. This means that if you destroy resource in the domain 
 		 * that has 100 rent days left - only 100 - 1 = 99 days get refunded.
 		 */
-		stDiff = GetUserActionTokenDiff(a.User.Name, () => 
+		stDiff = GetSpacetimeDiff(a.User.Name, () => 
 			DeleteResource(a, shortLived));
 		Assert(stDiff == (entityDayFee + 6) * (5 - 1)); // - 1 day because same day.
 
-		stDiff = GetUserActionTokenDiff(c.User.Name, () =>
+		stDiff = GetSpacetimeDiff(c.User.Name, () =>
 			DeleteResource(c, freeResource0));
 		Assert(stDiff == 0); // Free plan resource - created for free, so
 							 // nothing to be refunded.
@@ -214,14 +214,14 @@ class TransactionIntegrity : RdnTest
 		 * data (including today) in 2 steps.
 		 */
 		// Upgrading resource size: empty => 5 bytes.
-		stDiff = GetUserActionTokenDiff(a.User.Name, () => 
+		stDiff = GetSpacetimeDiff(a.User.Name, () => 
 			UpdateResource(a, res0, $"{Meaning.Raw}{{hex=0102030405}}"));
 		// Domain where res0 is located was rented for 5 years, 360 days were
 		// fast-forwarded since, that means 5 * 365 - 360 days left.
 		Assert(stDiff == -5 * (5 * 365 - 360));
 
 		// Upgrading resource size: 1 byte => 2 bytes.
-		stDiff = GetUserActionTokenDiff(a.User.Name, () =>
+		stDiff = GetSpacetimeDiff(a.User.Name, () =>
 			UpdateResource(a, res1, $"{Meaning.Raw}{{hex=0102}}"));
 		// Domain where res1 is located was rented for 5 years, 360 days were
 		// fast-forwarded since, that means 5 * 365 - 360 days left.
@@ -236,7 +236,7 @@ class TransactionIntegrity : RdnTest
 		Assert(stDiff == -1466);
 
 		// Upgrading resource size: 5 bytes => 20 bytes.
-		stDiff = GetUserActionTokenDiff(a.User.Name, () =>
+		stDiff = GetSpacetimeDiff(a.User.Name, () =>
 			UpdateResource(a, res2dep, $"{Meaning.Raw}{{hex=0102030405060708090A0B0C0D0E0F1011121314}}"));
 		// Domain where res2 is located was rented for 5 years, 360 days were
 		// fast-forwarded since, that means 5 * 365 - 360 days left.
@@ -254,7 +254,7 @@ class TransactionIntegrity : RdnTest
 		fastForwardedDays += 200;
 
 		// Downgrading resource size: 20 bytes => 3 bytes.
-		stDiff = GetUserActionTokenDiff(a.User.Name, () =>
+		stDiff = GetSpacetimeDiff(a.User.Name, () =>
 			UpdateResource(a, res2dep, $"{Meaning.Raw}{{hex=010203}}"));
 		// Domain where res2 is located was rented for 5 years, 360 + 200 = 560
 		// days were fast-forwarded since, that means 5 * 365 - 560 = 1265 days
@@ -276,7 +276,7 @@ class TransactionIntegrity : RdnTest
 		const int urnLength = 4 + 32;
 		string filePath = CreateTestFile("file.txt");
 		var lra = CreateRelease(a.Os, filePath);
-		stDiff = GetUserActionTokenDiff(a.User.Name, () => 
+		stDiff = GetSpacetimeDiff(a.User.Name, () => 
 			CreateResource(a, $"/{domain3}/my_file", $"{Meaning.ExternalContent}/{ContentType.File}{{address={lra.Address}}}"));
 		// Default resource maintanance: 100 byte/days.
 		// Urn occupies 36 byte/days.
@@ -287,7 +287,7 @@ class TransactionIntegrity : RdnTest
 
 		string dirPath = CreateMinimalReleaseDirectory("testDir");
 		lra = CreateRelease(a.Os, dirPath);
-		stDiff = GetUserActionTokenDiff(a.User.Name, () =>
+		stDiff = GetSpacetimeDiff(a.User.Name, () =>
 			CreateResource(a, $"/{domain3}/my_dir", $"{Meaning.ExternalContent}/{ContentType.File}{{address={lra.Address}}}"));
 		// Default resource maintanance: 100 byte/days.
 		// Urn occupies 36 byte/days.
@@ -297,27 +297,27 @@ class TransactionIntegrity : RdnTest
 		Directory.Delete(dirPath, recursive: true);
 
 		// Creation and deletion of links.
-		stDiff = GetUserActionTokenDiff(a.User.Name, () => 
+		stDiff = GetSpacetimeDiff(a.User.Name, () => 
 			CreateLink(a, res0, res1));
 		Assert(stDiff == -(5 * 365 - fastForwardedDays) * entityDayFee);
 
-		stDiff = GetUserActionTokenDiff(a.User.Name, () => 
+		stDiff = GetSpacetimeDiff(a.User.Name, () => 
 			CreateLink(a, res1, res0, type: ResourceLinkType.Extra));
 		Assert(stDiff == -(5 * 365 - fastForwardedDays) * entityDayFee);
 
 		// Dependency link to a dependable resource.
-		stDiff = GetUserActionTokenDiff(a.User.Name, () => 
+		stDiff = GetSpacetimeDiff(a.User.Name, () => 
 			CreateLink(a, res1, res2dep, type: ResourceLinkType.Dependency));
 		Assert(stDiff == -(5 * 365 - fastForwardedDays) * (entityDayFee + 3));
 			// +3 bytes (res2dep resource volume is 3 bytes).
 
 		// Deletion of a basic link.
-		stDiff = GetUserActionTokenDiff(a.User.Name, () => 
+		stDiff = GetSpacetimeDiff(a.User.Name, () => 
 			DeleteLink(a, res0, 0));
 		Assert(stDiff == (5 * 365 - fastForwardedDays - 1) * entityDayFee);
 
 		// Deletion of a dependency link to a dependable resource.
-		stDiff = GetUserActionTokenDiff(a.User.Name, () =>
+		stDiff = GetSpacetimeDiff(a.User.Name, () =>
 			DeleteLink(a, res1, 1));
 		Assert(stDiff == (5 * 365 - fastForwardedDays - 1) * (entityDayFee + 3));
 
@@ -333,7 +333,7 @@ class TransactionIntegrity : RdnTest
 		CreateResource(a, $"/{domain}/resource");
 
 		long bActorBeforeSt = GetBalance(b.User.Name);
-		stDiff = GetUserActionTokenDiff(a.User.Name, () => 
+		stDiff = GetSpacetimeDiff(a.User.Name, () => 
 			NetExec(a.Os, $"domain s name={domain} owner={b.User.Name} by={a.User.Name}"));
 		long bActorAfterSt = GetBalance(b.User.Name);
 

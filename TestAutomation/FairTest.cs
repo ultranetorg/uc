@@ -352,21 +352,14 @@ abstract class FairTest : TestBase
 		return GetSpacetime(au);
 	}
 
-	public long GetCurrencyDiff(AutoId authorId, Action a)
-	{
-		long st = GetBalance(authorId);
-		a();
-		return GetBalance(authorId) - st;
-	}
-
-	public long GetSiteTokenDiff(AutoId siteId, Action a)
+	public long GetStoreSpacetimeDiff(AutoId siteId, Action a)
 	{
 		long st = GetSpacetime(McvFind<Store>(siteId));
 		a?.Invoke();
 		return GetSpacetime(McvFind<Store>(siteId)) - st;
 	}
 
-	public long GetAuthorTokenDiff(AutoId authId, Action a) {
+	public long GetAuthorSpacetimeDiff(AutoId authId, Action a) {
 		long st = GetSpacetime(McvFind<Author>(authId));
 		a?.Invoke();
 		return GetSpacetime(McvFind<Author>(authId)) - st;

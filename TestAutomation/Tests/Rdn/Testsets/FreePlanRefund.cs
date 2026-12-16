@@ -28,7 +28,7 @@ class FreePlanRefund : RdnTest
 		string freeDomain = GetUnusedLongDomainName();
 		Ura resource = new(freeDomain, "resource");
 
-		long paid = -GetUserActionTokenDiff(a.User.Name, () =>
+		long paid = -GetSpacetimeDiff(a.User.Name, () =>
 		{
 			AcquireDomainWithDomainName(a, freeDomain, years: 1);
 			CreateResource(a, resource.ToString(), $"{Meaning.Raw}{{hex=0102030405}}");
@@ -39,7 +39,7 @@ class FreePlanRefund : RdnTest
 		AcquireDomainWithDomainName(a, GetUnusedLongDomainName(), years: 2);
 		Assert(!FindUser(a.User.Name).Free, "The user is still on the free plan after taking a name for 2 years.");
 
-		long refund = GetUserActionTokenDiff(a.User.Name, () => DeleteResource(a, resource));
+		long refund = GetSpacetimeDiff(a.User.Name, () => DeleteResource(a, resource));
 		Assert(refund == 0, $"The user got {refund} spacetime back for a resource that was created for free.");
 	}
 }
