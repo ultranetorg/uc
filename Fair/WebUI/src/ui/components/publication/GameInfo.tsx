@@ -1,13 +1,12 @@
-import { Fragment, memo } from "react"
+import { memo } from "react"
 import { twMerge } from "tailwind-merge"
 
-import { Link } from "react-router-dom"
 import { SvgStarXxs } from "assets"
-import { Developer, ProductDetails, PublicationDetails } from "types"
+import { Party, ProductDetails, PublicationDetails } from "types"
 import { LinkFullscreen } from "ui/components"
 import { formatDateInSecs, formatAverageRating, routes, formatDate } from "utils"
 
-import { AuthorImageTitle } from "./components"
+import { AuthorImageTitle, PartyLinks } from "./components"
 
 const LABEL_CLASSNAME = "leading-4 text-gray-500 text-2xs"
 const VALUE_CLASSNAME = "overflow-hidden text-ellipsis whitespace-nowrap text-2sm font-medium leading-5"
@@ -15,8 +14,7 @@ const VALUE_CLASSNAME = "overflow-hidden text-ellipsis whitespace-nowrap text-2s
 export type GameInfoProps = {
   storeId: string
   productOrPublication: ProductDetails | PublicationDetails
-  developers: Developer[]
-  languages?: string[]
+  developers?: Party[]
   supportedPlatforms?: string
   price?: string
   releaseDate?: Date
@@ -58,25 +56,14 @@ export const GameInfo = memo(
         </LinkFullscreen>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <span className={LABEL_CLASSNAME}>{developerLabel}</span>
-        <span className="text-2sm leading-5 font-medium wrap-break-word">
-          {developers.length > 0
-            ? developers.map((x, i) => (
-                <Fragment key={x.name + i}>
-                  {i > 0 && ", "}
-                  {x.uri ? (
-                    <Link to={x.uri} target="_blank" title={x.uri} className="hover:underline">
-                      {x.name}
-                    </Link>
-                  ) : (
-                    x.name
-                  )}
-                </Fragment>
-              ))
-            : naLabel}
-        </span>
-      </div>
+      {developers && developers.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <span className={LABEL_CLASSNAME}>{developerLabel}</span>
+          <span className="text-2sm leading-5 font-medium wrap-break-word">
+            <PartyLinks parties={developers} />
+          </span>
+        </div>
+      )}
 
       {supportedPlatforms && supportedPlatforms.length > 0 && (
         <div className="flex flex-col gap-2">

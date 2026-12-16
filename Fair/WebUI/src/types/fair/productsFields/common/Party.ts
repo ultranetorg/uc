@@ -1,4 +1,4 @@
-export interface Developer {
+export interface Party {
   name: string
   uri?: string
 }

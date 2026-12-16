@@ -1,4 +1,4 @@
-import { AgeRating, Description, Developer, Localization, Metadata, Release } from "./common"
+import { AgeRating, Description, Localization, Metadata, Party, Release } from "./common"
 
 export type GameFields = {
   metadata: Metadata
@@ -17,7 +17,7 @@ export type GameFields = {
   inputs: string[] // Keyboard+Mouse, Gamepad, Touch, VR
   localization?: Localization
   ageRatings?: AgeRating[]
-  developers: Developer[]
+  developers?: Party[]
   art: {
     screenshots: string[] // file ids
     videos?: string[]

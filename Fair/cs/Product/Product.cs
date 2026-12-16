@@ -69,6 +69,7 @@ public enum Token : uint
 	Software,
 	Source,
 	Still,
+	Studio,
 	Subtitle,
 	Tags,
 	Title,

@@ -46,6 +46,14 @@ public partial class Product
 
 	static Field Uri(FieldFlag flag = FieldFlag.None) => new(Token.URI, FieldType.URI, flag, length: 1024);
 
+	/// a company, a team or a person
+	static Field Party(Token token, FieldFlag flags = FieldFlag.None) =>
+		new(token, flags: flags, fields:
+		[
+			new (Token.Name, FieldType.StringUtf8, length: 256),
+			Uri(FieldFlag.Optional),
+		]);
+
 	static Field[] Common(bool includeEula = false) =>	[
 															new (Token.Metadata,
 															[
@@ -78,15 +86,15 @@ public partial class Product
 													]),
 												]);
 
-	static readonly Field Distributive =	new(Token.Distributive, FieldType.StringUtf8, flags: FieldFlag.Multi | FieldFlag.Tree, fields:     /// a form of distribution
+	static readonly Field Distributive =	new(Token.Distributive, FieldType.StringUtf8, flags: FieldFlag.Multi | FieldFlag.Tree | FieldFlag.Optional, fields:     /// a form of distribution
 											[
 												new (Token.Type,	FieldType.DistributionType),		/// archive, exe/msi installer, torrent, rdn package etc.
 												new (Token.Source,	FieldType.URI,				FieldFlag.Optional),	/// links
 											]);
 
-	static readonly Field Genre = new(Token.Genre,	[
-														new (Token.Value, FieldType.StringAnsi, FieldFlag.Multi, 32), // List of genres: Horror, RTS etc
-													]);
+	static readonly Field Genre = new(Token.Genre, flags: FieldFlag.Optional, fields:	[
+																							new(Token.Value, FieldType.StringAnsi, FieldFlag.Multi, 32), // List of genres: Horror, RTS etc
+																						]);
 
 	static readonly Field SoftwareRelease = new(Token.Release, FieldType.StringUtf8, length: 64, flags: FieldFlag.Multi, /// Windows | Linux | macOS | HarmonyOS - human readable string
 		fields:	[
@@ -137,17 +145,18 @@ public partial class Product
 
 	static readonly Field[] Video =	[
 										..Common(),
+										Party(Token.Studio, FieldFlag.Optional|FieldFlag.Multi),
 										new (Token.Type,	[
 																new (Token.Value, FieldType.StringAnsi, length: 32),	/// Movie, Series, Miniseries, Short, Concert, Lecture, Clip
 															]),
 										Language(token: Token.OriginalLanguage, fieldFlag: FieldFlag.Optional),			/// zxx for a silent film, empty for music video without voice.
-										new(Token.Country,	[
-																Country(Token.Value)
-															]),
+										new(Token.Country, flags: FieldFlag.Optional, fields:	[
+																									Country(Token.Value)
+																								]),
 										Art,
 										Genre,
 										AgeRatings,
-										new (Token.Duration,		FieldType.Integer,		FieldFlag.Optional),	/// minutes
+										new (Token.Duration,		FieldType.Integer,		FieldFlag.Optional),	/// seconds
 										new (Token.OriginalPoster,	FieldType.FileId),
 										new (Token.Poster, flags: FieldFlag.Optional|FieldFlag.Multi, fields:	[
 																													Country(), /// the language of the lettering
@@ -165,7 +174,7 @@ public partial class Product
 												Localized(Token.Title,				FieldFlag.Optional | FieldFlag.Multi,	FieldType.StringUtf8,	256),
 												Localized(Token.DescriptionMaximal,	FieldFlag.Optional|FieldFlag.Multi),
 												new (Token.Still,					FieldType.FileId,   FieldFlag.Optional),
-												new (Token.Duration,				FieldType.Integer),							// Duration in minutes
+												new (Token.Duration,				FieldType.Integer),							// Duration in seconds
 
 												//Localized(Token.DescriptionMinimal, FieldFlag.Optional|FieldFlag.Multi, 1024),
 												//Actors(FieldFlag.Optional|FieldFlag.Multi), /// guest actors
@@ -203,7 +212,6 @@ public partial class Product
 											Distributive
 										]),
 
-										//Party(Token.Studio, FieldFlag.Optional|FieldFlag.Multi),
 										//Actors(FieldFlag.Optional|FieldFlag.Multi),
 										//Credits(Token.Crew, FieldFlag.Multi),
 										//Franchise()
@@ -253,11 +261,7 @@ public partial class Product
 											new (Token.Subtitle,	FieldType.LanguageCode,	FieldFlag.Optional|FieldFlag.Multi,	length: 8),
 										]),
 										AgeRatings,
-										new(Token.Developer, flags: FieldFlag.Multi, fields:
-										[
-											new (Token.Name, FieldType.StringUtf8, length: 256),
-											Uri(FieldFlag.Optional),
-										]),
+										Party(Token.Developer, FieldFlag.Multi | FieldFlag.Optional),
 										Art,
 										SoftwareRelease,
 

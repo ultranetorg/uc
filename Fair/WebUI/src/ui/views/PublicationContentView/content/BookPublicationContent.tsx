@@ -4,7 +4,7 @@ import { twMerge } from "tailwind-merge"
 import { SvgStarXxs } from "assets"
 import { FieldValue } from "types"
 import { LinkFullscreen } from "ui/components"
-import { AuthorImageTitle } from "ui/components/publication/SoftwareInfo/components"
+import { AuthorImageTitle } from "ui/components/publication"
 import { ReviewsList } from "ui/components/specific"
 import { buildFileUrl, formatAverageRating, formatDateInSecs, getDescriptions, routes } from "utils"
 

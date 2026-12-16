@@ -59,6 +59,72 @@ export const formatLanguageByCode = (languageCode: string, languages: readonly s
   return formatLanguageByCode_(hasOtherVariants ? languageCode : base(languageCode))
 }
 
+export const pickByBrowserLanguage = <T extends { language: string }>(items: readonly T[]): T | undefined => {
+  const base = (x: string): string => x.split(/[-_]/)[0].toLowerCase()
+  const languages = [...new Set([...(navigator.languages ?? []), navigator.language].filter(Boolean))]
+
+  for (const language of languages) {
+    const item =
+      items.find(x => x.language.toLowerCase() === language.toLowerCase()) ??
+      items.find(x => base(x.language) === base(language))
+    if (item) return item
+  }
+
+  return items.find(x => base(x.language) === "en") ?? items[0]
+}
+
+// ISO 3166-3: former countries, Intl.DisplayNames doesn't know these codes
+const FORMER_COUNTRIES: Record<string, string> = {
+  AIDJ: "French Afars and Issas",
+  ANHH: "Netherlands Antilles",
+  BQAQ: "British Antarctic Territory",
+  BUMM: "Burma",
+  BYAA: "Byelorussian SSR",
+  CSHH: "Czechoslovakia",
+  CSXX: "Serbia and Montenegro",
+  CTKI: "Canton and Enderbury Islands",
+  DDDE: "German Democratic Republic",
+  DYBJ: "Dahomey",
+  FQHH: "French Southern and Antarctic Territories",
+  FXFR: "Metropolitan France",
+  GEHH: "Gilbert and Ellice Islands",
+  HVBF: "Upper Volta",
+  JTUM: "Johnston Island",
+  MIUM: "Midway Islands",
+  NHVU: "New Hebrides",
+  NQAQ: "Dronning Maud Land",
+  NTHH: "Neutral Zone",
+  PCHH: "Pacific Islands Trust Territory",
+  PUUM: "United States Miscellaneous Pacific Islands",
+  PZPA: "Panama Canal Zone",
+  RHZW: "Southern Rhodesia",
+  SKIN: "Sikkim",
+  SUHH: "USSR",
+  TPTL: "East Timor",
+  VDVN: "North Vietnam",
+  WKUM: "Wake Island",
+  YDYE: "South Yemen",
+  YUCS: "Yugoslavia",
+  ZRCD: "Zaire",
+}
+
+const regionNames = new Intl.DisplayNames(navigator.language ? [navigator.language, "en"] : ["en"], {
+  type: "region",
+  fallback: "none",
+})
+
+// ISO 3166-1 alpha-2 or ISO 3166-3 code to a country name, an unknown code is returned as is
+export const formatCountryByBrowser = (countryCode: string): string => {
+  const code = countryCode.toUpperCase()
+  if (code.length === 4) return FORMER_COUNTRIES[code] ?? countryCode
+
+  try {
+    return regionNames.of(code) ?? countryCode
+  } catch {
+    return countryCode
+  }
+}
+
 export const formatDuration = (t: TFunction, durationInHours: number): string => {
   const HOURS_IN_DAY = 24
   const HOURS_IN_MONTH = 30 * HOURS_IN_DAY
@@ -89,6 +155,26 @@ export const formatDuration = (t: TFunction, durationInHours: number): string =>
   }
 
   return t("date:hour", { count: Math.floor(durationInHours) })
+}
+
+// Longer than 10 minutes: hours and minutes, otherwise minutes and seconds
+export const formatTime = (t: TFunction, seconds: number): string => {
+  const isLong = seconds > 10 * 60
+  const total = Math.round(isLong ? seconds / 60 : seconds)
+  const major = Math.floor(total / 60)
+  const minor = total % 60
+  const [majorKey, minorKey] = isLong ? ["date:hour", "date:minute"] : ["date:minute", "date:second"]
+
+  const parts = []
+  if (major > 0) parts.push(t(majorKey, { count: major }))
+  if (minor > 0 || major === 0) parts.push(t(minorKey, { count: minor }))
+  return parts.join(" ")
+}
+
+export const formatTimeRange = (t: TFunction, minSeconds: number, maxSeconds: number): string => {
+  const min = formatTime(t, minSeconds)
+  const max = formatTime(t, maxSeconds)
+  return min === max ? min : `${min} – ${max}`
 }
 
 export const formatOption = (option: BaseVotableOperation, t: TFunction) => {

@@ -11,6 +11,8 @@ export type DistributivesListProps = {
 }
 
 export const DistributivesList = memo(({ distributives }: DistributivesListProps) => {
+  if (distributives.length === 0) return null
+
   const isSingle = distributives.length === 1
 
   return (

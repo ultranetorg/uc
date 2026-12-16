@@ -1,19 +1,20 @@
 import { uniq } from "lodash"
 
-import { AgeRating, Developer, FieldValue, GameFields } from "types"
+import { FieldValue, GameFields } from "types"
 
 import { ensureHttp, parseDate } from "../formatUtils"
 
 import { getReleases } from "./getReleases"
 import {
+  getAgeRatings,
   getAllChildren,
   getChildren,
   getDescriptions,
+  getParties,
   getText,
   getTexts,
   getUrl,
   getValue,
-  nameEq,
 } from "./commonUtils"
 
 const getLanguages = (fields: FieldValue[], name: string): string[] =>
@@ -33,27 +34,6 @@ const getLocalization = (fields: FieldValue[]): GameFields["localization"] => {
     subtitle: subtitle.length ? subtitle : undefined,
   }
 }
-
-const getAgeRatings = (fields: FieldValue[]): AgeRating[] | undefined => {
-  const ageRatings = fields
-    .filter(x => nameEq(x.name, "age-rating"))
-    .flatMap<AgeRating>(x => {
-      const authority = getText(x.children, "authority")
-      const value = getText(x.children, "value")
-      return authority && value ? [{ authority, value }] : []
-    })
-
-  return ageRatings.length ? ageRatings : undefined
-}
-
-const getDevelopers = (fields: FieldValue[]): Developer[] =>
-  fields
-    .filter(x => nameEq(x.name, "developer"))
-    .flatMap<Developer>(x => {
-      const children = x.children ?? []
-      const name = getText(children, "name")
-      return name ? [{ name, uri: getUrl(children, "uri") }] : []
-    })
 
 export const buildGameFields = (fields: FieldValue[]): GameFields => {
   const art = getAllChildren(fields, "art")
@@ -76,7 +56,7 @@ export const buildGameFields = (fields: FieldValue[]): GameFields => {
     inputs: uniq(getTexts(getAllChildren(fields, "input"), "value")),
     localization: getLocalization(fields),
     ageRatings: getAgeRatings(fields),
-    developers: getDevelopers(fields),
+    developers: getParties(fields, "developer"),
     art: {
       screenshots: uniq(getTexts(getAllChildren(art, "screenshot"), "id")),
       videos: videos.length ? videos : undefined,

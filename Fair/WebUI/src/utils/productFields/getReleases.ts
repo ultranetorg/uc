@@ -13,7 +13,7 @@ const buildHardware = (fields: FieldValue[]): Hardware | undefined => {
   return Object.keys(hardware).length ? hardware : undefined
 }
 
-const getDistributives = (nodes: FieldValue[]): Distributive[] =>
+export const getDistributives = (nodes: FieldValue[]): Distributive[] =>
   nodes
     .filter(x => nameEq(x.name, "distributive"))
     .flatMap<Distributive>(x => {
