@@ -1,16 +1,10 @@
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
-using NativeImport;
 using Uccs.Fair;
 using Uccs.Net;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace TestAutomation.Tests.Fair;
 
 /// <summary>
-/// Operation space/time fee validation tests.
+/// Operation spacetime fee validation tests.
 /// - Site creation, 1 year.
 /// - Site creation, 7 years.
 /// - Site top-up.
@@ -18,14 +12,13 @@ namespace TestAutomation.Tests.Fair;
 /// - Author creation, 6 years.
 /// - Author top-up.
 /// - Product creation.
-/// - Product update: setting a title to a single character.
-/// - Product update: setting a title to a 2 character string.
-/// - Product update: setting a title back to a 1 character string.
+/// - Product update: setting a license type.
 /// - Proposal to publish a product.
 /// - Site user registration.
 /// - Site category creation.
 /// - File creation.
 /// - File deletion.
+/// - Author description, title and reference updates.
 /// </summary>
 [TestType(TestType.Generic)]
 class FeeValidation : FairTest
@@ -35,8 +28,6 @@ class FeeValidation : FairTest
 	const uint genericYearFeeSt = 100 * 365;
 
 	Store S => McvFind<Store>(FindFairUser(siteCreator.User.Name).ModeratedStores[0]);
-	Author Au => McvFind<Author>(FindFairUser(siteCreator.User.Name).Id);
-
 
 	public FeeValidation() : base("Fee Validation Test") { }
 
@@ -51,74 +42,78 @@ class FeeValidation : FairTest
 	{
 		// Site creation, 1 year.
 		var diff = GetSpacetimeDiff(siteCreator.User, () => CreateStore(siteCreator, "Site", 1));
-		Assert(diff == -genericYearFeeSt, $"Expected site creation fee is {genericYearFeeSt}byte/years, but {diff / 365} were deducted.");
+		AssertFee(-genericYearFeeSt, diff, "Site creation, 1 year");
 
 		////Site creation, 7 years.
 		short years = 7;
 		diff = GetSpacetimeDiff(siteCreator.User, () => CreateStore(siteCreator, "Site", years));
-		Assert(diff == -genericYearFeeSt * years, $"Expected site creation fee is {genericYearFeeSt}byte/years, but {diff / 365} were deducted.");
+		AssertFee(-genericYearFeeSt * years, diff, $"Site creation, {years} years");
 
 		// Site top-up.
-		(long st, long e) = (130500230, 1326801);
-		(long stDiff, long eDiff) = GetStoreSpacetimeDiff(S.Id, () => 
-			NetExec(Oses[0], $"utility t from={McvTable.User}/{Net.Father0Id} to={FairTable.Store}/{S.Id} e={e} st={st} by={Net.Father0Name}")
-		);
-		Assert(st == stDiff && e == eDiff, "Bad site top-up.");
+		uint storeTopUp = 130500230;
+		long stDiff = GetStoreSpacetimeDiff(S.Id, () => TopUpStore(S.Id, storeTopUp));
+		AssertFee(storeTopUp, stDiff, "Site top-up");
 
 		// Author creation, 1 year.
 		stDiff = GetSpacetimeDiff(siteCreator.User, () => CreateAuthor(siteCreator, "Author", years: 1));
-		Assert(stDiff == -genericYearFeeSt, $"Bad author creation fee.");
+		AssertFee(-genericYearFeeSt, stDiff, "Author creation, 1 year");
 
 		AutoId authorId = FindFairUser(siteCreator.User.Name).Authors[0];
 
 		// Author creation, 6 years.
 		years = 6;
 		stDiff = GetSpacetimeDiff(siteCreator.User, () => CreateAuthor(siteCreator, "Author", years));
-		Assert(stDiff == -genericYearFeeSt * years, $"Bad author creation fee.");
+		AssertFee(-genericYearFeeSt * years, stDiff, $"Author creation, {years} years");
 
 		// Author top-up.
-		(st, e) = (13050230, 1326801);
-		(stDiff, eDiff) = GetAuthorSpacetimeDiff(authorId, () => 
-			NetExec(Oses[0], $"utility t from=User/{Net.Father0Id} to=Author/{authorId} e={e} st={st} by={Net.Father0Name}")
-		);
-		Assert(st == stDiff && e == eDiff, "Bad author top-up.");
+		long authorTopUp = 13050230;
+		stDiff = GetAuthorSpacetimeDiff(authorId, () => TopUpAuthor(authorId, authorTopUp));
+		AssertFee(authorTopUp, stDiff, "Author top-up");
 
 		// Product creation.
-		(stDiff, eDiff) = GetAuthorSpacetimeDiff(authorId, () =>
+		stDiff = GetAuthorSpacetimeDiff(authorId, () =>
 			NetExec(siteCreator.Os, $"product c author={authorId} title=Title type={ProductType.Software} by={siteCreator.User.Name}")
 		);
-		Assert(stDiff == -genericYearFeeSt, "Bad product creation fee.");
+		AssertFee(-genericYearFeeSt, stDiff, "Product creation");
 
-		// Settings tags.
-		(stDiff, eDiff) = GetAuthorSpacetimeDiff(authorId, () =>
-			NetExec(siteCreator.Os, $"product u id={McvFind<Author>(authorId).Products[^1]} definition={Token.Tags}=some_tag by={siteCreator.User.Name}")
+		// Setting a license type.
+		stDiff = GetAuthorSpacetimeDiff(authorId, () =>
+			NetExec(siteCreator.Os, $"product u id={McvFind<Author>(authorId).Products[^1]} definition={Token.LicenseType}=some_tag by={siteCreator.User.Name}")
 		);
-		Assert(stDiff == -365 * 8); // New tag has 8 characters -> 8 byte/days each day.
-		// TODO krs One more tags change.
+		AssertFee(-365 * 8, stDiff, "Product update"); // The new value has 8 characters -> 8 byte/days each day.
+		// TODO krs One more product change.
+
+		// Setting author title. Must come before the publication request: the title is locked once the author has publications.
+		string title = "Big beautiful title";
+		NetExec(siteCreator.Os, $"author info id={authorId} title=\"{title}\" by={siteCreator.User.Name}");
+		Author au = McvFind<Author>(authorId);
+		stDiff = GetAuthorSpacetimeDiff(authorId,
+			() => NetExec(siteCreator.Os, $"author info id={authorId} title=\"{title}\" by={siteCreator.User.Name}"));
+		AssertFee(-(title.Length * 365 - au.Title.Length * (365-1)), stDiff, "Author title");
 
 		// Proposal to publish a product. PublicationCreations proposal is approved by any moderator -> is discussion -> site pays for the operation.
-		(stDiff, eDiff) = GetAuthorSpacetimeDiff(authorId, () =>
+		stDiff = GetAuthorSpacetimeDiff(authorId, () =>
 			Propose(siteCreator.Os, S.Id, authorId, new PublicationCreation { Product = McvFind<Author>(authorId).Products[0] }, siteCreator.User.Name, Uccs.Fair.Role.Candidate)
 		);
-		Assert(stDiff == -genericYearFeeSt, $"ER: {-genericYearFeeSt}; AR: {stDiff}");
+		AssertFee(-genericYearFeeSt, stDiff, "Publication request, paid by the author");
 
 		// Site user registration. AFAIK always free.
 		stDiff = GetSpacetimeDiff(siteCreator.User, () =>
 			Propose(siteCreator.Os, S.Id, siteCreator.User.Id, new UserRegistration(), siteCreator.User.Name, role: Uccs.Fair.Role.User)
 		);
 		// User registration is free!
-		Assert(stDiff == 0);
+		AssertFee(0, stDiff, "User registration");
 
 		// Category creation.
 		// Site should fund this operation, not creator of the proposal (it is a "discussion", see `ProposalVoting.cs:66:Execute()`) - verification.
-		(stDiff, _) = GetStoreSpacetimeDiff(S.Id, () =>
+		stDiff = GetStoreSpacetimeDiff(S.Id, () =>
 			Propose(siteCreator.Os, S.Id, siteCreator.User.Id, new CategoryCreation { Title = "Misc" }, siteCreator.User.Name, role: Uccs.Fair.Role.Moderator)
 		);
-		Assert(stDiff == -genericYearFeeSt);
+		AssertFee(-genericYearFeeSt, stDiff, "Category creation, paid by the site");
 		stDiff = GetSpacetimeDiff(siteCreator.User, () =>
 			Propose(siteCreator.Os, S.Id, siteCreator.User.Id, new CategoryCreation { Title = "Misc" }, siteCreator.User.Name, role: Uccs.Fair.Role.Moderator)
 		);
-		Assert(stDiff == 0);
+		AssertFee(0, stDiff, "Category creation, proposal creator's balance");
 
 		// TODO: What if last mod votes himself out?
 
@@ -126,37 +121,34 @@ class FeeValidation : FairTest
 		string filePath = GetTestImagePath();
 		long fileSpaceTime = GetFileSpacetimeRequirement(filePath);
 		TopUpAuthor(authorId, fileSpaceTime);
-		(stDiff, _) = GetAuthorSpacetimeDiff(authorId, 
+		stDiff = GetAuthorSpacetimeDiff(authorId, 
 			() => CreateAuthorFile(siteCreator, authorId, filePath, FairMime.ImageJpg));
-		Assert(stDiff == -fileSpaceTime);
+		AssertFee(-fileSpaceTime, stDiff, "File creation");
 
 		// File deletion refund validation.
-		(stDiff, _) = GetAuthorSpacetimeDiff(authorId, 
+		stDiff = GetAuthorSpacetimeDiff(authorId, 
 			() => DestroyFile(siteCreator, McvFind<Author>(authorId).Files[^1]));
 		// Subtract one day, we never refund the day of creation operation.
-		Assert(stDiff == fileSpaceTime - GetFileSpacetimeRequirement(filePath, 1));
+		AssertFee(fileSpaceTime - GetFileSpacetimeRequirement(filePath, 1), stDiff, "File deletion refund");
 		
-		// Settings author description.
+		// Setting author description.
 		string desc = "Big beautiful title";
-		(stDiff, _) = GetAuthorSpacetimeDiff(authorId,
+		stDiff = GetAuthorSpacetimeDiff(authorId,
 			() => NetExec(siteCreator.Os, $"author info id={authorId} description=\"{desc}\" by={siteCreator.User.Name}"));
-		Assert(stDiff == -desc.Length * 365);
-
-
-		// Setting author title.
-		string title = "Big beautiful title";
-		NetExec(siteCreator.Os, $"author info id={authorId} title=\"{title}\" by={siteCreator.User.Name}");
-		Author au = McvFind<Author>(authorId);
-		(stDiff, _) = GetAuthorSpacetimeDiff(authorId,
-			() => NetExec(siteCreator.Os, $"author info id={authorId} title=\"{title}\" by={siteCreator.User.Name}"));
-		Assert(stDiff == -(title.Length * 365 - au.Title.Length * (365-1)));
+		AssertFee(-desc.Length * 365, stDiff, "Author description");
 
 		// Setting author reference.
 		string newRefText = "My stinky link";
 		string newRefUri = "google.com.org.uk.abob";
-		(stDiff, _) = GetAuthorSpacetimeDiff(authorId,
+		stDiff = GetAuthorSpacetimeDiff(authorId,
 			() => NetExec(siteCreator.Os, $"author info id={authorId} ref={{text=\"{newRefText}\" uri={newRefUri}}} by={siteCreator.User.Name}"));
-		Assert(stDiff == -(newRefText.Length + newRefUri.Length) * 365);
+		AssertFee(-(newRefText.Length + newRefUri.Length) * 365, stDiff, "Author reference");
+	}
+
+	/// <summary> Compares a change of a spacetime balance: negative when a fee is paid, positive for a top-up or a refund. </summary>
+	void AssertFee(long expected, long actual, string operation)
+	{
+		Assert(actual == expected, $"{operation}: the balance changed by {actual} spacetime, expected {expected}.");
 	}
 }
 

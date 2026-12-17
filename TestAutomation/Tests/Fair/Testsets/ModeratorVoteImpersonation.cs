@@ -71,12 +71,12 @@ class ModeratorVoteImpersonation : FairTest
 	void ApproveOwnRequest(List<string> problems)
 	{
 		AutoId p = RequestPublication(attacker, attackerAuthor);
-		long storeEnergy = McvFind<Store>(storeId).Energy;
+		long storeSpacetime = GetSpacetime(McvFind<Store>(storeId));
 
 		TransactionApe t = VoteAs(attacker, p, mod.User.Id, 0);
 
 		if(t.Status == TransactionStatus.Confirmed)
-			problems.Add($"Attacker {attacker.User.Name} voted \"yes\" on its own proposal {p} as moderator {mod.User.Id} and the transaction was confirmed (store energy {storeEnergy} -> {McvFind<Store>(storeId).Energy}).");
+			problems.Add($"Attacker {attacker.User.Name} voted \"yes\" on its own proposal {p} as moderator {mod.User.Id} and the transaction was confirmed (store spacetime {storeSpacetime} -> {GetSpacetime(McvFind<Store>(storeId))}).");
 
 		if(!IsPending(p))
 			problems.Add($"The attacker's publication request {p} was closed by the forged moderator vote.");

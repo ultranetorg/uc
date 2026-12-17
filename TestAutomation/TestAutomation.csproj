@@ -23,17 +23,6 @@
 		
 		<!-- Broken by master update. There is now, our own custom binary writer: Uccs.Writer.-->
 		<Compile Remove="Tests/Rdn/E2E/AnalysisPublicationE2E7.cs" />
-
-		<!-- Economy rework (no energy, Asset table): excluded until each one is reviewed and updated or dropped. -->
-		<Compile Remove="Tests/Rdn/Testsets/NegativeAnalysisReward.cs" />
-		<Compile Remove="Tests/Rdn/Testsets/Boost.cs" />
-		<Compile Remove="Tests/Rdn/Testsets/EmptySignatureTransaction.cs" />
-		<Compile Remove="Tests/Rdn/Testsets/GodKeyTransfer.cs" />
-		<Compile Remove="Tests/Rdn/TmpSandbox.cs" />
-		<Compile Remove="Tests/Fair/Testsets/NegativeModerationReward.cs" />
-		<Compile Remove="Tests/Fair/Testsets/ModeratorVoteImpersonation.cs" />
-		<Compile Remove="Tests/Fair/FeeValidation.cs" />
-		<Compile Remove="Tests/Rdn/Cmd/UserBandwidthAllocation.cs" />
 	</ItemGroup>
 
 </Project>
