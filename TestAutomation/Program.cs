@@ -102,6 +102,11 @@ class Program
 
 	static void Main(string[] args)
 	{
+		// Each test runs several nodes in this process, and they block many pool threads. With the default minimum the
+		// pool grows too slowly, and calls to the local vault can time out. The same setting as in Simulation.
+		ThreadPool.GetMinThreads(out _, out int ct);
+		ThreadPool.SetMinThreads(512, ct);
+
 		// Pull test step execution timeout from env variable, if it is provided.
 		string? timeout = Environment.GetEnvironmentVariable("UO_TA_TIMEOUT");
 		if(timeout != null)
