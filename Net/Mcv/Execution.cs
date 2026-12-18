@@ -182,15 +182,15 @@ public class Execution : ITableExecution
 
 		consumer.Space += space;
 
-		if(consumer.Space > Net.FreeSpaceMaximum)
-			payer.Free = false;
-	
 		var n = consumer.Expiration - now;
 
-		if(!payer.Free)
-		{	
-			AffectBalance(payer, Asset.Spacetime, -ToBD(space, (short)n), ref error);		if(error != null) return;
+		if(payer.Free && consumer.Space > Net.FreeSpaceMaximum)
+		{
+			AffectBalance(payer, Asset.Spacetime, -ToBD(consumer.Space, (short)n), ref error);		if(error != null) return;
+			payer.Free = false;
 		}
+		else
+			AffectBalance(payer, Asset.Spacetime, -ToBD(space, (short)n), ref error);		if(error != null) return;
 
 		AffectSpaces();
 

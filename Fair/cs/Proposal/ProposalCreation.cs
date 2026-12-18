@@ -158,9 +158,6 @@ public class ProposalCreation : FairOperation
  		}
 		else if(As == Role.Moderator && p.Creators.HasFlag(Role.Moderator))
  		{
-			if(!CanAccessUser(execution, By, out _, ref Error))
-				return;
-			
 			if(!IsModerator(execution, s, By, out var m, ref Error))
 				return;
 

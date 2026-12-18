@@ -273,6 +273,13 @@ public abstract class FairOperation : Operation
 
 	public bool IsModerator(FairExecution execution, Store store, AutoId accountid, out Moderator moderator, ref string error)
 	{
+		if(accountid != User.Id)
+		{	
+			error = Denied;
+			moderator = null;
+			return false;
+		}
+
 		moderator = store.Moderators.FirstOrDefault(i => i.User == accountid);
 
 		if(moderator == null)
