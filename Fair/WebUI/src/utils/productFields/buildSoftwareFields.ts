@@ -25,7 +25,7 @@ export const buildSoftwareFields = (fields: FieldValue[]): SoftwareFields => {
     eula: getText(fields, "eula") ?? "",
     price: getText(fields, "price"),
     art: {
-      screenshots: uniq(getTexts(getAllChildren(art, "screenshot"), "id")),
+      screenshots: uniq(getTexts(getAllChildren(art, "image"), "id")),
       videos: videos.length ? videos : undefined,
     },
     officialReleaseDate: parseDate(getValue(fields, "official-release-date")),
