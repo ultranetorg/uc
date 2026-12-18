@@ -40,7 +40,7 @@ class OutsiderAnalysisPublication : RdnTest
 		AcquireDomainWithDomainName(a2, domain2, 1);
 
 		// Counsil creation
-		NetExec(a1.Os, $"resource c /{domain1}/consil data={Meaning.Ampp_Council}{{analyzers={Net.Father0Key},{a1.User.Key} sefm=1 refm=1 rstfm=1}} by={a1.User.Name}");
+		NetExec(a1.Os, $"resource c address=/{domain1}/consil data={Meaning.Ampp_Council}{{analyzers={Net.Father0Key},{a1.User.Key} pbfmin=1 rfmin=1}} by={a1.User.Name}");
 
 		// Resource-to-analyze creation - single file.
 		string path = CreateTestFile("releaseFile.txt");
@@ -48,7 +48,7 @@ class OutsiderAnalysisPublication : RdnTest
 		CreateResource(a2, $"/{domain2}/resource", $"{Meaning.ExternalContent}/{ContentType.File}{{address={lra.Address}}}");
 
 		// Creation of analysis "request".
-		NetExec(a2.Os, $"resource c /{domain2}/request data={Meaning.Ampp_Analysis}{{release={lra.Address} ereward={(1 + 1) * 3} streward={1 * 3} consil=/{domain1}/consil}} by={a2.User.Name}");
+		NetExec(a2.Os, $"resource c address=/{domain2}/request data={Meaning.Ampp_Analysis}{{release={lra.Address} reward={Spacetime((1 + 1) * 3)} consil=/{domain1}/consil}} by={a2.User.Name}");
 		CreateLink(a2, $"/{domain2}/request", $"/{domain2}/resource");
 
 		Reporter.Message(CommonUtils.StandardOutputStreamType.Out, "Attempting.");

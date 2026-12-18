@@ -38,7 +38,7 @@ class InvalidResourceDownload : RdnTest
 		// Attempt to download resource that was previously created with incorrect Rrrh.
 		// Empty retries should lead to no effect - no file should be downloaded/started.
 		string potential_file = "no_such_file.txt";
-		NetExec(a2.Os, $"resource download address={ura} localpath={potential_file} wait=no");
+		NetExec(a2.Os, $"resource download address={ura} to={potential_file} wait=no");
 		Thread.Sleep(3 * 1000); // 3 second.
 		NetExec(a2.Os, $"resource dx address={badUrn}");
 

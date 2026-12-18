@@ -81,13 +81,13 @@ class StoreCreation : FairTest
 	{
 		void a(string s, ProbeType _) { ExpectException(() => NetExec(a1.Os, s)); }
 
-		// $"site c years=3 title=\"A Nice Site\" signer={aa1} aor=retryuntilconfirmed"
-		string fmtcmd = $"site c years={{0}} title=\"A Nice Site\" by={a1.User.Name}";
+		// $"store c years=3 title=\"A Nice Site\" signer={aa1} aor=retryuntilconfirmed"
+		string fmtcmd = $"store c years={{0}} title=\"A Nice Site\" by={a1.User.Name}";
 		Prober.Probe(fmtcmd, a);
 		// Title can be anything, numbers and special characters included - hence no probe for now.
-		// fmtcmd = $"site c years=3 title={{0}} signer={aa1} aor=retryuntilconfirmed";
+		// fmtcmd = $"store c years=3 title={{0}} signer={aa1} aor=retryuntilconfirmed";
 		// Prober.Probe(fmtcmd, a);
-		fmtcmd = $"site c years=3 title=\"A Nice Site\" by={{0}}";
+		fmtcmd = $"store c years=3 title=\"A Nice Site\" by={{0}}";
 		Prober.Probe(fmtcmd, a);
 	}
 }

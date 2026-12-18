@@ -47,7 +47,7 @@ class FileSharing : RdnTest
 		// 5. User A creates a resource, linking it to a just created release.
 		CreateResource(a, $"/{domain}/file", $"{Meaning.ExternalContent}/{ContentType.File}{{address={lra.Address}}}");
 		// 6. User B downloads a resource, reads it.
-		NetExec(b.Os, $"resource download /{domain}/file localpath={fileDownloadedPath}");
+		NetExec(b.Os, $"resource download address=/{domain}/file to={fileDownloadedPath}");
 		
 
 		if(!File.Exists(fileDownloadedPath))

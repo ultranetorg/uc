@@ -52,7 +52,7 @@ class SoloCreator : FairTest
 		Assert(s.UnpublishedPublications.Count == 0);
 		Assert(s.ChangedPublications.Count == 0);
 
-		NetExec(Oses[1], $"site e {s.Id}");
+		NetExec(Oses[1], $"store e id={s.Id}");
 		NetExec(Oses[1], $"product e {au.Products[0]}");
 	}
 

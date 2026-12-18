@@ -53,7 +53,7 @@ class DirectorySharing : RdnTest
 		// 5. User A creates a resource, linking it to a just created release.
 		CreateResource(a, $"/{domain}/share", $"{Meaning.ExternalContent}/{ContentType.Directory}{{address={lra.Address}}}");
 		// 6. User B downloads a resource, reads it.
-		NetExec(b.Os, $"resource download /{domain}/share localpath={dirDown}");
+		NetExec(b.Os, $"resource download address=/{domain}/share to={dirDown}");
 
 		if(!Directory.Exists(dirDown))
 			throw new Exception("Downloaded directory is not found.");

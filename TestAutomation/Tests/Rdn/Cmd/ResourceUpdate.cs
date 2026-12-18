@@ -32,7 +32,7 @@ class ResourceUpdate : RdnTest
 
 	public override void Logic()
 	{
-		NetExec(a.Os, $"resource update /{domain}/testResource data={Meaning.Raw}{{hex={newData}}} by={a.User.Name}");
+		NetExec(a.Os, $"resource update address=/{domain}/testResource data={Meaning.Raw}{{hex={newData}}} by={a.User.Name}");
 
 		ParamsTest();
 	}
@@ -42,13 +42,13 @@ class ResourceUpdate : RdnTest
 		void f(string s, ProbeType pt) => ExpectException(() => NetExec(a.Os, s));
 
 		newData = "F2C20576F7";
-		string fmtcmd = $"resource update {{0}} data={Meaning.Raw}{{{{hex={newData}}}}} by={a.User.Name} aor=retryuntilconfirmed";
+		string fmtcmd = $"resource update address={{0}} data={Meaning.Raw}{{{{hex={newData}}}}} by={a.User.Name} aor=retryuntilconfirmed";
 		Prober.Probe(fmtcmd, f);
-		fmtcmd = $"resource update /{domain}/testResource data={{0}} by={a.User.Name} aor=retryuntilconfirmed";
+		fmtcmd = $"resource update address=/{domain}/testResource data={{0}} by={a.User.Name} aor=retryuntilconfirmed";
 		Prober.Probe(fmtcmd, f);
-		fmtcmd = $"resource update /{domain}/testResource data={Meaning.Raw}{{{{hex={newData}}}}} by={{0}} aor=retryuntilconfirmed";
+		fmtcmd = $"resource update address=/{domain}/testResource data={Meaning.Raw}{{{{hex={newData}}}}} by={{0}} aor=retryuntilconfirmed";
 		Prober.Probe(fmtcmd, f);
-		fmtcmd = $"resource update /{domain}/testResource data={Meaning.Raw}{{{{hex={newData}}}}} by={a.User.Name} aor={{0}}";
+		fmtcmd = $"resource update address=/{domain}/testResource data={Meaning.Raw}{{{{hex={newData}}}}} by={a.User.Name} aor={{0}}";
 		Prober.Probe(fmtcmd, f);
 	}
 }

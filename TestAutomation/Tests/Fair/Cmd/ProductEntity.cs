@@ -32,10 +32,10 @@ class ProductEntity : FairTest
 		AutoId productId = McvFind<Author>(FindFairUser(a.User.Name).Authors[0]).Products[0];
 
 		// Smoke test.
-		NetExec(a.Os, $"product e {productId}");
+		NetExec(a.Os, $"product e id={productId}");
 
 		// Non existent product id, exception expected.
-		ExpectException(() => NetExec(a.Os, $"product e 1234567-0"));
+		ExpectException(() => NetExec(a.Os, $"product e id=1234567"));
 
 		ParamsTest();
 	}
@@ -44,7 +44,7 @@ class ProductEntity : FairTest
 	{
 		Action<string, ProbeType> a = (s, pt) => ExpectException(() => NetExec(Oses[1], s));
 
-		string fmtcmd = $"product e {{0}}";
+		string fmtcmd = $"product e id={{0}}";
 		Prober.Probe(fmtcmd, a);
 	}
 }

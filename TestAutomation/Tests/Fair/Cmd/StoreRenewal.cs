@@ -59,11 +59,11 @@ class StoreRenewal : FairTest
 	{
 		void a(string s, ProbeType pt) { ExpectException(() => NetExec(Oses[1], s)); }
 
-		string fmtcmd = $"site r {{0}} years=8 by={this.a.User.Name}";
+		string fmtcmd = $"store r id={{0}} years=8 by={this.a.User.Name}";
 		Prober.Probe(fmtcmd, a);
-		fmtcmd = $"site r {FindFairUser(this.a.User.Name).ModeratedStores[0]} years={{0}} by={this.a.User.Name}";
+		fmtcmd = $"store r id={FindFairUser(this.a.User.Name).ModeratedStores[0]} years={{0}} by={this.a.User.Name}";
 		Prober.Probe(fmtcmd, a);
-		fmtcmd = $"site r {FindFairUser(this.a.User.Name).ModeratedStores[0]} years=8 by={{0}}";
+		fmtcmd = $"store r id={FindFairUser(this.a.User.Name).ModeratedStores[0]} years=8 by={{0}}";
 		Prober.Probe(fmtcmd, a);
 	}
 }

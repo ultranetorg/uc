@@ -35,10 +35,10 @@ class FileEntity : FairTest
 
 	public override void Logic()
 	{
-		NetExec(a.Os, $"file e {McvFind<Author>(authorId).Files[0]}");
+		NetExec(a.Os, $"file e id={McvFind<Author>(authorId).Files[0]}");
 
 		// Non-existent file id. Exception expected.
-		ExpectException(() => NetExec(a.Os, $"file e 122334-0"));
+		ExpectException(() => NetExec(a.Os, $"file e id=122334"));
 
 		ParamsTest();
 	}
@@ -47,6 +47,6 @@ class FileEntity : FairTest
 	{
 		void f(string s, ProbeType pt) { ExpectException(() => NetExec(a.Os, s)); }
 
-		Prober.Probe($"file e {{0}}", f);
+		Prober.Probe($"file e id={{0}}", f);
 	}
 }

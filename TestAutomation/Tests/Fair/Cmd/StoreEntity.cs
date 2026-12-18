@@ -32,10 +32,10 @@ class StoreEntity : FairTest
 
 		// Smoke test.
 		FairUser fu = FindFairUser(a.User.Name);
-		NetExec(a.Os, $"site e {fu.ModeratedStores[0]}");
+		NetExec(a.Os, $"store e id={fu.ModeratedStores[0]}");
 
 		// Non-existent site id.
-		ExpectException(() => NetExec(Oses[1], $"site e 1234567-0"));
+		ExpectException(() => NetExec(Oses[1], $"store e id=1234567"));
 
 		ParamsTest();
 	}
@@ -44,7 +44,7 @@ class StoreEntity : FairTest
 	{
 		void a(string s, ProbeType pt) { ExpectException(() => NetExec(Oses[1], s)); }
 
-		string fmtcmd = $"site e {{0}}";
+		string fmtcmd = $"store e id={{0}}";
 		Prober.Probe(fmtcmd, a);
 
 	}

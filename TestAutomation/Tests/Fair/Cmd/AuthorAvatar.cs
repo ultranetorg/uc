@@ -66,8 +66,9 @@ class AuthorAvatar : FairTest
 	{
 		void f(string s, ProbeType pt) { ExpectException(() => NetExec(a.Os, s)); }
 
-		Prober.Probe($"author avatar {{0}} file={new AutoId()} by={a.User.Name}", f);
-		Prober.Probe($"author avatar {authorId} file={{0}} by={a.User.Name}", f);
-		Prober.Probe($"author avatar {authorId} file={new AutoId()} by={{0}}", f);
+		// A plain number is a valid id (and the spaced one starts with it), so the command is sent and fails on the network without an exception.
+		Prober.Probe($"author avatar id={{0}} file={new AutoId()} by={a.User.Name}", f, exclude: [ProbeType.Numbers, ProbeType.NumbersSpaced]);
+		Prober.Probe($"author avatar id={authorId} file={{0}} by={a.User.Name}", f, exclude: [ProbeType.Numbers, ProbeType.NumbersSpaced]);
+		Prober.Probe($"author avatar id={authorId} file={new AutoId()} by={{0}}", f);
 	}
 }

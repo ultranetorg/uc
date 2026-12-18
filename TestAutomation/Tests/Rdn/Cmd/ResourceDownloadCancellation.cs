@@ -44,7 +44,7 @@ class ResourceDownloadCancellation : RdnTest
 		AcquireDomainWithDomainName(uploader, domain, 1);
 		lra = CreateRelease(uploader.Os, file);
 		CreateResource(uploader, $"/{domain}/file", $"{Meaning.ExternalContent}/{ContentType.File}{{address={lra.Address}}}");
-		NetExec(downloader.Os, $"resource download address=/{domain}/file localpath={fileDownloaded} nowait");
+		NetExec(downloader.Os, $"resource download address=/{domain}/file to={fileDownloaded} wait=no");
 	}
 
 	public override void Logic()

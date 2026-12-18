@@ -53,8 +53,8 @@ class AuthorRenewal : FairTest
 	{
 		void action(string s, ProbeType pt) { ExpectException(() => NetExec(Oses[1], s)); }
 
-		Prober.Probe($"author r {{0}} years=3 by={a.User.Name}", action);
-		Prober.Probe($"author r {FindFairUser(a.User.Name).Authors[^1]} years={{0}} by={a.User.Name}", action);
-		Prober.Probe($"author r {FindFairUser(a.User.Name).Authors[^1]} years=3 by={{0}}", action);
+		Prober.Probe($"author r id={{0}} years=3 by={a.User.Name}", action);
+		Prober.Probe($"author r id={FindFairUser(a.User.Name).Authors[^1]} years={{0}} by={a.User.Name}", action);
+		Prober.Probe($"author r id={FindFairUser(a.User.Name).Authors[^1]} years=3 by={{0}}", action);
 	}
 }
