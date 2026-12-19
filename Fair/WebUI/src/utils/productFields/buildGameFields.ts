@@ -58,7 +58,7 @@ export const buildGameFields = (fields: FieldValue[]): GameFields => {
     ageRatings: getAgeRatings(fields),
     developers: getParties(fields, "developer"),
     art: {
-      screenshots: uniq(getTexts(getAllChildren(art, "screenshot"), "id")),
+      screenshots: uniq(getTexts(getAllChildren(art, "image"), "id")),
       videos: videos.length ? videos : undefined,
     },
     releases: getReleases(fields),

@@ -28,7 +28,7 @@ const getPosters = (fields: FieldValue[]): VideoPoster[] =>
     })
 
 const getEpisodes = (fields: FieldValue[]): VideoEpisode[] =>
-  getAllChildren(fields, "episodes")
+  fields
     .filter(x => nameEq(x.name, "episode"))
     .map(x => {
       const children = x.children ?? []
@@ -108,11 +108,11 @@ export const buildVideoFields = (fields: FieldValue[]): VideoFields => {
     licensingDetailsUrl: getUrl(fields, "licensing-details-url"),
     officialReleaseDate: parseDate(getValue(fields, "official-release-date")),
     price: getText(fields, "price"),
-    type: getText(getChildren(fields, "type"), "value"),
+    type: getText(fields, "type"),
     originalLanguage: getText(fields, "original-language")?.toUpperCase(),
     countries: uniq(getTexts(getAllChildren(fields, "country"), "value")),
     art: {
-      screenshots: uniq(getTexts(getAllChildren(art, "screenshot"), "id")),
+      screenshots: uniq(getTexts(getAllChildren(art, "image"), "id")),
       videos: videos.length ? videos : undefined,
     },
     genres: uniq(getTexts(getAllChildren(fields, "genre"), "value")),
