@@ -51,7 +51,7 @@ public class Nexus : IProgram
 											Settings.IccpPeering, 
 											IccpLcpServer, 
 											() => IccpLcpServer.Locals.Select(i => i.Net).ToList(), 
-											f => RdnNode.Peering.Call(new MembersPpc(), f).Members.SelectMany(i => i.GraphPpiEndpoints.Select(i => i.IP)).ToArray(), 
+											f => RdnNode.Peering.Call(new MembersPpc(), f).Members.SelectMany(i => i.GraphEndpoints.Select(i => i.IP)).ToArray(), 
 											Flow);
 			IccpPeering.Run();
 		}

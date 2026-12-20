@@ -384,7 +384,7 @@ public abstract class Table<ID, E> : TableBase where E : class, ITableEntry<ID> 
 		public E				Current => Entity.Current;
 		object					IEnumerator.Current => Entity.Current;
 
-		HashSet<E>				Unique = new HashSet<E>(EqualityComparer<E>.Create((a, b) => a.Id == b.Id, i => i.Id.GetHashCode()));
+		static HashSet<E>		Unique = new HashSet<E>(EqualityComparer<E>.Create((a, b) => a.Id == b.Id, i => i.Id.GetHashCode()));
 		IEnumerator<Round>		Round;
 		IEnumerator<E>			Entity;
 		Table<ID, E>			Table;

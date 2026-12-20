@@ -875,7 +875,7 @@ public abstract class McvPeering : HomoPeering
 			if(cr == null)
 				Debugger.Break();
 
-			if(!cr.Members.Any() || cr.Members.Any(i => !i.GraphPpiEndpoints.Any()))
+			if(!cr.Members.Any() || cr.Members.Any(i => !i.GraphEndpoints.Any()))
 				continue;
 
 			var members = cr.Members;
@@ -884,10 +884,10 @@ public abstract class McvPeering : HomoPeering
 			{
 				//var m = members.NearestBy(i => i.Address, nonce);
 
-				if(member.GraphPpiEndpoints.Contains(Settings.Endpoint))
+				if(member.GraphEndpoints.Contains(Settings.Endpoint))
 					return this;
 
-				var p = GetPeer(member.GraphPpiEndpoints.Random());
+				var p = GetPeer(member.GraphEndpoints.Random());
 				Connect(p, Flow);
 
 				return p;

@@ -80,12 +80,12 @@ public class McvIccpLcpConnection: IccpLcpConnection
 		if(Peering.Synchronization == Synchronization.Synchronized)
 		{
 			lock(Node.Mcv)
-				return new PeersIccr {Peers = [..Node.Mcv.LastConfirmedRound.Members.SelectMany(i => i.GraphPpiEndpoints)]};
+				return new PeersIccr {Peers = [..Node.Mcv.LastConfirmedRound.Members.SelectMany(i => i.GraphEndpoints)]};
 		}
 		else
 			try
 			{
-				return new PeersIccr {Peers = Node.Peering.Call(new MembersPpc {}, Flow).Members.SelectMany(i => i.GraphPpiEndpoints).ToArray()};
+				return new PeersIccr {Peers = Node.Peering.Call(new MembersPpc {}, Flow).Members.SelectMany(i => i.GraphEndpoints).ToArray()};
 			}
 			catch(NodeException)
 			{

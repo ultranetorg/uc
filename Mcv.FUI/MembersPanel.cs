@@ -64,7 +64,7 @@ public partial class MembersPanel : McvPanel
 	{
 		if(e.IsSelected)
 		{
-			foreach(var i in (e.Item.Tag as Member).GraphPpiEndpoints)
+			foreach(var i in (e.Item.Tag as Member).GraphEndpoints)
 			{
 				var bli = BaseRdcIPs.Items.Add(i.ToString());
 			}

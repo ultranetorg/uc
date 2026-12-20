@@ -7,18 +7,18 @@ public class Member : IBinarySerializable
 	public AutoId			Generator { get; set; }
 	public AutoId			Beneficiary { get; set; }
 	public int				Since { get; set; }
-	public Endpoint[]		GraphPpiEndpoints { get; set; } = [];
+	public Endpoint[]		GraphEndpoints { get; set; } = [];
 
 	public override string ToString()
 	{
-		return $"{nameof(Generator)}={Generator}, {nameof(Beneficiary)}={Beneficiary}, {nameof(Since)}={Since}, {nameof(GraphPpiEndpoints)}={{{GraphPpiEndpoints.Length}}}";
+		return $"{nameof(Generator)}={Generator}, {nameof(Beneficiary)}={Beneficiary}, {nameof(Since)}={Since}, {nameof(GraphEndpoints)}={{{GraphEndpoints.Length}}}";
 	}
 
   	public void WriteBase(Writer writer)
  	{
  		writer.Write(Generator);
  		writer.Write(Beneficiary);
-		writer.Write(GraphPpiEndpoints);
+		writer.Write(GraphEndpoints);
 		writer.Write7BitEncodedInt(Since);
  	}
  
@@ -26,7 +26,7 @@ public class Member : IBinarySerializable
  	{
 		Generator			= reader.Read<AutoId>();
 		Beneficiary			= reader.Read<AutoId>();
-		GraphPpiEndpoints	= reader.ReadArray<Endpoint>();
+		GraphEndpoints		= reader.ReadArray<Endpoint>();
  		Since				= reader.Read7BitEncodedInt();
 	}
 
@@ -44,14 +44,14 @@ public class Member : IBinarySerializable
  	{
  		writer.Write(Generator);
  		writer.Write(Beneficiary);
-		writer.Write(GraphPpiEndpoints);
+		writer.Write(GraphEndpoints);
  	}
  
  	public virtual void ReadCandidate(Reader reader)
  	{
 		Generator			= reader.Read<AutoId>();
 		Beneficiary			= reader.Read<AutoId>();
-		GraphPpiEndpoints	= reader.ReadArray<Endpoint>();
+		GraphEndpoints	= reader.ReadArray<Endpoint>();
 	}
 
 	public virtual Member Clone()
@@ -67,7 +67,7 @@ public class Member : IBinarySerializable
 	{
 		generator.Generator			= Generator;
 		generator.Beneficiary		= Beneficiary;
-		generator.GraphPpiEndpoints	= GraphPpiEndpoints;
+		generator.GraphEndpoints	= GraphEndpoints;
 		generator.Since				= Since;
 	}
 }

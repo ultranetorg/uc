@@ -7,6 +7,7 @@ public class CandidacyDeclaration : Operation
 	public Endpoint[]		GraphEndpoints  { get; set; }
 	public AutoId			Beneficiary { get; set; }
 
+
 	public override string	Explanation => $"{nameof(Beneficiary)}={Beneficiary}, {nameof(GraphEndpoints)}={(GraphEndpoints != null ? string.Join<Endpoint>(',', GraphEndpoints) : null)}";
 
 	public CandidacyDeclaration()
@@ -29,13 +30,13 @@ public class CandidacyDeclaration : Operation
 
 	public override void Execute(Execution execution)
 	{
-		if(execution.Round.Members.Any(i => i.Generator == User.Id))
+		if(execution.Round.Members.Any(i => i.Generator == User.Id || i.GraphEndpoints.Any(i => GraphEndpoints.Contains(i, Endpoint.IPAddressComparer))))
 		{
 			Error = "Already member";
 			return;
 		}
 
-		var c = execution.Candidates.Find(i => i.Generator == User.Id);
+		var c = execution.Candidates.Find(i => i.Generator == User.Id  || i.GraphEndpoints.Any(i => GraphEndpoints.Contains(i, Endpoint.IPAddressComparer)));
 
 		if(c != null)
 		{
@@ -52,6 +53,6 @@ public class CandidacyDeclaration : Operation
 		
 		c.Generator			= User.Id;
 		c.Beneficiary		= Beneficiary;
-		c.GraphPpiEndpoints	= GraphEndpoints;
+		c.GraphEndpoints	= GraphEndpoints;
 	}
 }

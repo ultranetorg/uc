@@ -42,7 +42,7 @@ public class Genesis : Operation
 
 		c.Generator			= a.Id;
 		c.Beneficiary		= a.Id;
-		c.GraphPpiEndpoints	= [execution.Net.Father0EP];
+		c.GraphEndpoints	= [execution.Net.Father0EP];
 
 		Declare(execution, c);
 	}

@@ -53,7 +53,7 @@ public partial class RdnMembersPanel : McvPanel
 		{
 			//lock(Node.Lock)
 			{
-				foreach(var i in (e.Item.Tag as RdnGenerator).GraphPpiEndpoints)
+				foreach(var i in (e.Item.Tag as RdnGenerator).GraphEndpoints)
 				{
 					var bli = GraphPpiEndpoints.Items.Add(i.ToString());
 				}
