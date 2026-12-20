@@ -12,7 +12,7 @@ export function buildMediaItems(fields: FieldValue[] | undefined): SliderItem[] 
     const videos = (children.find(x => nameEq(x.name, "video"))?.children ?? [])
       .filter(x => nameEq(x.name, "uri") && x.value)
       .map(x => x.value)
-    const screenshots = (children.find(x => nameEq(x.name, "screenshot"))?.children ?? [])
+    const screenshots = (children.find(x => nameEq(x.name, "image"))?.children ?? [])
       .filter(x => nameEq(x.name, "id") && x.value)
       .map(x => x.value)
 
