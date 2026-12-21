@@ -251,7 +251,7 @@ abstract class FairTest : TestBase
 	public AutoId SiteRenew(Actor a, short years, ActionOnResult aor = ActionOnResult.RetryUntilConfirmed)
 	{
 		AutoId siteId = FindFairUser(a.User.Name).ModeratedStores[0];
-		NetExec(a.Os, $"site r {siteId} years={years} by={a.User.Name} {Aor(aor)}");
+		NetExec(a.Os, $"store r id={siteId} years={years} by={a.User.Name} {Aor(aor)}");
 		return siteId;
 	}
 
@@ -289,13 +289,13 @@ abstract class FairTest : TestBase
 
 	public object AuthorRenew(Os os, AutoId authId, short years, string username, ActionOnResult aor = ActionOnResult.RetryUntilConfirmed)
 	{
-		return NetExec(os, $"author r {authId} years={years} by={username} {Aor(aor)}");
+		return NetExec(os, $"author r id={authId} years={years} by={username} {Aor(aor)}");
 	}
 
 	/// <summary> This renews only latests created author of an actor. </summary>
 	public object AuthorRenew(Actor a, short years, ActionOnResult aor = ActionOnResult.RetryUntilConfirmed)
 	{
-		return NetExec(a.Os, $"author r {FindFairUser(a.User.Name).Authors[^1]} years={years} by={a.User.Name} {Aor(aor)}");
+		return NetExec(a.Os, $"author r id={FindFairUser(a.User.Name).Authors[^1]} years={years} by={a.User.Name} {Aor(aor)}");
 	}
 
 	public void TopUpAuthor(AutoId authId, long st = 1000000)
@@ -326,7 +326,7 @@ abstract class FairTest : TestBase
 
 	public void SetAuthorAvatar(Actor a, AutoId authorId, AutoId fileId, ActionOnResult aor = ActionOnResult.RetryUntilConfirmed)
 	{
-		NetExec(a.Os, $"author avatar {authorId} file={fileId} by={a.User.Name} {Aor(aor)}");
+		NetExec(a.Os, $"author avatar id={authorId} file={fileId} by={a.User.Name} {Aor(aor)}");
 	}
 
 	FairApiClient GetApi(Os os)
