@@ -53,14 +53,18 @@ class AccountListAuthors : FairTest
 		ImmutableList<AutoId> authors = FindFairUser(a.User.Name).Authors;
 		NetExec(a.Os, $"user la name={a.User.Name}");
 		for(int i = 0; i < authors.Count; ++i)
-			Assert(authors[i].ToString() == Flow.Log.Messages.ToArray()[Flow.Log.Messages.Count - authors.Count + i].Text[0]);
+		{
+			// The output is a table, so an id is padded with spaces to the width of its column.
+			string line = Flow.Log.Messages.ToArray()[Flow.Log.Messages.Count - authors.Count + i].Text[0].Trim();
+			Assert(authors[i].ToString() == line, $"Author {i} in the output is '{line}', expected '{authors[i]}'.");
+		}
 	}
 
 	void ParamsTest()
 	{
 		Action<string, ProbeType> a = (s, pt) => { ExpectException(() => NetExec(Oses[0], s)); };
 
-		string fmtcmd = $"account la {{0}}";
+		string fmtcmd = $"user la name={{0}}";
 		Prober.Probe(fmtcmd, a);
 	}
 }

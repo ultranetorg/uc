@@ -267,6 +267,7 @@ abstract class FairTest : TestBase
 	public AutoId CreateProduct(Os os, AutoId authorId, string username, string title = "Product", ProductType prodType = ProductType.Software, ActionOnResult aor = ActionOnResult.RetryUntilConfirmed)
 	{
 		NetExec(os, $"product c author={authorId} type={ProductType.Software} title={title} by={username} {Aor(aor)}");
+		if(aor != ActionOnResult.RetryUntilConfirmed) return null;
 		AutoId productId = McvFind<Author>(authorId).Products[^1];
 		NetExec(os, $"product u id={productId} definition=\"{Token.LicenseType}=hype\" by={username}");
 		return productId;
