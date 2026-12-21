@@ -80,7 +80,7 @@ class Program
 		{
 			if(!t.IsSubclassOf(typeof(TestBase)) || t.IsAbstract)
 				continue;
-
+				
 			TestTypeAttribute type = t.GetCustomAttribute<TestTypeAttribute>()
 				?? throw new Exception($"Test class '{t.Name}' has no [TestType] attribute.");
 
@@ -140,6 +140,7 @@ class Program
 		PrintGroup("selected", toRun);
 
 		// Run tests, one suite per test type.
+		Reporter.TotalTests = toRun.Count;
 		DateTime startTime = DateTime.Now;
 		foreach(var group in toRun.GroupBy(t => t.TestType).OrderBy(g => g.Key))
 		{

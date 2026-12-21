@@ -38,6 +38,10 @@ public static class Reporter
 
 	static readonly Stopwatch time = new();
 
+	/// <summary> How many tests this run is going to execute. Set before the first test, used by the progress line. </summary>
+	public static int TotalTests;
+	static readonly Stopwatch runTime = new();
+
 	static XmlWriter? w = null;
 	static XmlWriterSettings settings = new XmlWriterSettings
 	{
@@ -62,6 +66,12 @@ public static class Reporter
 		time.Reset();
 		time.Start();
 
+		if (!runTime.IsRunning)
+		{
+			runTime.Start();
+			SetTitle($"0/{TotalTests} tests");
+		}
+
 		Console.ForegroundColor = ConsoleColor.Blue;
 		Console.WriteLine($"Starting test class: {CurrentTest.ClassName}; Test name: {CurrentTest.Name}");
 		Console.ResetColor();
@@ -76,20 +86,11 @@ public static class Reporter
 		CurrentTest.Exception = e;
 		CurrentTest.FailMessage = failMsg;
 
-		if (CurrentTest.Exception != null)
-		{
-			Console.ForegroundColor = ConsoleColor.Red;
-			Console.Write("Failed! Time: {0}s; Test: \"{1}\"; Message: \"{2}\";", CurrentTest.ExecutionTime.ToString(), CurrentTest.Name, CurrentTest.FailMessage);
-			Console.Write(" Stack:{0}\n", CurrentTest.Exception.GetFullStack());
-			Console.ResetColor();
-		}
-		else
-		{
-			Console.ForegroundColor = ConsoleColor.Green;
-			Console.WriteLine("Passed! Time: {0}s; Test: \"{1}\";", CurrentTest.ExecutionTime.ToString(), CurrentTest.Name);
-			Console.ResetColor();
-		}
+		// The result and the progress of the run in one line; a failed test also gets its message and stack.
+		ReportProgress();
 
+		if (CurrentTest.Exception != null)
+			ConsoleWriteLineColored($"Message: \"{CurrentTest.FailMessage}\"; Stack:{CurrentTest.Exception.GetFullStack()}", ConsoleColor.Red);
 	}
 
 	public static void Message(StandardOutputStreamType type, string msg, ConsoleColor? color = null)
@@ -158,6 +159,62 @@ public static class Reporter
 		w.WriteEndElement(); // Close "testsuites"
 		w.WriteEndDocument();
 		w.Close();
+
+		// Passed test counter, e.g. "PASSED: 34/60".
+		(int total, int passed) = CountTests();
+
+		ConsoleWriteLineColored($"PASSED: {passed}/{total}", passed == total ? ConsoleColor.Green : ConsoleColor.Red);
+	}
+
+	/// <summary> Tests that have started so far, and how many of them passed. Call after the current test is reported. </summary>
+	static (int total, int passed) CountTests()
+	{
+		int total = 0, passed = 0;
+		foreach (TestSuiteRecord ts in TestSuites)
+			foreach (TestRecord tr in ts.Tests)
+			{
+				total++;
+				if (tr.Exception == null) passed++;
+			}
+
+		return (total, passed);
+	}
+
+	/// <summary>
+	/// Prints the progress of the run after a test, e.g. "[12/87] FeeValidation PASSED in 19s | 9 passed, 3 failed | 5m 12s elapsed",
+	/// and puts the counts into the console window title.
+	/// </summary>
+	static void ReportProgress()
+	{
+		(int done, int passed) = CountTests();
+		int failed = done - passed;
+		int total = Math.Max(TotalTests, done);
+		bool ok = CurrentTest!.Exception == null;
+
+		ConsoleWriteLineColored($"[{done}/{total}] {CurrentTest.ClassName} {(ok ? "PASSED" : "FAILED")} in {Short(CurrentTest.ExecutionTime)} | {passed} passed, {failed} failed | {Short(runTime.Elapsed)} elapsed",
+								ok ? ConsoleColor.Green : ConsoleColor.Red);
+
+		SetTitle($"{done}/{total} tests | {passed} passed, {failed} failed | {Short(runTime.Elapsed)}");
+	}
+
+	/// <summary> "19s", "5m 12s" or "1h 02m". </summary>
+	static string Short(TimeSpan t)
+	{
+		if (t.TotalHours >= 1) return $"{(int)t.TotalHours}h {t.Minutes:00}m";
+		if (t.TotalMinutes >= 1) return $"{t.Minutes}m {t.Seconds:00}s";
+		return $"{t.Seconds}s";
+	}
+
+	static void SetTitle(string title)
+	{
+		try
+		{
+			Console.Title = "TestAutomation: " + title;
+		}
+		catch (Exception)
+		{
+			// No console window to title, for example when the output is redirected on some systems.
+		}
 	}
 
 	public static string ToUTF8(string s)
