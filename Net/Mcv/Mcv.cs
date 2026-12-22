@@ -36,7 +36,7 @@ public abstract class Mcv /// Mutual chain voting
 	public int										JoinToVote => 1 + Net.P;
 	public int										LastGenesisRound => JoinToVote - 1;
 	public const int								EntityRentYearsMin = 1;
-	public const int								EntityRentYearsMax = 10;
+	public const int								EntityRentYearsMax = 5;
 	public const int								TransactionQueueLimit = 1000;
 	public static readonly Time						Forever = Time.FromYears(100);
 
@@ -191,8 +191,9 @@ public abstract class Mcv /// Mutual chain voting
 
 			var r = GetRound(0);
 
-			r.ConsensusOperationCost = Net.OperationEnergyRatingCost;
-			r.ConsensusFundJoiners = [Net.Father0Key];
+			r.ConsensusSpaceMaximum		= Net.InitialSpaceMaximum;
+			r.ConsensusOperationCost	= Net.InitialOperationEnergyRatingCost;
+			r.ConsensusFundJoiners		= [Net.Father0Key];
 
 			r.Hashify();
 			r.Confirm();
@@ -561,6 +562,7 @@ public abstract class Mcv /// Mutual chain voting
 		r.Id						= LastConfirmedRound.Id + 1;
 		r.ConsensusTime				= Time.Now(Clock);
 		r.ConsensusOperationCost	= LastConfirmedRound.ConsensusOperationCost;
+		r.ConsensusSpaceMaximum		= LastConfirmedRound.ConsensusSpaceMaximum;
 
 		r.Execute([transaction], true);
 

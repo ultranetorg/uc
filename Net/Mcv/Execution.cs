@@ -195,7 +195,15 @@ public class Execution : ITableExecution
 		AffectSpaces();
 
 		for(int i = 0; i < n; i++)
+		{	
+			if(Spaces[now + i] + space > Round.ConsensusSpaceMaximum)
+			{
+				error = Operation.LimitExceeded;
+				return;
+			}
+
 			Spaces[now + i] += space;
+		}
 	}
 
 	public void Prolong(ISpacetimeHolder payer, ISpaceConsumer consumer, Time duration, ref string error)

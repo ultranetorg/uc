@@ -114,27 +114,26 @@ public abstract class McvNet : Net
 
 	public const long							IdealRoundsPerSecond				= 1;
 	public const long							IdealRoundsPerDay					= IdealRoundsPerSecond * 60*60*24;
-	public const int							BandwidthRentMonthsMaximum			= 12;
-	public const int							BandwidthPeriodsMaximum				= BandwidthRentMonthsMaximum * 30 * 24;
 	public const int							OutworldTransactionsMaximum			= 1000;
 	public const int							PoWLength							= 32;
-	public int									FreeSpaceMaximum					{get; protected set;} = 0;
-	public ushort								PoWDifficulity						{get; protected set;} = 172;
-	public int									EntityLength						{get; protected set;} = 100;
+	public int									FreeSpaceMaximum					{get; protected set;}
+	public ushort								PoWDifficulity						{get; protected set;}
+	public int									EntityLength						{get; protected set;}
 
- 	public Cryptography							Cryptography						{get; protected set;} = Cryptography.Mcv;
-	public long									CandidatesMaximum					{get; protected set;} = 1000 * 10;
-	public int									MembersMaximum						{get; protected set;} = 1000;
-	public int									AffectedsMaximum					{get; protected set;} = 100_000;
-	public Time									OutworldVerificationDurationLimit	{get; protected set;} = Time.FromHours(1);
+ 	public Cryptography							Cryptography						{get; protected set;}
+	public int									CandidatesMaximum					{get; protected set;}
+	public int									MembersMaximum						{get; protected set;}
+	public int									AffectedsMaximum					{get; protected set;}
+	public Time									OutworldVerificationDurationLimit	{get; protected set;}
 	
-	public long									OperationsPerRoundMaximum			{get; protected set;} = 100_000;
+	public long									InitialSpaceMaximum					{get; protected set;}
+	public long									InitialSpacetimeSupply				{get; protected set;}
+	
+	public long									OperationsPerRoundMaximum			{get; protected set;}
 	public int									OperationsPerTransactionMaximum		=> (int)OperationsPerRoundMaximum/MembersMaximum; /// Not more than 256, see OperationId.Oi
-
-	public long									OperationEnergyRatingCost			{get; protected set;} = 1;
-	public long									CandidacyDeclarationRatingCost		{get; protected set;} = 1000;
-	public const long							SpacetimeDayEmission				= 1024L * 1024L * IdealRoundsPerDay;
-	public long									AssetCost							{get; protected set;} = 1_000_000_000;
+	public long									InitialOperationEnergyRatingCost	{get; protected set;}
+	public long									CandidacyDeclarationRatingCost		{get; protected set;}
+	public long									AssetCost							{get; protected set;}
 
 	public readonly string						Father0Name = "f000000000";
 	public readonly AutoId						Father0Id = new (1);
@@ -145,6 +144,24 @@ public abstract class McvNet : Net
 
 	public McvNet()
 	{
+		FreeSpaceMaximum					= 0;
+		PoWDifficulity						= 172;
+		EntityLength						= 100;
+
+ 		Cryptography						= Cryptography.Mcv;
+		CandidatesMaximum					= 1000 * 10;
+		MembersMaximum						= 1000;
+		AffectedsMaximum					= 100_000;
+		OutworldVerificationDurationLimit	= Time.FromHours(1);
+		
+		InitialSpaceMaximum					= 128L * 1024*1024*1024; 
+		InitialSpacetimeSupply				= InitialSpaceMaximum * 365 * Mcv.EntityRentYearsMax; 
+		
+		OperationsPerRoundMaximum			= 100_000;
+		InitialOperationEnergyRatingCost	= 1;
+		CandidacyDeclarationRatingCost		= 1000;
+		AssetCost							= 1_000_000_000;
+
 		Constructor.Register<Operation>(Assembly.GetExecutingAssembly(), typeof(OperationClass), i => i);
 	}
 }

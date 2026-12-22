@@ -344,11 +344,12 @@ public abstract class McvPeering : HomoPeering
 								if(vs == null)
 									goto resync;
 
-								if(vs.Votes.Any())
-									foreach(var v in vs.Votes.Where(i => Mcv.LastConfirmedRound.Members.Any(m => m.Since <= i.RoundId && m.Generator == i.Generator)).GroupBy(i => i.Try).MaxBy(i => i.Key))
+								var any = vs.Votes.Where(i => Mcv.LastConfirmedRound.Members.Any(m => m.Since <= i.RoundId && m.Generator == i.Generator)).GroupBy(i => i.Try).ToArray();
+
+								if(any.Any())
+									foreach(var v in any.MaxBy(i => i.Key))
 									{	
 										v.Restore();
-									//	vs.Update();
 									}
 							}
 
@@ -511,6 +512,7 @@ public abstract class McvPeering : HomoPeering
 		v.Generator						= generator;
 		v.RoundId						= r.Id;
 		v.Time							= Time.Now(Mcv.Clock);
+		v.SpaceMaximum					= Mcv.Settings.SpaceMaximum; 
 		v.Violators						= [..r.ProposeViolators()];
 		v.Leavers						= [..r.ProposeMemberLeavers(generator)];
 		v.RelatumTransferRequests		= [..Mcv.RelatumTransferRequests.Select(i => i.Hash)];

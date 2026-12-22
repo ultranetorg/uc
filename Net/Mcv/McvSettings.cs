@@ -30,6 +30,7 @@ public class McvSettings : Settings
 	public ChainSettings				Chain { get; set; }
 	public virtual long					Roles => ((long)Role.Graph) |
 												 (Chain != null ? (long)Role.Chain : 0);
+	public long							SpaceMaximum { get; set; }
 
 	public McvSettings() : base(NetXonTextValueSerializator.Default)
 	{

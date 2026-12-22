@@ -14,6 +14,7 @@ public class Vote : IBinarySerializable
 	public int							RoundId;
 	public int							Try; /// revote if consensus not reached
 	public Time							Time;
+	public long							SpaceMaximum;
 	public byte[]						TargetHash;
 	public AutoId[]						Leavers = [];
 	///public AccountAddress[]			FundJoiners = {};
@@ -103,9 +104,9 @@ public class Vote : IBinarySerializable
 		var s = new Blake2Stream();
 		var w = new Writer(s, Mcv.Net.Constructor);
 
-		w.Write((byte)Mcv.Net.Zone);
-		w.WriteUtf8(Mcv.Net.Address);
-		w.Write7BitEncodedInt(RoundId);
+		w.Write(Mcv.Net.Zone);
+		w.WriteASCII(Mcv.Net.Address);
+		w.Write(RoundId);
 		w.Write(Generator);
 		w.WriteBytes(RawPayload);
 
@@ -116,6 +117,7 @@ public class Vote : IBinarySerializable
 	{
 		writer.Write7BitEncodedInt(Try);
 		writer.Write(Time);
+		writer.Write7BitEncodedInt64(SpaceMaximum);
 		writer.Write(TargetHash);
 
 		writer.Write(Leavers);
@@ -132,23 +134,24 @@ public class Vote : IBinarySerializable
 
 	protected virtual void ReadPayload(Reader reader)
 	{
-		Try							= reader.Read7BitEncodedInt();
-		Time						= reader.Read<Time>();
-		TargetHash					= reader.ReadBytes(Cryptography.HashLength);
+		Try								= reader.Read7BitEncodedInt();
+		Time							= reader.Read<Time>();
+		SpaceMaximum					= reader.Read7BitEncodedInt64();
+		TargetHash						= reader.ReadBytes(Cryptography.HashLength);
 
-		Leavers						= reader.ReadArray<AutoId>();
-		///FundJoiners				= reader.ReadArray<AccountAddress>();
-		///FundLeavers				= reader.ReadArray<AccountAddress>();
-		Violators					= reader.ReadArray<AutoId>();
+		Leavers							= reader.ReadArray<AutoId>();
+		///FundJoiners					= reader.ReadArray<AccountAddress>();
+		///FundLeavers					= reader.ReadArray<AccountAddress>();
+		Violators						= reader.ReadArray<AutoId>();
 
-		Transactions				 = reader.ReadArray(() =>	{
+		Transactions					= reader.ReadArray(() => {
 																	var t = new Transaction {Vote = this};
 																	t.Read(reader);
 																	return t;
-																});
+																 });
 
-		OutworldResults				= reader.ReadArray<OutworldResult>();
-		RelatumTransferRequests		= reader.ReadArray(reader.ReadBytes);
+		OutworldResults					= reader.ReadArray<OutworldResult>();
+		RelatumTransferRequests			= reader.ReadArray(reader.ReadBytes);
 		RelatumTransferConfirmations	= reader.ReadArray<IccpTransferResult>();
 	}
 
@@ -182,6 +185,8 @@ public class Vote : IBinarySerializable
 		log.Report(this, $"RoundId {RoundId}");
 		log.Report(this, $"Signature {Signature.ToHex()}");
 		log.Report(this, $"Hash {Hashify().ToHex()}");
+		log.Report(this, $"Time {Time}");
+		log.Report(this, $"SpaceMaximum {SpaceMaximum}");
 		log.Report(this, $"RawPayload {RawPayload.ToHex()}");
 
 		foreach(var m in round.Senders)

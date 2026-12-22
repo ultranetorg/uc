@@ -45,6 +45,7 @@ public abstract class Round : IBinarySerializable
 	public IEnumerable<Transaction>						Transactions => Confirmed ? ConsensusTransactions : OrderedTransactions;
 
 	public Time											ConsensusTime;
+	public long											ConsensusSpaceMaximum;
 	public Transaction[]								ConsensusTransactions;
 	public AutoId[]										ConsensusMemberLeavers;
 	public AutoId[]										ConsensusViolators;
@@ -186,7 +187,7 @@ public abstract class Round : IBinarySerializable
 		return AffectedByTable(table) as IDictionary<K, E>;
 	}
 	
-	public virtual void Elect(Vote[] votes, int gq)
+	public virtual void Elect(List<Vote> votes, int gq)
 	{
 	}
 
@@ -197,7 +198,6 @@ public abstract class Round : IBinarySerializable
 
 		var min = MinimumForConsensus;
 					
-		ConsensusOperationCost	= Id == 0 ? 0 : Previous.ConsensusOperationCost;
 		//ConsensusOverloadRound	= Id == 0 ? 0 : Previous.ConsensusOverloadRound;
 
 		//var tn = all.Sum(i => i.Transactions.Sum(i => i.Operations.Length));
@@ -238,7 +238,9 @@ public abstract class Round : IBinarySerializable
 		
 		if(Id > 0)
 		{
-			ConsensusTime = Previous.ConsensusTime;
+			ConsensusOperationCost	= Previous.ConsensusOperationCost;
+			ConsensusSpaceMaximum	= Previous.ConsensusSpaceMaximum;
+			ConsensusTime			= Previous.ConsensusTime;
 
 			for(int n = 0; n < 8; n++) /// 8 means 256 seconds ~= 4 min maximal deviation
 			{
@@ -246,13 +248,23 @@ public abstract class Round : IBinarySerializable
 
 				if(g.Count() >= min)
 				{	
-					var t = new Time((int)(g.Sum(i => (long)i.Time.Seconds)/g.Count()));
+					var t = new Time(g.Sum(i => i.Time.Seconds)/g.Count());
 
 					if(t > Previous.ConsensusTime)
 					{
 						ConsensusTime = t;
 						break;
 					}
+				}
+			}
+
+			if(VotesOfTry.Count == Net.MembersMaximum)
+			{
+				var v = VotesOfTry.Where(i => i.SpaceMaximum > ConsensusSpaceMaximum);
+	
+				if(v.Count() >= min)
+				{
+					ConsensusSpaceMaximum = v.MinBy(i => i.SpaceMaximum).SpaceMaximum;
 				}
 			}
 		}
@@ -275,34 +287,32 @@ public abstract class Round : IBinarySerializable
 		}
 		else
 		{
-			var svotes = Id < Mcv.JoinToVote ? [] : Selected.ToArray();
+			ConsensusMemberLeavers = Selected.SelectMany(i => i.Leavers)
+											 .Distinct()
+											 .Where(x => Selected.Count(b => b.Leavers.Contains(x)) >= min)
+											 .Order().ToArray();
 
-			ConsensusMemberLeavers = svotes	.SelectMany(i => i.Leavers)
-											.Distinct()
-											.Where(x => Members.Any(j => j.Generator == x) && svotes.Count(b => b.Leavers.Contains(x)) >= min)
-											.Order().ToArray();
+			ConsensusViolators = Selected.SelectMany(i => i.Violators)
+										 .Distinct()
+										 .Where(x => Selected.Count(b => b.Violators.Contains(x)) >= min)
+										 .Order().ToArray();
 
-			ConsensusViolators = svotes	.SelectMany(i => i.Violators)
-										.Distinct()
-										.Where(x => svotes.Count(b => b.Violators.Contains(x)) >= min)
-										.Order().ToArray();
+			ConsensusIncomingTransfers = Selected.SelectMany(i => i.RelatumTransferRequests)
+												 .Distinct(Bytes.EqualityComparer)
+												 .Where(v => Selected.Count(i => i.RelatumTransferRequests.Contains(v, Bytes.EqualityComparer)) >= min)
+												 .Order(Bytes.Comparer).ToArray();
 
-			ConsensusIncomingTransfers = svotes	.SelectMany(i => i.RelatumTransferRequests)
-												.Distinct(Bytes.EqualityComparer)
-												.Where(v => svotes.Count(i => i.RelatumTransferRequests.Contains(v, Bytes.EqualityComparer)) >= min)
-												.Order(Bytes.Comparer).ToArray();
+			ConsensusOutgoingTransfers = Selected.SelectMany(i => i.RelatumTransferConfirmations)
+												 .Distinct()
+												 .Where(v => Selected.Count(i => i.RelatumTransferConfirmations.Contains(v)) >= min)
+												 .Order().ToArray();
 
-			ConsensusOutgoingTransfers = svotes	.SelectMany(i => i.RelatumTransferConfirmations)
-												.Distinct()
-												.Where(v => svotes.Count(i => i.RelatumTransferConfirmations.Contains(v)) >= min)
-												.Order().ToArray();
+			ConsensusOutworlds = Selected.SelectMany(i => i.OutworldResults)
+										 .Distinct()
+										 .Where(x => OutworldTransactions.Any(o => o.User == x.User && o.Id == x.Id) && Selected.Count(b => b.OutworldResults.Contains(x)) >= min)
+										 .Order().ToArray();
 
-			ConsensusOutworlds = svotes	.SelectMany(i => i.OutworldResults)
-										.Distinct()
-										.Where(x => OutworldTransactions.Any(o => o.User == x.User && o.Id == x.Id) && svotes.Count(b => b.OutworldResults.Contains(x)) >= min)
-										.Order().ToArray();
-
-			Elect(svotes, min);
+			Elect(Selected, min);
 		}
 
 		Hashify(); /// depends on Mcv.GraphHash 
@@ -500,14 +510,18 @@ public abstract class Round : IBinarySerializable
 
 		if(Id > 0)
 		{
-			var d = ConsensusTime.DaysInt - Previous.ConsensusTime.DaysInt;
+			int d = ConsensusTime.DaysInt - Previous.ConsensusTime.DaysInt;
+			var s = ConsensusSpaceMaximum - Previous.ConsensusSpaceMaximum;
 			
-			if(d > 0) /// day switched
+			if(d > 0 || s > 0) /// day switched
 			{
+				string _e = null;
+
+				var st = (s * 365 * Mcv.EntityRentYearsMax + e.Spaces.Skip(ConsensusTime.DaysInt).Take(d).Sum()) / Members.Count;
+
 				foreach(var i in Members.Select(i => e.AffectUser(i.Beneficiary)))
 				{
-					string _e = null;
-					e.AffectBalance(i, Asset.Spacetime, d * (McvNet.SpacetimeDayEmission + e.Spaces.Skip(ConsensusTime.DaysInt).Take(d).Sum()) / Members.Count, ref _e);
+					e.AffectBalance(i, Asset.Spacetime, st, ref _e);
 				}
 			}
 		}
@@ -650,6 +664,7 @@ public abstract class Round : IBinarySerializable
 			b.AppendLine((Id > 0 ? Previous.Hash : Mcv.Net.Cryptography.ZeroHash).ToHex());
 			b.AppendLine(Id.ToString());
 			b.AppendLine(ConsensusTime.ToString());
+			b.AppendLine(ConsensusSpaceMaximum.ToString());
 			b.AppendLine(ConsensusOperationCost.ToString());
 			b.AppendLine(string.Join(" ", ConsensusMemberLeavers.AsReadOnly()));
 			b.AppendLine(string.Join(" ", ConsensusViolators.AsReadOnly()));
@@ -683,6 +698,7 @@ public abstract class Round : IBinarySerializable
 		writer.Write(Spacetimes, writer.Write7BitEncodedInt64);
 
 		writer.Write(ConsensusTime);
+		writer.Write7BitEncodedInt64(ConsensusSpaceMaximum);
 		writer.Write7BitEncodedInt64(ConsensusOperationCost);
 		writer.Write(OutworldTransactions);
 		writer.Write(IccTransactions, writer.WriteVirtual, writer.WriteASCII);
@@ -696,6 +712,7 @@ public abstract class Round : IBinarySerializable
 		Spacetimes				= reader.ReadArray(reader.Read7BitEncodedInt64);
 
 		ConsensusTime			= reader.Read<Time>();
+		ConsensusSpaceMaximum	= reader.Read7BitEncodedInt64();
 		ConsensusOperationCost	= reader.Read7BitEncodedInt64();
 		OutworldTransactions	= reader.ReadList<OutworldTransaction>();
 		IccTransactions			= reader.ReadOrderedDictionary(reader.ReadVirtual<IccpTransaction>,  reader.ReadASCII);
@@ -705,6 +722,7 @@ public abstract class Round : IBinarySerializable
 	{
 		writer.Write7BitEncodedInt(Id);
 		writer.Write(ConsensusTime);
+		writer.Write7BitEncodedInt64(ConsensusSpaceMaximum);
 		writer.Write7BitEncodedInt64(ConsensusOperationCost);
 		writer.Write(ConsensusMemberLeavers);
 		writer.Write(ConsensusViolators);
@@ -720,6 +738,7 @@ public abstract class Round : IBinarySerializable
 	{
 		Id							= reader.Read7BitEncodedInt();
 		ConsensusTime				= reader.Read<Time>();
+		ConsensusSpaceMaximum		= reader.Read7BitEncodedInt64();
 		ConsensusOperationCost		= reader.Read7BitEncodedInt64();
 		ConsensusMemberLeavers		= reader.ReadArray<AutoId>();
 		ConsensusViolators			= reader.ReadArray<AutoId>();
