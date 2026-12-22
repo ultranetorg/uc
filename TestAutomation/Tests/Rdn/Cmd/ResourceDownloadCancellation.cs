@@ -49,25 +49,44 @@ class ResourceDownloadCancellation : RdnTest
 
 	public override void Logic()
 	{
-		Thread.Sleep(1500);
-		NetExec(downloader.Os, $"resource dx address={lra.Address}");
+		try
+		{
+			Thread.Sleep(1500);
+			NetExec(downloader.Os, $"resource dx address={lra.Address}");
 
-		// Stoping download that is not happening. Exception expected.
-		ExpectException(() => NetExec(downloader.Os, $"resource dx address={GetZeroUrn()}"));
+			// Stoping download that is not happening. Exception expected.
+			ExpectException(() => NetExec(downloader.Os, $"resource dx address={GetZeroUrn()}"));
 
-		// According to @Maximion - presense of the file leftover is expected behaviour when canceling ongoing download: 
-		// https://www.notion.so/Resource-download-cancellation-does-not-seem-to-work-file-still-gets-downloaded-1d64e2aecdb9800290cbd0daa65dcda9?pvs=4
-		/*
-		if (new FileInfo(fileDownloaded).Exists) {
-			File.Delete(fileDownloaded);
-			throw new Exception("File was downloaded despite calling download cancellation command.");
+			// According to @Maximion - presense of the file leftover is expected behaviour when canceling ongoing download: 
+			// https://www.notion.so/Resource-download-cancellation-does-not-seem-to-work-file-still-gets-downloaded-1d64e2aecdb9800290cbd0daa65dcda9?pvs=4
+			/*
+			if (new FileInfo(fileDownloaded).Exists) {
+				File.Delete(fileDownloaded);
+				throw new Exception("File was downloaded despite calling download cancellation command.");
+			}
+			*/
+
+			ParamsTest();
 		}
-		*/
+		finally
+		{
+			// Both files are large and live in the project folder, so remove them even when a check above fails.
+			DeleteQuietly(file);
+			DeleteQuietly(fileDownloaded);
+		}
+	}
 
-		File.Delete(file);
-		File.Delete(fileDownloaded);
-
-		ParamsTest();
+	/// <summary> Deletes a file without hiding the test's own failure if the file is still in use. </summary>
+	void DeleteQuietly(string path)
+	{
+		try
+		{
+			File.Delete(path);
+		}
+		catch(Exception ex) when(ex is IOException or UnauthorizedAccessException)
+		{
+			Flow.Log?.Report(this, $"Could not delete {path}: {ex.Message}");
+		}
 	}
 
 	void ParamsTest()
