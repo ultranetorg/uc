@@ -54,7 +54,7 @@ export type VideoFields = {
   type?: string // Movie, Series, Miniseries, Short, Concert, Lecture, Clip
   originalLanguage?: string
   countries?: string[] // ISO 3166 codes
-  art: {
+  art?: {
     screenshots: string[] // file ids
     videos?: string[]
   }

@@ -15,7 +15,7 @@ export type GameDetailsProps = {
 
 export const GameDetails = memo(({ t, fields }: GameDetailsProps) => {
   const na = <span className="text-gray-500">{t("common:na")}</span>
-  const list = (values: string[]) => (values.length > 0 ? values.join(", ") : na)
+  const list = (values?: string[]) => (values?.length ? values.join(", ") : na)
 
   const { localization } = fields
 
@@ -26,7 +26,7 @@ export const GameDetails = memo(({ t, fields }: GameDetailsProps) => {
         <Row label={t("mode")}>{list(fields.modes)}</Row>
         {fields.inputs.length > 0 && <Row label={t("input")}>{list(fields.inputs)}</Row>}
         {localization && <LanguagesTable t={t} localization={localization} />}
-        {fields.ageRatings && fields.ageRatings.length && (
+        {fields.ageRatings && (
           <Row label={t("ageRating")}>{fields.ageRatings.map(x => `${x.authority}: ${x.value}`).join(", ")}</Row>
         )}
         <Row label={t("licenseType")}>

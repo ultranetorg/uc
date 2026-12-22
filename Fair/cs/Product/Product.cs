@@ -7,8 +7,8 @@ public enum Token : uint
 {
 	None, 
 	AgeRating,
-	Album,
 	Art,
+	Artist,
 	Audio,
 	Author,
 	Authority,
@@ -59,6 +59,7 @@ public enum Token : uint
 	OriginalPoster,
 	OriginalTitle,
 	Pages,
+	Part,
 	Poster,
 	Preview,
 	Price,
