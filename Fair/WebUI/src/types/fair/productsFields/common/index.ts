@@ -1,4 +1,5 @@
 export * from "./AgeRating"
+export * from "./Credit"
 export * from "./Description"
 export * from "./Distributive"
 export * from "./Hardware"

@@ -2,7 +2,7 @@ import { Description, Metadata, Release } from "./common"
 
 export type SoftwareFields = {
   metadata: Metadata
-  uri: string
+  uri?: string
   tags?: string
   uiLanguages?: string[]
   descriptionMinimal: Description[]
@@ -12,7 +12,7 @@ export type SoftwareFields = {
   licensingDetailsUrl?: string
   eula: string
   price?: string
-  art: {
+  art?: {
     screenshots: string[] // file ids
     videos?: string[]
   }

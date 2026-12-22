@@ -1,11 +1,13 @@
 export * from "./components"
 export * from "./GameDetails"
+export * from "./MusicAlbums"
 export * from "./ReleasesInfo"
 export * from "./VideoEpisodeRelease"
 
 export * from "./Description"
 export * from "./EulaButton"
 export * from "./GameInfo"
+export * from "./MusicInfo"
 export * from "./PublicationHeader"
 export * from "./ReviewModal"
 export * from "./SoftwareInfo"

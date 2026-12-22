@@ -15,16 +15,7 @@ import {
   routes,
 } from "utils"
 
-import {
-  AuthorImageTitle,
-  InfoRow as InfoRowComponent,
-  InfoRowProps as InfoRowComponentProps,
-  PartyLinks,
-} from "./components"
-
-type InfoRowProps = Omit<InfoRowComponentProps, "labelClassName">
-
-const InfoRow = memo((props: InfoRowProps) => <InfoRowComponent labelClassName={"sm:w-30"} {...props} />)
+import { AuthorImageTitle, InfoRowWide, PartyLinks } from "./components"
 
 export type VideoInfoProps = {
   t: TFunction
@@ -46,20 +37,20 @@ export const VideoInfo = memo(({ t, storeId, productOrPublication, fields, episo
 
   return (
     <div className="flex flex-col gap-4 rounded-lg border border-gray-300 bg-gray-100 p-4 sm:p-6">
-      <InfoRow label={t("publisher")} isCentered={true}>
+      <InfoRowWide label={t("publisher")} isCentered={true}>
         <LinkFullscreen className="min-w-0" to={routes.publisher(storeId, productOrPublication.authorId)}>
           <AuthorImageTitle title={productOrPublication.authorTitle} authorFileId={productOrPublication.authorLogoId} />
         </LinkFullscreen>
-      </InfoRow>
+      </InfoRowWide>
 
       {fields.studios && fields.studios.length > 0 && (
-        <InfoRow label={t("studios")}>
+        <InfoRowWide label={t("studios")}>
           <PartyLinks parties={fields.studios} />
-        </InfoRow>
+        </InfoRowWide>
       )}
 
       {"rating" in productOrPublication && productOrPublication.rating !== undefined && (
-        <InfoRow label={t("rating")} isCentered={true} valueClassName="flex items-center gap-1 whitespace-nowrap">
+        <InfoRowWide label={t("rating")} isCentered={true} valueClassName="flex items-center gap-1 whitespace-nowrap">
           {productOrPublication.rating > 0 ? (
             <>
               <span className="font-semibold">{formatAverageRating(productOrPublication.rating)}</span>
@@ -68,31 +59,33 @@ export const VideoInfo = memo(({ t, storeId, productOrPublication, fields, episo
           ) : (
             t("common:na")
           )}
-        </InfoRow>
+        </InfoRowWide>
       )}
 
-      {fields.type && <InfoRow label={t("type")}>{fields.type}</InfoRow>}
+      {fields.type && <InfoRowWide label={t("type")}>{fields.type}</InfoRowWide>}
 
       {fields.officialReleaseDate && (
-        <InfoRow label={t("releaseDate")}>{formatDate(fields.officialReleaseDate)}</InfoRow>
+        <InfoRowWide label={t("releaseDate")}>{formatDate(fields.officialReleaseDate)}</InfoRowWide>
       )}
 
       {fields.originalLanguage && (
-        <InfoRow label={t("originalLanguage")}>{formatLanguageByCode(fields.originalLanguage)}</InfoRow>
+        <InfoRowWide label={t("originalLanguage")}>{formatLanguageByCode(fields.originalLanguage)}</InfoRowWide>
       )}
 
-      {fields.countries && fields.countries.length > 0 && (
-        <InfoRow label={t("countries")}>{fields.countries.map(formatCountryByBrowser).join(", ")}</InfoRow>
+      {fields.countries && (
+        <InfoRowWide label={t("countries")}>{fields.countries.map(formatCountryByBrowser).join(", ")}</InfoRowWide>
       )}
 
-      {fields.genres && fields.genres.length > 0 && <InfoRow label={t("genre")}>{fields.genres.join(", ")}</InfoRow>}
+      {fields.genres && <InfoRowWide label={t("genre")}>{fields.genres.join(", ")}</InfoRowWide>}
 
-      {duration && <InfoRow label={t("time")}>{duration}</InfoRow>}
+      {duration && <InfoRowWide label={t("time")}>{duration}</InfoRowWide>}
 
-      {quality.length > 0 && <InfoRow label={t("quality")}>{quality.join(", ")}</InfoRow>}
+      {quality.length > 0 && <InfoRowWide label={t("quality")}>{quality.join(", ")}</InfoRowWide>}
 
-      {fields.ageRatings && fields.ageRatings.length > 0 && (
-        <InfoRow label={t("ageRating")}>{fields.ageRatings.map(x => `${x.authority}: ${x.value}`).join(", ")}</InfoRow>
+      {fields.ageRatings && (
+        <InfoRowWide label={t("ageRating")}>
+          {fields.ageRatings.map(x => `${x.authority}: ${x.value}`).join(", ")}
+        </InfoRowWide>
       )}
     </div>
   )
