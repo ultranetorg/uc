@@ -1,6 +1,6 @@
 import { uniq } from "lodash"
 
-import { FieldValue, MusicAlbum, MusicFields, MusicTrack } from "types"
+import { FieldValue, MusicFields, MusicPart, MusicTrack } from "types"
 
 import { ensureHttp, parseDate } from "../formatUtils"
 
@@ -32,20 +32,18 @@ const getTracks = (fields: FieldValue[]): MusicTrack[] =>
       return [
         {
           title,
-          disc: getValue<number>(children, "disc"),
           number: getValue<number>(children, "number"),
           duration: getValue<number>(children, "duration"),
           isrc: getText(children, "isrc"),
-          preview: getText(children, "preview"),
           credits: getCredits(children),
         },
       ]
     })
 
-const getAlbums = (fields: FieldValue[]): MusicAlbum[] | undefined => {
-  const albums = fields
-    .filter(x => nameEq(x.name, "album"))
-    .flatMap<MusicAlbum>(x => {
+const getParts = (fields: FieldValue[]): MusicPart[] | undefined => {
+  const parts = fields
+    .filter(x => nameEq(x.name, "part"))
+    .flatMap<MusicPart>(x => {
       const title = (x.value as string | undefined)?.trim()
       if (!title) return []
 
@@ -55,8 +53,6 @@ const getAlbums = (fields: FieldValue[]): MusicAlbum[] | undefined => {
         {
           title,
           number: getValue<number>(children, "number"),
-          type: getText(children, "type"),
-          date: parseDate(getValue(children, "date")),
           total: getValue<number>(children, "total"),
           cover: getText(children, "cover"),
           credits: getCredits(children),
@@ -65,7 +61,7 @@ const getAlbums = (fields: FieldValue[]): MusicAlbum[] | undefined => {
       ]
     })
 
-  return albums.length ? albums : undefined
+  return parts.length ? parts : undefined
 }
 
 export const buildMusicFields = (fields: FieldValue[]): MusicFields => {
@@ -98,7 +94,7 @@ export const buildMusicFields = (fields: FieldValue[]): MusicFields => {
       screenshots: uniq(getTexts(getAllChildren(art, "image"), "id")),
       videos: videos.length ? videos : undefined,
     },
-    albums: getAlbums(fields),
+    parts: getParts(fields),
     distributives: getDistributives(fields),
   }
 }

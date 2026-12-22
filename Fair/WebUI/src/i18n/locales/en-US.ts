@@ -447,7 +447,6 @@ export const enUS = {
     deleteReviewConfirm: "Are you sure you want to delete this review?",
     developer: "Developer",
     director: "Director",
-    disc: "Disc {{number}}",
     downloads: "Downloads",
     editReview: "Edit Review",
     episode: "Episode",

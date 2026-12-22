@@ -1,6 +1,6 @@
 export * from "./components"
 export * from "./GameDetails"
-export * from "./MusicAlbums"
+export * from "./MusicParts"
 export * from "./ReleasesInfo"
 export * from "./VideoEpisodeRelease"
 
