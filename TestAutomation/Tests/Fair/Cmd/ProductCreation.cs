@@ -51,8 +51,10 @@ class ProductCreation : FairTest
 	{
 		void action(string s, ProbeType pt) { ExpectException(() => NetExec(Oses[1], s)); }
 
-		Prober.Probe($"product c {{0}} by={a1.User.Name}", action);
-		Prober.Probe($"product c {a1AuthId} by={{0}}", action);
+		// A plain number is a valid id (and the spaced one starts with it), so the command is sent and fails on the network without an exception.
+		Prober.Probe($"product c author={{0}} type={Uccs.Fair.ProductType.Software} title=Product by={a1.User.Name}", action, exclude: [ProbeType.Numbers, ProbeType.NumbersSpaced]);
+		Prober.Probe($"product c author={a1AuthId} type={{0}} title=Product by={a1.User.Name}", action);
+		Prober.Probe($"product c author={a1AuthId} type={Uccs.Fair.ProductType.Software} title=Product by={{0}}", action);
 	}
 }
 

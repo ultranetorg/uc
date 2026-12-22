@@ -43,6 +43,10 @@ class SoloCreator : FairTest
 
 		// Propose publication publication(???) (automatically executed - only one moderator and same user as a proposal creator).
 		AutoId unpub = McvFind<Store>(siteId).UnpublishedPublications[^1];
+
+		// The publication was requested by the moderator, not by the author, so the author has to approve it before it can be published.
+		NetExec(a.Os, [new PublicationAuthorPermittance { Publication = unpub, Approved = true }], a.User.Name);
+
 		Propose(a.Os, siteId, a.User.Id, new PublicationPublish() { Publication = unpub, Category = categoryId }, a.User.Name, Uccs.Fair.Role.Moderator);
 
 		Author au = McvFind<Author>(authorId);
@@ -53,7 +57,7 @@ class SoloCreator : FairTest
 		Assert(s.ChangedPublications.Count == 0);
 
 		NetExec(Oses[1], $"store e id={s.Id}");
-		NetExec(Oses[1], $"product e {au.Products[0]}");
+		NetExec(Oses[1], $"product e id={au.Products[0]}");
 	}
 
 }
