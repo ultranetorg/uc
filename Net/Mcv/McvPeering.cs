@@ -512,7 +512,7 @@ public abstract class McvPeering : HomoPeering
 		v.Generator						= generator;
 		v.RoundId						= r.Id;
 		v.Time							= Time.Now(Mcv.Clock);
-		v.SpaceMaximum					= Mcv.Settings.SpaceMaximum; 
+		v.SpaceGrow						= Mcv.Settings.SpaceMaximum >= Mcv.Size * 2;
 		v.Violators						= [..r.ProposeViolators()];
 		v.Leavers						= [..r.ProposeMemberLeavers(generator)];
 		v.RelatumTransferRequests		= [..Mcv.RelatumTransferRequests.Select(i => i.Hash)];

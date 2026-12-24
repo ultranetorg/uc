@@ -35,6 +35,8 @@ public class RdnMcv : Mcv
 	Endpoint[]						GraphIPs;
 	Endpoint[]						SeedHubIPs;
 
+	new public Rdn					Net => base.Net as Rdn;
+
 	public RdnMcv()
 	{
   	}
@@ -69,7 +71,7 @@ public class RdnMcv : Mcv
 		Metas			= new (this);
 		Users			= new RdnUserTable(this);
 		Assets			= new (this);
-		Relatums			= new (this);
+		Relatums		= new (this);
 		DomainNames		= new (this);
 		Domains			= new (this);
 		Resources		= new (this);

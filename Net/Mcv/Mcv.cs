@@ -127,7 +127,7 @@ public abstract class Mcv /// Mutual chain voting
 		CreateTables(databasepath);
 	
 		if(net.Tables.Count != Tables.Count(i => !i.IsIndex))
-			throw new IntegrityException();
+			throw new DevelopmentException();
 
 		GraphHash = Net.Cryptography.ZeroHash;
 	
@@ -192,7 +192,7 @@ public abstract class Mcv /// Mutual chain voting
 			var r = GetRound(0);
 
 			r.ConsensusSpaceMaximum		= Net.InitialSpaceMaximum;
-			r.ConsensusOperationCost	= Net.InitialOperationEnergyRatingCost;
+			r.ConsensusOperationCost	= Net.InitialOperationRatingCost;
 			r.ConsensusFundJoiners		= [Net.Father0Key];
 
 			r.Hashify();
