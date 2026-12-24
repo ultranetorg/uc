@@ -9,7 +9,10 @@ import {
   getAgeRatings,
   getAllChildren,
   getChildren,
+  getCountries,
+  getCredits,
   getDescriptions,
+  getGenres,
   getParties,
   getText,
   getTexts,
@@ -42,6 +45,7 @@ const getEpisodes = (fields: FieldValue[]): VideoEpisode[] =>
         descriptions: getDescriptions(children, "description-maximal"),
         still: getText(children, "still"),
         duration: getValue<number>(children, "duration"),
+        credits: getCredits(children),
       }
     })
 
@@ -110,12 +114,12 @@ export const buildVideoFields = (fields: FieldValue[]): VideoFields => {
     price: getText(fields, "price"),
     type: getText(fields, "type"),
     originalLanguage: getText(fields, "original-language")?.toUpperCase(),
-    countries: uniq(getTexts(getAllChildren(fields, "country"), "value")),
+    countries: getCountries(fields),
     art: {
       screenshots: uniq(getTexts(getAllChildren(art, "image"), "id")),
       videos: videos.length ? videos : undefined,
     },
-    genres: uniq(getTexts(getAllChildren(fields, "genre"), "value")),
+    genres: getGenres(fields),
     ageRatings: getAgeRatings(fields),
     duration: getValue<number>(fields, "duration"),
     originalPoster: getText(fields, "original-poster"),
@@ -123,5 +127,6 @@ export const buildVideoFields = (fields: FieldValue[]): VideoFields => {
     episodes: getEpisodes(fields),
     releases: getVideoReleases(fields),
     studios: getParties(fields, "studio"),
+    credits: getCredits(fields),
   }
 }

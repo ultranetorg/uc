@@ -1,4 +1,4 @@
-import { AgeRating, Description, Distributive, Metadata, Party } from "./common"
+import { AgeRating, Credit, Description, Distributive, Metadata, Party } from "./common"
 
 export type VideoPoster = {
   countries: string[] // ISO 3166 codes
@@ -39,6 +39,7 @@ export type VideoEpisode = {
   descriptions: Description[]
   still?: string // file id
   duration?: number // seconds
+  credits?: Credit[] // if differ from the credits of the product
 }
 
 export type VideoFields = {
@@ -54,7 +55,7 @@ export type VideoFields = {
   type?: string // Movie, Series, Miniseries, Short, Concert, Lecture, Clip
   originalLanguage?: string
   countries?: string[] // ISO 3166 codes
-  art: {
+  art?: {
     screenshots: string[] // file ids
     videos?: string[]
   }
@@ -65,4 +66,5 @@ export type VideoFields = {
   posters: VideoPoster[]
   episodes: VideoEpisode[]
   releases?: VideoRelease[]
+  credits?: Credit[]
 }

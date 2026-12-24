@@ -1,6 +1,6 @@
-import { compact } from "lodash"
+import { compact, uniq } from "lodash"
 
-import { AgeRating, Description, FieldValue, Party } from "types"
+import { AgeRating, Credit, Description, FieldValue, Party } from "types"
 import { ensureHttp, isValidUrl } from "utils"
 
 export const getAgeRatings = (fields: FieldValue[]): AgeRating[] | undefined => {
@@ -15,8 +15,18 @@ export const getAgeRatings = (fields: FieldValue[]): AgeRating[] | undefined => 
   return ageRatings.length ? ageRatings : undefined
 }
 
-export const getParties = (fields: FieldValue[], name: string): Party[] =>
+export const getCredits = (fields: FieldValue[]): Credit[] =>
   fields
+    .filter(x => nameEq(x.name, "credit"))
+    .flatMap<Credit>(x => {
+      const children = x.children ?? []
+      const type = getText(children, "type")
+      const name = getText(children, "name")
+      return type && name ? [{ type, name, uri: getUrl(children, "uri") }] : []
+    })
+
+export const getParties = (fields: FieldValue[], name: string): Party[] | undefined => {
+  const parties = fields
     .filter(x => nameEq(x.name, name))
     .flatMap<Party>(x => {
       const children = x.children ?? []
@@ -24,11 +34,19 @@ export const getParties = (fields: FieldValue[], name: string): Party[] =>
       return name ? [{ name, uri: getUrl(children, "uri") }] : []
     })
 
+  return parties.length ? parties : undefined
+}
+
 export const getAllChildren = (fields: FieldValue[], name: string): FieldValue[] =>
   fields.filter(x => nameEq(x.name, name)).flatMap(x => x.children ?? [])
 
 export const getChildren = (fields: FieldValue[], name: string): FieldValue[] =>
   fields.find(x => nameEq(x.name, name))?.children ?? []
+
+export const getCountries = (fields: FieldValue[]): string[] | undefined => {
+  const countries = uniq(getTexts(getAllChildren(fields, "country"), "value"))
+  return countries.length ? countries : undefined
+}
 
 export const getDescriptions = (
   fields: FieldValue[],
@@ -43,6 +61,11 @@ export const getDescriptions = (
     })
 
   return [...new Map(descriptions.map(x => [x.language, x])).values()]
+}
+
+export const getGenres = (fields: FieldValue[]): string[] | undefined => {
+  const genres = uniq(getTexts(getAllChildren(fields, "genre"), "value"))
+  return genres.length ? genres : undefined
 }
 
 export const getText = (fields: FieldValue[] | undefined, name: string): string | undefined =>

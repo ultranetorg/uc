@@ -7,8 +7,8 @@ public enum Token : uint
 {
 	None, 
 	AgeRating,
-	Album,
 	Art,
+	Artist,
 	Audio,
 	Author,
 	Authority,
@@ -86,6 +86,7 @@ public enum Token : uint
 	Value,
 	Version,
 	Video,
+	Volume,
 }
 
 public enum FieldType : int

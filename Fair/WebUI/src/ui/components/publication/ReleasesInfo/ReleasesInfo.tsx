@@ -66,7 +66,7 @@ export const ReleasesInfo = memo(({ label, releases }: ReleasesInfoProps) => {
       ) : (
         <TabsProvider defaultKey={tabs[0].key}>
           <TabsList
-            className="flex flex-wrap gap-2 xs:flex-nowrap xs:gap-6"
+            className="flex flex-wrap gap-x-6 gap-y-3"
             itemClassName="h-6 cursor-pointer text-2sm leading-4.5 text-gray-500 hover:text-gray-900"
             activeItemClassName="border-box border-b-2 border-gray-900 pb-2 text-gray-900"
             items={tabs}
