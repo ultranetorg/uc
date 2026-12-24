@@ -140,61 +140,62 @@ public partial class Product
 					]),
 				]);
 
-	static readonly Field[] Book =		[
-											..Common(),
-											Language(token: Token.OriginalLanguage, fieldFlag: FieldFlag.Optional),		// Optional, если книга содержит только картинки (?)
-											new (Token.OfficialReleaseYear, FieldType.Integer),							// год первой публикации, < 0 — до н. э.
-											Genre,
-											AgeRatings,
-											Credit(FieldFlag.Optional | FieldFlag.Multi),								// авторы, составители
-											new (Token.OriginalCover, FieldType.FileId, FieldFlag.Optional),
+	static Field Track(FieldFlag flags = FieldFlag.Multi) =>
+		new(Token.Track, FieldType.StringUtf8, flags, length: 512, fields:					// "Hold On", "Chapter 1"
+		[
+			new (Token.Number,		FieldType.Integer),										// номер трека, если аудиокнига - номер главы
+			new (Token.Duration,	FieldType.Integer),										// секунды
+			new (Token.ISRC,		FieldType.StringAnsi,	FieldFlag.Optional, length: 12),	// международный код записи
+			Credit(FieldFlag.Optional | FieldFlag.Multi),									// feat., композитор, автор текста — если отличаются от альбома
+		]);
 
-											// нет Series — отдельная книга
-											new (Token.Series, FieldType.StringUtf8, length: 128, flags: FieldFlag.Optional, fields:		// "Сказки народов мира"
-											[
-												new (Token.Total,	FieldType.Integer, FieldFlag.Optional),									// томов в серии: 10
-												new (Token.Number,	FieldType.Integer, FieldFlag.Optional | FieldFlag.ThisOrAnother),		// продукт — отдельный том: его номер
-												new (Token.Book,	flags: FieldFlag.Optional | FieldFlag.Multi | FieldFlag.ThisOrAnother, fields:	// продукт — вся серия: её тома
-												[
-													new (Token.Number,			FieldType.Integer),
-													new (Token.OriginalTitle,	FieldType.StringUtf8,	FieldFlag.Optional, length: 256),	// "Сказки русских писателей XX века"
-													new (Token.Cover,			FieldType.FileId,		FieldFlag.Optional),
-													Localized(Token.Title, FieldFlag.Optional | FieldFlag.Multi, FieldType.StringUtf8, 256),
-													Localized(Token.DescriptionMaximal, FieldFlag.Optional | FieldFlag.Multi),
-													Credit(FieldFlag.Optional | FieldFlag.Multi),
-												]),
-											]),
+	/// Volume — всегда одна книга, Series — цикл, в который она входит.
+	/// Отдельная книга — один Volume без Series. Том цикла — Series и один Volume с Number. Весь цикл — Series и все его Volume.
+	/// Аудиокнига: целиком — Volume с Duration, по главам — Volume с Track.
+	static readonly Field[] Book = [
+										..Common(),
+										ContentType,																					// Book, Audiobook
+										new (Token.OfficialReleaseYear, FieldType.Integer),												// год первой публикации, < 0 — до н. э.
+										Party(Token.Author,		FieldFlag.Optional | FieldFlag.Multi),									// Авторы книги
+										Party(Token.Publisher,	FieldFlag.Optional | FieldFlag.Multi),
+										Language(token: Token.OriginalLanguage, fieldFlag: FieldFlag.Optional),							// Optional, если книга содержит только картинки (?)
+										Genre,
+										AgeRatings,
+										Credit(FieldFlag.Optional | FieldFlag.Multi),													// все, кроме авторов: составители, редакторы, чтецы
+										new (Token.OriginalCover, FieldType.FileId, FieldFlag.Optional),
+										new (Token.Format, flags: FieldFlag.Optional, fields:											// Formats list
+										[											
+											new (Token.Value, FieldType.StringAnsi, FieldFlag.Multi, length: 32),						// EPUB, PDF, M4B, MP3 128 kbps
+										]),
 
-											new (Token.Release, FieldType.StringUtf8, flags: FieldFlag.Multi, length: 128, fields:			// "Эксмо, 2015, твёрдый переплёт"
-											[
-												new (Token.Number,	FieldType.Integer,		FieldFlag.Optional),							// том серии; нет — комплект или отдельная книга
-												new (Token.Date,	FieldType.Date),
-												new (Token.ISBN,	FieldType.StringAnsi,	FieldFlag.Optional,	length: 17),				// бывает и у аудиокниг
-												Language(),
-												Credit(FieldFlag.Optional | FieldFlag.Multi),												// переводчик, редактор, иллюстратор, чтец
-												Party(Token.Publisher,  FieldFlag.Optional | FieldFlag.Multi),
-												new (Token.Cover, FieldType.FileId, FieldFlag.Optional),
+										new (Token.Series, FieldType.StringUtf8, length: 128, flags: FieldFlag.Optional, fields:		// "Сказки народов мира"; нет — книга вне цикла
+										[
+											new (Token.Total,		FieldType.Integer),													// томов в цикле: 10
+										]),
 
-												new (Token.Print, flags: FieldFlag.Optional | FieldFlag.ThisOrAnother, fields:
-												[
-													new (Token.Pages,	FieldType.Integer,		FieldFlag.Optional),
-													new (Token.Format,	FieldType.StringAnsi,	FieldFlag.Optional, length: 32),			// Hardcover, Paperback
-												]),
-												new (Token.Audio, flags: FieldFlag.Optional | FieldFlag.ThisOrAnother, fields:
-												[
-													new (Token.Duration,	FieldType.Integer),												// секунды
-													new (Token.Type,		FieldType.StringAnsi,	FieldFlag.Optional,		length: 16),	// Unabridged, Abridged, Dramatized
-													new (Token.Format,		FieldType.StringAnsi,	FieldFlag.Optional,		length: 32),	// MP3 128 kbps, M4B, FLAC
-												]),
+										new (Token.Volume, FieldType.StringUtf8, length: 256, flags: FieldFlag.Multi, fields:			// "Сказки русских писателей XX века", на языке оригинала
+										[
+											new (Token.Number,		FieldType.Integer,		FieldFlag.Optional),						// номер тома; нужен, если есть Series
+											new (Token.Total,		FieldType.Integer,		FieldFlag.Optional),						// глав в книге, если описаны не все: 5-я глава из 24
+											Localized(Token.Title, FieldFlag.Optional | FieldFlag.Multi, FieldType.StringUtf8, 256),
+											new (Token.ISBN,		FieldType.StringAnsi,	FieldFlag.Optional, length: 17),			// бывает и у аудиокниг
+											new (Token.Cover,		FieldType.FileId,		FieldFlag.Optional),
+											Localized(Token.DescriptionMaximal, FieldFlag.Optional | FieldFlag.Multi),
+											Credit(FieldFlag.Optional | FieldFlag.Multi),												// если отличаются от указанных у продукта
+											new (Token.Pages,		FieldType.Integer,		FieldFlag.Optional),						// Book
+											new (Token.Duration,	FieldType.Integer,		FieldFlag.Optional),						// Audiobook без глав, секунды
 
-												Distributive,
-											]),
-										];
+											Track(FieldFlag.Optional | FieldFlag.Multi),												// главы Audiobook
+										]),
+
+										Distributive,
+									];
 
 		static readonly Field[] Video =	[
 											..Common(),
 											new (Token.OfficialReleaseDate, FieldType.Date),
 											Party(Token.Studio, FieldFlag.Optional|FieldFlag.Multi),
+											Credit(FieldFlag.Optional|FieldFlag.Multi),
 											ContentType,																	// Movie, Series, Miniseries, Short, Concert, Lecture, Clip
 											Language(token: Token.OriginalLanguage, fieldFlag: FieldFlag.Optional),			/// zxx for a silent film, empty for music video without voice.
 											new(Token.Country, flags: FieldFlag.Optional, fields:	[
@@ -255,21 +256,20 @@ public partial class Product
 												Distributive
 											]),
 
-											Credit(FieldFlag.Optional|FieldFlag.Multi),
 											//Franchise()
 										];
 
 	/// Один альбом — один Album с треками. Песня с альбома — один Album с одним Track и Total.
-	static readonly Field[] Music =		[
+	static readonly Field[] Music = [
 											..Common(),
 											new (Token.OfficialReleaseDate, FieldType.Date),										// первый выход: альбома, песни или первого альбома набора
-											Party(Token.Label,			FieldFlag.Optional | FieldFlag.Multi),						// Лейбл
-											Party(Token.Artist,			FieldFlag.Optional | FieldFlag.Multi),						// Исполнитель
+											Party(Token.Label,          FieldFlag.Optional | FieldFlag.Multi),						// Лейбл
+											Party(Token.Artist,         FieldFlag.Optional | FieldFlag.Multi),						// Исполнитель
 											Credit(FieldFlag.Optional | FieldFlag.Multi),											// Композитор, продюсер, дирижёр, оркестр
-											new (Token.Barcode,			FieldType.StringAnsi,	FieldFlag.Optional,	length: 14),	// UPC или EAN
-											new (Token.CatalogNumber,	FieldType.StringAnsi,	FieldFlag.Optional,	length: 32),	// каталожный номер у лейбла
-											new (Token.Number,			FieldType.Integer,		FieldFlag.Optional),				// Album.Number; нет — весь продукт: единственный альбом, песня или бокс-сет
-											new (Token.OriginalCover,	FieldType.FileId,		FieldFlag.Optional),
+											new (Token.Barcode,         FieldType.StringAnsi,   FieldFlag.Optional, length: 14),	// UPC или EAN
+											new (Token.CatalogNumber,   FieldType.StringAnsi,   FieldFlag.Optional, length: 32),	// каталожный номер у лейбла
+											new (Token.Number,          FieldType.Integer,      FieldFlag.Optional),				// Album.Number; нет — весь продукт: единственный альбом, песня или бокс-сет
+											new (Token.OriginalCover,   FieldType.FileId,       FieldFlag.Optional),
 											Art,																					// Сканы буклета, фотографии + Видеоклипы
 											Genre,
 											ContentType,																			// Album, EP, Single, Track (песня с альбома), Collection (несколько альбомов), Compilation, Soundtrack, Live
@@ -279,19 +279,13 @@ public partial class Product
 												new (Token.Value, FieldType.StringAnsi, FieldFlag.Multi, length: 32),				// FLAC 24/96, MP3 320 kbps
 											]),
 
-											new (Token.Part, FieldType.StringUtf8, length: 128, flags: FieldFlag.Multi | FieldFlag.Optional, fields:	// "Rubber Bullets"
+											new (Token.Volume, FieldType.StringUtf8, length: 128, flags: FieldFlag.Multi | FieldFlag.Optional, fields:	// "Rubber Bullets"
 											[
-												new (Token.Number,	FieldType.Integer,		FieldFlag.Optional),					// порядковый номер альбома в продукте; нужен, если альбомов несколько
-												new (Token.Total,	FieldType.Integer,		FieldFlag.Optional),					// треков на альбоме, если описаны не все: 5-й трек из 12
-												new (Token.Cover,	FieldType.FileId,		FieldFlag.Optional),
-												Credit(FieldFlag.Optional | FieldFlag.Multi),										// если отличаются от указанных у продукта
-												new(Token.Track, FieldType.StringUtf8, FieldFlag.Multi, length: 512, fields:		// "Hold On"
-												[
-													new (Token.Number,		FieldType.Integer),										// номер трека
-													new (Token.Duration,	FieldType.Integer),										// секунды
-													new (Token.ISRC,		FieldType.StringAnsi,	FieldFlag.Optional,	length: 12),	// международный код записи
-													Credit(FieldFlag.Optional | FieldFlag.Multi),									// feat., композитор, автор текста — если отличаются от альбома
-												]),
+												new (Token.Total,   FieldType.Integer,      FieldFlag.Optional),					// треков на альбоме, если описаны не все: 5-й трек из 12
+												new (Token.Number,  FieldType.Integer,      FieldFlag.Optional),					// порядковый номер альбома в продукте; нужен, если альбомов несколько
+												new (Token.Cover,   FieldType.FileId,       FieldFlag.Optional),
+
+												Track(),
 											]),
 
 											Distributive,

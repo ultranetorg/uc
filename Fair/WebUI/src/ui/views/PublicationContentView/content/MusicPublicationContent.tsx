@@ -1,7 +1,7 @@
 import { memo, useMemo } from "react"
 
 import { Slider } from "ui/components"
-import { Description, MusicInfo, MusicParts, StoreLink } from "ui/components/publication"
+import { Description, MusicInfo, MusicVolumes, StoreLink } from "ui/components/publication"
 import { ReviewsList } from "ui/components/specific"
 import { buildFileUrl, buildMusicFields, pickByBrowserLanguage } from "utils"
 
@@ -25,13 +25,13 @@ export const MusicPublicationContent = memo(
 
     const musicFields = useMemo(() => buildMusicFields(fields), [fields])
 
-    const parts = useMemo(() => musicFields.parts ?? [], [musicFields.parts])
+    const volumes = useMemo(() => musicFields.volumes ?? [], [musicFields.volumes])
 
     const sliderItems = useMemo(() => buildMediaItems(fields), [fields])
 
     const coverSrc = useMemo(
-      () => buildFileUrl(musicFields.originalCover ?? parts[0]?.cover),
-      [musicFields.originalCover, parts],
+      () => buildFileUrl(musicFields.originalCover ?? volumes[0]?.cover),
+      [musicFields.originalCover, volumes],
     )
 
     // The description in the browser language goes first
@@ -62,7 +62,7 @@ export const MusicPublicationContent = memo(
           )}
         </div>
 
-        {/* Right column: music info + parts and distributives + reviews */}
+        {/* Right column: music info + volumes and distributives + reviews */}
         <div className="flex min-w-0 flex-1 flex-col gap-6 lg:gap-8">
           {sliderItems.length > 0 && <Slider items={sliderItems} />}
 
@@ -78,7 +78,9 @@ export const MusicPublicationContent = memo(
             />
           )}
 
-          <MusicParts t={t} parts={parts} distributives={musicFields.distributives} />
+          {(volumes.length > 0 || musicFields.distributives) && (
+            <MusicVolumes t={t} volumes={volumes} distributives={musicFields.distributives} />
+          )}
 
           {(reviews || isReviewsLoading) && onLeaveReview && (
             <ReviewsList

@@ -21,10 +21,10 @@ export const MusicInfo = memo(({ t, storeId, productOrPublication, fields }: Mus
   const credits = useMemo(() => Object.entries(groupBy(fields.credits ?? [], x => x.type)), [fields.credits])
 
   const duration = useMemo(() => {
-    if (!fields.parts) return undefined
-    const durations = fields.parts.flatMap(x => x.tracks).flatMap(x => x.duration ?? [])
+    if (!fields.volumes) return undefined
+    const durations = fields.volumes.flatMap(x => x.tracks).flatMap(x => x.duration ?? [])
     return durations.length > 0 ? formatTime(t, sum(durations)) : undefined
-  }, [fields.parts, t])
+  }, [fields.volumes, t])
 
   return (
     <div className="flex flex-col gap-4 rounded-lg border border-gray-300 bg-gray-100 p-4 sm:p-6">
@@ -69,7 +69,7 @@ export const MusicInfo = memo(({ t, storeId, productOrPublication, fields }: Mus
 
       {fields.barcode && <InfoRowWide label={t("barcode")}>{fields.barcode}</InfoRowWide>}
 
-      {fields.albumNumber && <InfoRowWide label={t("albumNumber")}>{fields.albumNumber}</InfoRowWide>}
+      {fields.albumNumber !== undefined && <InfoRowWide label={t("albumNumber")}>{fields.albumNumber}</InfoRowWide>}
 
       {fields.type && <InfoRowWide label={t("type")}>{fields.type}</InfoRowWide>}
 

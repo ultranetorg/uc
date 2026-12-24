@@ -4,6 +4,8 @@ import { TFunction } from "i18next"
 import { VideoEpisode } from "types"
 import { buildFileUrl, formatDate, formatTime, pickByBrowserLanguage } from "utils"
 
+import { formatCredits } from "../MusicVolumes/utils"
+
 import { formatEpisode, getEpisodeTitle } from "./utils"
 
 type EpisodeInfoProps = {
@@ -15,6 +17,7 @@ export const EpisodeInfo = memo(({ t, episode }: EpisodeInfoProps) => {
   const title = getEpisodeTitle(episode)
   const description = pickByBrowserLanguage(episode.descriptions)?.text
   const stillSrc = buildFileUrl(episode.still)
+  const credits = formatCredits(episode.credits)
   const details = [
     episode.duration !== undefined ? formatTime(t, episode.duration) : undefined,
     episode.date !== undefined ? formatDate(episode.date) : undefined,
@@ -37,6 +40,7 @@ export const EpisodeInfo = memo(({ t, episode }: EpisodeInfoProps) => {
           )}
         </span>
         {details.length > 0 && <span className="text-2xs leading-4 text-gray-500">{details.join(" · ")}</span>}
+        {credits && <span className="text-2xs leading-4 text-gray-500">{credits}</span>}
         {description && <span className="text-2sm leading-5 whitespace-pre-line">{description}</span>}
       </div>
     </div>

@@ -1,20 +1,11 @@
-import { AgeRating, Credit, Description, Distributive, Metadata, Party } from "./common"
+import { AgeRating, Credit, Description, Distributive, Metadata, Party, Track } from "./common"
 
-export interface MusicTrack {
-  title: string
-  number?: number // position on the album
-  duration?: number // seconds
-  isrc?: string
-  credits?: Credit[]
-}
-
-export interface MusicPart {
+export interface MusicVolume {
   title: string
   number?: number // position in the product, if there are several albums
   total?: number // tracks on the album, if not all of them are described
   cover?: string // file id
-  credits?: Credit[]
-  tracks: MusicTrack[]
+  tracks: Track[]
 }
 
 export interface MusicFields {
@@ -32,7 +23,7 @@ export interface MusicFields {
   labels?: Party[]
   catalogNumber?: string
   barcode?: string // UPC or EAN
-  albumNumber?: string
+  albumNumber?: number
   formats?: string[] // FLAC 24/96, MP3 320 kbps
   genres?: string[]
   ageRatings?: AgeRating[]
@@ -42,6 +33,6 @@ export interface MusicFields {
     screenshots: string[] // file ids
     videos?: string[]
   }
-  parts?: MusicPart[]
-  distributives: Distributive[]
+  volumes?: MusicVolume[]
+  distributives?: Distributive[]
 }

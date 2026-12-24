@@ -1,6 +1,6 @@
 import { memo, useMemo } from "react"
 import { TFunction } from "i18next"
-import { uniq } from "lodash"
+import { groupBy, uniq } from "lodash"
 
 import { SvgStarXxs } from "assets"
 import { ProductDetails, PublicationDetails, VideoEpisode, VideoFields, VideoRelease } from "types"
@@ -33,6 +33,8 @@ export const VideoInfo = memo(({ t, storeId, productOrPublication, fields, episo
     return fields.duration !== undefined ? formatTime(t, fields.duration) : undefined
   }, [episodes, fields.duration, t])
 
+  const credits = useMemo(() => Object.entries(groupBy(fields.credits ?? [], x => x.type)), [fields.credits])
+
   const quality = useMemo(() => uniq(releases.flatMap(x => x.resolution ?? [])), [releases])
 
   return (
@@ -48,6 +50,12 @@ export const VideoInfo = memo(({ t, storeId, productOrPublication, fields, episo
           <PartyLinks parties={fields.studios} />
         </InfoRowWide>
       )}
+
+      {credits.map(([type, parties]) => (
+        <InfoRowWide key={type} label={type}>
+          <PartyLinks parties={parties} />
+        </InfoRowWide>
+      ))}
 
       {"rating" in productOrPublication && productOrPublication.rating !== undefined && (
         <InfoRowWide label={t("rating")} isCentered={true} valueClassName="flex items-center gap-1 whitespace-nowrap">

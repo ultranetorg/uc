@@ -59,7 +59,6 @@ public enum Token : uint
 	OriginalPoster,
 	OriginalTitle,
 	Pages,
-	Part,
 	Poster,
 	Preview,
 	Price,
@@ -87,6 +86,7 @@ public enum Token : uint
 	Value,
 	Version,
 	Video,
+	Volume,
 }
 
 public enum FieldType : int

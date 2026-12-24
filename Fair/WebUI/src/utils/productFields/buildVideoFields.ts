@@ -10,6 +10,7 @@ import {
   getAllChildren,
   getChildren,
   getCountries,
+  getCredits,
   getDescriptions,
   getGenres,
   getParties,
@@ -44,6 +45,7 @@ const getEpisodes = (fields: FieldValue[]): VideoEpisode[] =>
         descriptions: getDescriptions(children, "description-maximal"),
         still: getText(children, "still"),
         duration: getValue<number>(children, "duration"),
+        credits: getCredits(children),
       }
     })
 
@@ -125,5 +127,6 @@ export const buildVideoFields = (fields: FieldValue[]): VideoFields => {
     episodes: getEpisodes(fields),
     releases: getVideoReleases(fields),
     studios: getParties(fields, "studio"),
+    credits: getCredits(fields),
   }
 }

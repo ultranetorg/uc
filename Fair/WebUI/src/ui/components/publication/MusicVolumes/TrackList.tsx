@@ -1,12 +1,12 @@
 import { memo, useMemo } from "react"
 import { sortBy } from "lodash"
 
-import { MusicTrack } from "types"
+import { Track } from "types"
 
 import { formatCredits, formatTrackDuration } from "./utils"
 
 export type TrackListProps = {
-  tracks: MusicTrack[]
+  tracks: Track[]
 }
 
 export const TrackList = memo(({ tracks }: TrackListProps) => {

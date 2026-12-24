@@ -1,9 +1,11 @@
+export * from "./BookVolumes"
 export * from "./components"
 export * from "./GameDetails"
-export * from "./MusicParts"
+export * from "./MusicVolumes"
 export * from "./ReleasesInfo"
 export * from "./VideoEpisodeRelease"
 
+export * from "./BookInfo"
 export * from "./Description"
 export * from "./EulaButton"
 export * from "./GameInfo"

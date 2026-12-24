@@ -1,10 +1,11 @@
 import { uniq } from "lodash"
 
-import { FieldValue, MusicFields, MusicPart, MusicTrack } from "types"
+import { FieldValue, MusicFields, MusicVolume } from "types"
 
 import { ensureHttp, parseDate } from "../formatUtils"
 
 import { getDistributives } from "./getReleases"
+import { getTracks } from "./getTracks"
 import {
   getAgeRatings,
   getAllChildren,
@@ -20,30 +21,10 @@ import {
   nameEq,
 } from "./commonUtils"
 
-const getTracks = (fields: FieldValue[]): MusicTrack[] =>
-  fields
-    .filter(x => nameEq(x.name, "track"))
-    .flatMap<MusicTrack>(x => {
-      const title = (x.value as string | undefined)?.trim()
-      if (!title) return []
-
-      const children = x.children ?? []
-
-      return [
-        {
-          title,
-          number: getValue<number>(children, "number"),
-          duration: getValue<number>(children, "duration"),
-          isrc: getText(children, "isrc"),
-          credits: getCredits(children),
-        },
-      ]
-    })
-
-const getParts = (fields: FieldValue[]): MusicPart[] | undefined => {
-  const parts = fields
-    .filter(x => nameEq(x.name, "part"))
-    .flatMap<MusicPart>(x => {
+const getVolumes = (fields: FieldValue[]): MusicVolume[] | undefined => {
+  const volumes = fields
+    .filter(x => nameEq(x.name, "volume"))
+    .flatMap<MusicVolume>(x => {
       const title = (x.value as string | undefined)?.trim()
       if (!title) return []
 
@@ -55,19 +36,19 @@ const getParts = (fields: FieldValue[]): MusicPart[] | undefined => {
           number: getValue<number>(children, "number"),
           total: getValue<number>(children, "total"),
           cover: getText(children, "cover"),
-          credits: getCredits(children),
           tracks: getTracks(children),
         },
       ]
     })
 
-  return parts.length ? parts : undefined
+  return volumes.length ? volumes : undefined
 }
 
 export const buildMusicFields = (fields: FieldValue[]): MusicFields => {
   const art = getAllChildren(fields, "art")
   const videos = uniq(getTexts(getAllChildren(art, "video"), "uri").map(ensureHttp))
   const formats = uniq(getTexts(getAllChildren(fields, "format"), "value"))
+  const distributives = getDistributives(fields)
 
   return {
     metadata: { version: getText(getChildren(fields, "metadata"), "version") ?? "" },
@@ -84,7 +65,7 @@ export const buildMusicFields = (fields: FieldValue[]): MusicFields => {
     labels: getParties(fields, "label"),
     catalogNumber: getText(fields, "catalog-number"),
     barcode: getText(fields, "barcode"),
-    albumNumber: getText(fields, "number"),
+    albumNumber: getValue<number>(fields, "number"),
     formats: formats.length ? formats : undefined,
     genres: getGenres(fields),
     ageRatings: getAgeRatings(fields),
@@ -94,7 +75,7 @@ export const buildMusicFields = (fields: FieldValue[]): MusicFields => {
       screenshots: uniq(getTexts(getAllChildren(art, "image"), "id")),
       videos: videos.length ? videos : undefined,
     },
-    parts: getParts(fields),
-    distributives: getDistributives(fields),
+    volumes: getVolumes(fields),
+    distributives: distributives.length ? distributives : undefined,
   }
 }
