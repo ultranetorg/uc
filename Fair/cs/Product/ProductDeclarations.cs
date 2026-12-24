@@ -281,9 +281,9 @@ public partial class Product
 
 											new (Token.Volume, FieldType.StringUtf8, length: 128, flags: FieldFlag.Multi | FieldFlag.Optional, fields:	// "Rubber Bullets"
 											[
-												new (Token.Total,   FieldType.Integer,      FieldFlag.Optional),					// треков на альбоме, если описаны не все: 5-й трек из 12
-												new (Token.Number,  FieldType.Integer,      FieldFlag.Optional),					// порядковый номер альбома в продукте; нужен, если альбомов несколько
-												new (Token.Cover,   FieldType.FileId,       FieldFlag.Optional),
+												new (Token.Total,	FieldType.Integer,		FieldFlag.Optional),					// треков на альбоме, если описаны не все: 5-й трек из 12
+												new (Token.Number,	FieldType.Integer,		FieldFlag.Optional),					// порядковый номер альбома в продукте; нужен, если альбомов несколько
+												new (Token.Cover,	FieldType.FileId,		FieldFlag.Optional),
 
 												Track(),
 											]),
