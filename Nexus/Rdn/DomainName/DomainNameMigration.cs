@@ -74,5 +74,9 @@ public class DomainNameMigration : RdnOperation, IOutworldOperation
 		var a = e.DomainNames.Create(Name);
 
 		a.Owner = task.User;
+
+		var u = execution.AffectUser(task.User);
+
+		execution.AffectBalance(u, Asset.Spacetime, e.Net.MigrationReward, ref Error);
 	}
 }

@@ -63,8 +63,6 @@ public class SimulationFair : Fair
 		Father0EP					= new (LocalInitials[0], PpiPort);
 		Cryptography				= Cryptography.No;
 		AffectedsMaximum			= 10;
-		PoWDifficulity				= 0;
-
 	}
 }
 
@@ -76,7 +74,6 @@ public class VirtualFair : Fair
 	{
 		Initials		= VirtualInitials;
  		Father0EP		= new(Initials[0], PpiPort);
-		PoWDifficulity	= 0;
 	}
 }
 
@@ -110,6 +107,5 @@ public class TaFair : Fair
 	{
 		Initials		= LocalInitials;
 		Father0EP		= new (LocalInitials[0], PpiPort);
-		PoWDifficulity	= 0;
 	}
 }

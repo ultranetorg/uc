@@ -49,8 +49,8 @@ public class Member : IBinarySerializable
  
  	public virtual void ReadCandidate(Reader reader)
  	{
-		Generator			= reader.Read<AutoId>();
-		Beneficiary			= reader.Read<AutoId>();
+		Generator		= reader.Read<AutoId>();
+		Beneficiary		= reader.Read<AutoId>();
 		GraphEndpoints	= reader.ReadArray<Endpoint>();
 	}
 

@@ -112,13 +112,12 @@ public abstract class McvNet : Net
 {
 	public int									P									{get; protected set;} = 6; /// pitch
 
-	public const long							IdealRoundsPerSecond				= 1;
-	public const long							IdealRoundsPerDay					= IdealRoundsPerSecond * 60*60*24;
+	//public const long							IdealRoundsPerSecond				= 1;
+	//public const long							IdealRoundsPerDay					= IdealRoundsPerSecond * 60*60*24;
 	public const int							OutworldTransactionsMaximum			= 1000;
-	public const int							PoWLength							= 32;
 	public int									FreeSpaceMaximum					{get; protected set;}
-	public ushort								PoWDifficulity						{get; protected set;}
 	public int									EntityLength						{get; protected set;}
+	//public const int							PoWLength							= 32;
 
  	public Cryptography							Cryptography						{get; protected set;}
 	public int									CandidatesMaximum					{get; protected set;}
@@ -128,39 +127,39 @@ public abstract class McvNet : Net
 	
 	public long									InitialSpaceMaximum					{get; protected set;}
 	public long									InitialSpacetimeSupply				{get; protected set;}
+	public virtual long 						ReservedSpacetimeSupply				=> 0;
 	
-	public long									OperationsPerRoundMaximum			{get; protected set;}
-	public int									OperationsPerTransactionMaximum		=> (int)OperationsPerRoundMaximum/MembersMaximum; /// Not more than 256, see OperationId.Oi
-	public long									InitialOperationEnergyRatingCost	{get; protected set;}
+	public int									OperationsPerRoundMaximum			{get; protected set;}
+	public int									OperationsPerTransactionMaximum		=> OperationsPerRoundMaximum / MembersMaximum; /// Not more than 256, see OperationId.Oi
+	public long									InitialOperationRatingCost			{get; protected set;}
 	public long									CandidacyDeclarationRatingCost		{get; protected set;}
-	public long									AssetCost							{get; protected set;}
+	public long									AssetAllocationCost					{get; protected set;}
 
 	public readonly string						Father0Name = "f000000000";
 	public readonly AutoId						Father0Id = new (1);
 	public readonly PublicKey					Father0Key = new ("0000000AD6AFF35CF87E04E457A9395EAB7397D335C5B530F8CDBC9BD66EDF4D".FromHex());
 	public Endpoint								Father0EP;
 
-	public Dictionary<string, (byte Id, Type Type, Type IdType)>		Tables { get; protected set; }
+	public Dictionary<string, (byte Id, Type Type, Type IdType)>	Tables { get; protected set; }
 
 	public McvNet()
 	{
 		FreeSpaceMaximum					= 0;
-		PoWDifficulity						= 172;
 		EntityLength						= 100;
 
  		Cryptography						= Cryptography.Mcv;
-		CandidatesMaximum					= 1000 * 10;
 		MembersMaximum						= 1000;
+		CandidatesMaximum					= MembersMaximum * 10;
 		AffectedsMaximum					= 100_000;
 		OutworldVerificationDurationLimit	= Time.FromHours(1);
 		
-		InitialSpaceMaximum					= 128L * 1024*1024*1024; 
+		InitialSpaceMaximum					= 32L * 1024*1024*1024; 
 		InitialSpacetimeSupply				= InitialSpaceMaximum * 365 * Mcv.EntityRentYearsMax; 
 		
 		OperationsPerRoundMaximum			= 100_000;
-		InitialOperationEnergyRatingCost	= 1;
+		InitialOperationRatingCost			= 1;
 		CandidacyDeclarationRatingCost		= 1000;
-		AssetCost							= 1_000_000_000;
+		AssetAllocationCost					= 1_000_000_000;
 
 		Constructor.Register<Operation>(Assembly.GetExecutingAssembly(), typeof(OperationClass), i => i);
 	}

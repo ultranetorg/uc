@@ -2,8 +2,6 @@
 
 public class Vote : IBinarySerializable
 {
-	public int							ParentId => RoundId - Mcv.Net.P;
-
 	public bool							BroadcastConfirmed;
 	public Round						Round;
 	byte[]								_Hash;
@@ -14,7 +12,7 @@ public class Vote : IBinarySerializable
 	public int							RoundId;
 	public int							Try; /// revote if consensus not reached
 	public Time							Time;
-	public long							SpaceMaximum;
+	public bool							SpaceGrow;
 	public byte[]						TargetHash;
 	public AutoId[]						Leavers = [];
 	///public AccountAddress[]			FundJoiners = {};
@@ -117,7 +115,7 @@ public class Vote : IBinarySerializable
 	{
 		writer.Write7BitEncodedInt(Try);
 		writer.Write(Time);
-		writer.Write7BitEncodedInt64(SpaceMaximum);
+		writer.Write(SpaceGrow);
 		writer.Write(TargetHash);
 
 		writer.Write(Leavers);
@@ -136,7 +134,7 @@ public class Vote : IBinarySerializable
 	{
 		Try								= reader.Read7BitEncodedInt();
 		Time							= reader.Read<Time>();
-		SpaceMaximum					= reader.Read7BitEncodedInt64();
+		SpaceGrow						= reader.ReadBoolean();
 		TargetHash						= reader.ReadBytes(Cryptography.HashLength);
 
 		Leavers							= reader.ReadArray<AutoId>();
@@ -186,7 +184,7 @@ public class Vote : IBinarySerializable
 		log.Report(this, $"Signature {Signature.ToHex()}");
 		log.Report(this, $"Hash {Hashify().ToHex()}");
 		log.Report(this, $"Time {Time}");
-		log.Report(this, $"SpaceMaximum {SpaceMaximum}");
+		log.Report(this, $"SpaceMaximum {SpaceGrow}");
 		log.Report(this, $"RawPayload {RawPayload.ToHex()}");
 
 		foreach(var m in round.Senders)

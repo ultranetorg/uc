@@ -5,23 +5,25 @@ namespace Uccs.Rdn;
 
 public abstract class Rdn : McvNet
 {
-	public override	string						Address => Icn.Root;
-	public override	string						Name => "rdn";
-	public override	string						Title => "RDN";
-	public override ushort						PpiPort => Port.Map(Zone, KnownProtocol.Rdn);
-	public override ushort						ApiPort => Port.Map(Zone, KnownProtocol.RdnApi);
-	public int									FreeNameLengthMinimum => 8;
-	public int									MigrationEnergyCost => 1000;
+	public override	string						Address						=> Icn.Root;
+	public override	string						Name						=> "rdn";
+	public override	string						Title						=> "RDN";
+	public override ushort						PpiPort						=> Port.Map(Zone, KnownProtocol.Rdn);
+	public override ushort						ApiPort						=> Port.Map(Zone, KnownProtocol.RdnApi);
+	public int									MigrationEnergyCost			=> 1000;
+	public int									PriorityDomainNamesCount	=> 3617993;
+	public override long						ReservedSpacetimeSupply		=> InitialSpacetimeSupply / 10;
+	public long									MigrationReward				=> ReservedSpacetimeSupply / PriorityDomainNamesCount;
 
 	public static readonly IPAddress[]			LocalInitials = Enumerable.Range(0, 16).Select(i => new IPAddress([127, 1, 0, (byte)i])).ToArray();
 
- 	public static readonly Rdn					Any = new AnyRdn();
- 	public static readonly Rdn					Simulated = new SimulationRdn();
- 	public static readonly Rdn					Virtual = new VirtualRdn();
- 	public static readonly Rdn					Test = new TestRdn();
- 	public static readonly Rdn					Developer0 = new Developer0Rdn();
- 	public static readonly Rdn					TA = new TaRdn();
-	public static readonly Rdn					Main = null;
+ 	public static readonly Rdn					Any			= new AnyRdn();
+ 	public static readonly Rdn					Simulated	= new SimulationRdn();
+ 	public static readonly Rdn					Virtual		= new VirtualRdn();
+ 	public static readonly Rdn					Test		= new TestRdn();
+ 	public static readonly Rdn					Developer0	= new Developer0Rdn();
+ 	public static readonly Rdn					TA			= new TaRdn();
+	public static readonly Rdn					Main		= null;
 
 	public static Rdn							ByZone(Zone zone) => new Rdn[]{Simulated, Virtual, Developer0, Test, TA}.First(i => i.Zone == zone);
 
@@ -55,11 +57,11 @@ public class SimulationRdn : Rdn
 	
 	public SimulationRdn()
 	{
-		Initials				= LocalInitials;
-		Father0EP				= new(Initials[0], PpiPort);
-		Cryptography			= Cryptography.No;
-		AffectedsMaximum		= 10;
-		PoWDifficulity			= 0;
+		Initials			= LocalInitials;
+		Father0EP			= new(Initials[0], PpiPort);
+		Cryptography		= Cryptography.No;
+		AffectedsMaximum	= 10;
+		MembersMaximum		= 4;
 	}
 }
 
@@ -71,7 +73,6 @@ public class VirtualRdn : Rdn
 	{
 		Initials		= VirtualInitials;
  		Father0EP		= new(VirtualInitials[0], PpiPort);
-		PoWDifficulity	= 0;
 	}
 }
 
@@ -107,6 +108,5 @@ public class TaRdn : Rdn
 	{
 		Initials		= LocalInitials;
 		Father0EP		= new(Initials[0], PpiPort);
-		PoWDifficulity	= 0;
 	}
 }

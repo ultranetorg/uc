@@ -64,6 +64,6 @@ public class AssetCreation : Operation
 		a.Units		= Units;
 		a.Key		= Key;
 
-		execution.AffectBalance(User, Asset.Spacetime, -execution.Net.AssetCost, ref Error);
+		execution.AffectBalance(User, Asset.Spacetime, -execution.Net.AssetAllocationCost, ref Error);
 	}
 }

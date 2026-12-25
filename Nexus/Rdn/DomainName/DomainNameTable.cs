@@ -18,6 +18,9 @@ public class DomainNameTable : Table<StringId, DomainName>
 					foreach(var i in File.ReadLines(Path.Join(mcv.Datapath, tld)))
 						(Priority.ContainsKey(tld) ? Priority[tld] : (Priority[tld] = [])).Add(i);
 				}
+
+				if(DomainNameTable.Priority.Sum(i => i.Value.Count) != Mcv.Net.PriorityDomainNamesCount)
+					throw new DevelopmentException();
 			}
 	}
 	

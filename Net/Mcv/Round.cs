@@ -258,13 +258,13 @@ public abstract class Round : IBinarySerializable
 				}
 			}
 
-			if(VotesOfTry.Count == Net.MembersMaximum)
+			if(Mcv.Size > ConsensusSpaceMaximum/2)
 			{
-				var v = VotesOfTry.Where(i => i.SpaceMaximum > ConsensusSpaceMaximum);
+				var v = VotesOfTry.Where(i => i.SpaceGrow);
 	
-				if(v.Count() >= min)
+				if(v.Count() >= Net.MembersMaximum * 2/3)
 				{
-					ConsensusSpaceMaximum = v.MinBy(i => i.SpaceMaximum).SpaceMaximum;
+					ConsensusSpaceMaximum *= 2;
 				}
 			}
 		}

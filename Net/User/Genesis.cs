@@ -36,7 +36,7 @@ public class Genesis : Operation
 		var a = execution.CreateUser(execution.Net.Father0Name);
 
 		a.Key		= execution.Net.Father0Key;
-		execution.AffectBalance(a, Asset.Spacetime, execution.Net.InitialSpacetimeSupply, ref Error);
+		execution.AffectBalance(a, Asset.Spacetime, execution.Net.InitialSpacetimeSupply - execution.Net.ReservedSpacetimeSupply, ref Error);
 
 		var	c = execution.AffectCandidate(a.Id);
 
