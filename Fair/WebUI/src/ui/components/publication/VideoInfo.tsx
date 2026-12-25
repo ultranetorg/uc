@@ -1,6 +1,6 @@
 import { memo, useMemo } from "react"
 import { TFunction } from "i18next"
-import { groupBy, uniq } from "lodash"
+import { groupBy, sortBy, uniq, uniqBy } from "lodash"
 
 import { SvgStarXxs } from "assets"
 import { ProductDetails, PublicationDetails, VideoEpisode, VideoFields, VideoRelease } from "types"
@@ -32,6 +32,17 @@ export const VideoInfo = memo(({ t, storeId, productOrPublication, fields, episo
     if (durations.length > 0) return formatTimeRange(t, Math.min(...durations), Math.max(...durations))
     return fields.duration !== undefined ? formatTime(t, fields.duration) : undefined
   }, [episodes, fields.duration, t])
+
+  const totalEpisodes = useMemo(() => {
+    const seasons = sortBy(
+      uniqBy(episodes, x => x.season).filter(x => x.seasonTotal !== undefined),
+      x => x.season,
+    )
+    // The season is named unless it is the only one of the series
+    return seasons.length === 1 && fields.totalSeasons === 1
+      ? String(seasons[0].seasonTotal)
+      : seasons.map(x => `${t("season", { number: x.season })}: ${x.seasonTotal}`).join(", ")
+  }, [episodes, fields.totalSeasons, t])
 
   const credits = useMemo(() => Object.entries(groupBy(fields.credits ?? [], x => x.type)), [fields.credits])
 
@@ -85,6 +96,10 @@ export const VideoInfo = memo(({ t, storeId, productOrPublication, fields, episo
       )}
 
       {fields.genres && <InfoRowWide label={t("genre")}>{fields.genres.join(", ")}</InfoRowWide>}
+
+      {fields.totalSeasons !== undefined && <InfoRowWide label={t("seasons")}>{fields.totalSeasons}</InfoRowWide>}
+
+      {totalEpisodes && <InfoRowWide label={t("episodes")}>{totalEpisodes}</InfoRowWide>}
 
       {duration && <InfoRowWide label={t("time")}>{duration}</InfoRowWide>}
 

@@ -191,6 +191,20 @@ public partial class Product
 										Distributive,
 									];
 
+		static Field[] VideoFields(bool isEpisode) =>	[
+															Localized(Token.Title,					FieldFlag.Optional | FieldFlag.Multi,	FieldType.StringUtf8,	256),
+															Localized(Token.DescriptionMaximal,		FieldFlag.Optional | FieldFlag.Multi),
+															
+															..(isEpisode ? new Field[]
+															{
+																new (Token.Date,		FieldType.Date),								// Release date for episode
+																new (Token.Duration,	FieldType.Integer),								// Duration in seconds for episode
+																new (Token.Still,		FieldType.FileId,	FieldFlag.Optional),		// Still for episode
+																Credit(FieldFlag.Optional|FieldFlag.Multi),								// If episode credits differs from the crew of the series
+															} : []),
+
+														];
+
 		static readonly Field[] Video =	[
 											..Common(),
 											new (Token.OfficialReleaseDate, FieldType.Date),
@@ -207,30 +221,36 @@ public partial class Product
 											new (Token.Duration,		FieldType.Integer,		FieldFlag.Optional),	/// seconds
 											new (Token.OriginalPoster,	FieldType.FileId),
 											new (Token.Poster, flags: FieldFlag.Optional|FieldFlag.Multi, fields:	[
-																														Country(), /// the language of the lettering
+																														Country(),		/// the language of the lettering
 																														new (Token.Id, FieldType.FileId),
 																													]),
 
-											new (Token.Episode, flags: FieldFlag.Optional|FieldFlag.Multi, fields:
+											new (Token.Total, FieldType.Integer, FieldFlag.Optional),									// Total number of seasons.
+											new (Token.Season, FieldType.StringUtf8, length: 128, flags: FieldFlag.Optional | FieldFlag.Multi | FieldFlag.ThisOrAnother, fields:
 											[
-												new (Token.Season,					FieldType.Integer, FieldFlag.Optional),		// may be absent if there is only one season
-												new (Token.Number,					FieldType.Integer, FieldFlag.Optional),		// May be absent if not a series
-												new (Token.Date,					FieldType.Date),							// Release date
-												new (Token.OriginalTitle,			FieldType.StringUtf8, FieldFlag.Optional,						length: 256),
-												Localized(Token.Title,				FieldFlag.Optional | FieldFlag.Multi,	FieldType.StringUtf8,	256),
-												Localized(Token.DescriptionMaximal,	FieldFlag.Optional|FieldFlag.Multi),
-												new (Token.Still,					FieldType.FileId,   FieldFlag.Optional),
-												new (Token.Duration,				FieldType.Integer),							// Duration in seconds
+												new (Token.Number, FieldType.Integer),													// Season number
 
-												//Localized(Token.DescriptionMinimal, FieldFlag.Optional|FieldFlag.Multi, 1024),
-												Credit(FieldFlag.Optional|FieldFlag.Multi), /// if differs from the crew of the series
+												new (Token.Total, FieldType.Integer, FieldFlag.Optional),													// Total number of episodes in current season.
+												new (Token.Episode, FieldType.StringUtf8, flags: FieldFlag.Multi, length: 256, fields:
+												[
+													new (Token.Number, FieldType.Integer),												// Episode number
+													..VideoFields(isEpisode: true),
+												]),
+											]),
+											new (Token.Video, FieldType.StringUtf8, length: 256, flags: FieldFlag.Optional | FieldFlag.ThisOrAnother, fields:
+											[
+												..VideoFields(isEpisode: false),
 											]),
 
 											new (Token.Release, FieldType.StringUtf8, length: 128, flags: FieldFlag.Multi, fields: /// LostFilm, WEB-DL 1080p, Дубляж (Audio + Video quality)
 											[
-												/// Season + Number - an episode; Season - a whole season; neither - a movie or a whole series. For a single-season series Number alone means an episode
-												new (Token.Season,			FieldType.Integer,		FieldFlag.Optional),
-												new (Token.Number,			FieldType.Integer,		FieldFlag.Optional),
+												/// No Season - a movie or a whole series;
+												/// Season without Episode - a whole season;
+												/// Season with Episode - only the listed episodes of the season
+												new (Token.Season, FieldType.Integer, FieldFlag.Optional | FieldFlag.Multi, fields:
+												[
+													new (Token.Episode, FieldType.Integer, FieldFlag.Optional | FieldFlag.Multi),
+												]),
 												new (Token.Date,			FieldType.Date),
 												new (Token.Video,
 												[
