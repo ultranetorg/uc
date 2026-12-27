@@ -50,7 +50,8 @@ public class RdnMcv : Mcv
 	protected override void CreateTables(string databasepath)
 	{
 		var dbo	= new DbOptions().SetCreateIfMissing(true)
-								 .SetCreateMissingColumnFamilies(true);
+								 .SetCreateMissingColumnFamilies(true)
+								 ;
 
 		//dbo.SetEnv(RocksDbSharp.Native.Instance.rocksdb_create_mem_env());
 

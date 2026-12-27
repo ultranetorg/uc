@@ -80,3 +80,101 @@ public interface ITableEntry<ID> : IBaseTableEntry where ID : EntityId
 {
 	ID			Id { get; set; }
 }
+
+public interface IHolder
+{
+	bool		IsPermitted(Execution executions, Type operation, AutoId signer);
+}
+
+public interface IExpirable
+{
+	short	Expiration { get; set; }
+
+	bool IsExpired(Time time) 
+	{
+		return time.Days > Expiration;
+	}
+
+	bool CanRenew(Time time, Time duration)
+	{
+		return Expiration + duration.Days - time.Days < Time.FromYears(Mcv.EntityRentYearsMax).Days;
+	}
+
+	public void WriteExpirable(Writer writer)
+	{
+		writer.Write(Expiration);
+	}
+
+	public void ReadExpirable(Reader reader)
+	{
+		Expiration  = reader.ReadInt16();
+	}
+
+	public void Copy(IExpirable a)
+	{ 
+		a.Expiration = Expiration;
+	}
+}
+
+public interface ISpacetimeHolder : IHolder, IAssetHolder
+{
+	bool		Free { get; set; }
+
+	public void WriteSpacetimeHolder(Writer writer)
+	{
+		writer.Write(Free);
+	}
+
+	public void ReadSpacetimeHolder(Reader reader)
+	{
+		Free = reader.ReadBoolean();
+	}
+
+	public void Copy(ISpacetimeHolder a)
+	{ 
+		a.Free = Free;
+	}
+}
+
+public interface ISpaceConsumer : IExpirable
+{
+	long		Space { get; set; }
+
+	public void WriteSpaceConsumer(Writer writer)
+	{
+		writer.Write7BitEncodedInt64(Space);
+		writer.Write(Expiration);
+	}
+
+	public void ReadSpaceConsumer(Reader reader)
+	{
+		Space	 	= reader.Read7BitEncodedInt64();
+		Expiration 	= reader.ReadInt16();
+	}
+
+	public void Copy(ISpaceConsumer a)
+	{ 
+		a.Space			= Space;
+		a.Expiration	= Expiration;
+	}
+}
+
+public interface IEnergyHolder : IHolder
+{
+	int			EnergyRating { get; set; }
+
+	public void Copy(IEnergyHolder a)
+	{ 
+		a.EnergyRating = EnergyRating;
+	}
+
+	public void WriteEnergyHolder(Writer writer)
+	{
+		writer.Write7BitEncodedInt(EnergyRating);
+	}
+
+	public void ReadEnergyHolder(Reader reader)
+	{
+		EnergyRating = reader.Read7BitEncodedInt();
+	}
+}

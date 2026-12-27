@@ -39,7 +39,7 @@ public class Transaction : IBinarySerializable
 
 	public bool Valid(Mcv mcv)
 	{
-		return	User.Length <= Uccs.Net.User.NameLengthMax &&
+		return	User.Length <= Uccs.Net.User.NameLengthMaximum &&
 				Nonce >= 0 &&
 				Signature != null && Signature.Length > 0 && Signature.Length <= Cryptography.SignatureLengthMaximum &&
 				(Tag == null || Tag.Length <= TagLengthMaximum) &&

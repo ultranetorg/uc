@@ -82,7 +82,6 @@ public class FairMcv : Mcv
 	{
 		var dbo	= new DbOptions().SetCreateIfMissing(true)
 								.SetCreateMissingColumnFamilies(true)
-								///.SetEnv(Env.CreateMemEnv().Handle)
 								;
 
 		var cfs = new ColumnFamilies();

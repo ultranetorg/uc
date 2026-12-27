@@ -37,7 +37,6 @@ public abstract class Mcv /// Mutual chain voting
 	public int										LastGenesisRound => JoinToVote - 1;
 	public const int								EntityRentYearsMin = 1;
 	public const int								EntityRentYearsMax = 5;
-	public const int								TransactionQueueLimit = 1000;
 	public static readonly Time						Forever = Time.FromYears(100);
 
 	public readonly static Secp256k1Key				God = new Secp256k1Key([1, ..new byte[31]]);
@@ -75,7 +74,6 @@ public abstract class Mcv /// Mutual chain voting
 	SortedSet<Round>								_Tail = new (Comparer<Round>.Create((i, j) => j.Id.CompareTo(i.Id)));
 	public SortedSet<Round>							Tail
 													{
-														//set => _Tail = value;
 														get 
 														{
 															if(Constructed && !Monitor.IsEntered(Lock))

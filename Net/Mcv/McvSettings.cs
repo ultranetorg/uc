@@ -11,6 +11,7 @@ public class MembershipSettings : Settings
 {
 	public string			Generator { get; set; }
 	public string			Beneficiary { get; set; }
+
 	public AutoId			GeneratorId;
 	public AutoId			BeneficiaryId;
 

@@ -1,113 +1,14 @@
 ﻿using System.Globalization;
-using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Uccs.Net;
 
-public interface IHolder
-{
-	bool		IsPermitted(Execution executions, Type operation, AutoId signer);
-}
-
-public interface IExpirable
-{
-	short	Expiration { get; set; }
-
-	bool IsExpired(Time time) 
-	{
-		return time.Days > Expiration;
-	}
-
-	bool CanRenew(Time time, Time duration)
-	{
-		return Expiration + duration.Days - time.Days < Time.FromYears(Mcv.EntityRentYearsMax).Days;
-	}
-
-	public void WriteExpirable(Writer writer)
-	{
-		writer.Write(Expiration);
-	}
-
-	public void ReadExpirable(Reader reader)
-	{
-		Expiration  = reader.ReadInt16();
-	}
-
-	public void Copy(IExpirable a)
-	{ 
-		a.Expiration = Expiration;
-	}
-}
-
-public interface ISpacetimeHolder : IHolder, IAssetHolder
-{
-	bool		Free { get; set; }
-
-	public void WriteSpacetimeHolder(Writer writer)
-	{
-		writer.Write(Free);
-	}
-
-	public void ReadSpacetimeHolder(Reader reader)
-	{
-		Free = reader.ReadBoolean();
-	}
-
-	public void Copy(ISpacetimeHolder a)
-	{ 
-		a.Free = Free;
-	}
-}
-
-public interface ISpaceConsumer : IExpirable
-{
-	long		Space { get; set; }
-
-	public void WriteSpaceConsumer(Writer writer)
-	{
-		writer.Write7BitEncodedInt64(Space);
-		writer.Write(Expiration);
-	}
-
-	public void ReadSpaceConsumer(Reader reader)
-	{
-		Space	 	= reader.Read7BitEncodedInt64();
-		Expiration 	= reader.ReadInt16();
-	}
-
-	public void Copy(ISpaceConsumer a)
-	{ 
-		a.Space			= Space;
-		a.Expiration	= Expiration;
-	}
-}
-
-public interface IEnergyHolder : IHolder
-{
-	int			EnergyRating { get; set; }
-
-	public void Copy(IEnergyHolder a)
-	{ 
-		a.EnergyRating = EnergyRating;
-	}
-
-	public void WriteEnergyHolder(Writer writer)
-	{
-		writer.Write7BitEncodedInt(EnergyRating);
-	}
-
-	public void ReadEnergyHolder(Reader reader)
-	{
-		EnergyRating = reader.Read7BitEncodedInt();
-	}
-}
-
 public class User : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, ISpacetimeHolder, IAssetHolder
 {
-	public const int		NameLengthMin = 1;
-	public const int		FreeNameLengthMin = 10;
-	public const int		NameLengthMax = 32;
+	public const int		NameLengthMinimum = 1;
+	public const int		NameLengthMaximum = 32;
+	public const int		FreeNameLengthMinimum = 10;
 
 	public AutoId			Id { get; set; }
 	public string			Name { get; set; }
@@ -128,8 +29,8 @@ public class User : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, ISp
 	public int				Rank => TotalMemberships == 0 ? 0 : TotalUptime / TotalMemberships;
 	static readonly Regex	NameRegex = new ("^[a-z0-9_]+$", RegexOptions.Compiled);
 
-	public static bool		IsFirstNameValid(string name) => name.Length is >= FreeNameLengthMin and <= NameLengthMax && NameRegex.Match(name).Success;
-	public static bool		IsNameValid(string name) => name.Length is >= NameLengthMin and <= NameLengthMax && NameRegex.Match(name).Success;
+	public static bool		IsFirstNameValid(string name) => name.Length is >= FreeNameLengthMinimum and <= NameLengthMaximum && NameRegex.Match(name).Success;
+	public static bool		IsNameValid(string name) => name.Length is >= NameLengthMinimum and <= NameLengthMaximum && NameRegex.Match(name).Success;
 	public static byte[]	NameToBytes(string name) => Encoding.ASCII.GetBytes(name);
 	public static string	BytesToName(byte[] bytes) => Encoding.ASCII.GetString(bytes); 
 

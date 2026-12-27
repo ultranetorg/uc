@@ -806,7 +806,7 @@ public abstract class McvPeering : HomoPeering
 	
 			lock(CandidateTransactions)
 			{
-				if(CandidateTransactions.Sum(i => i.Operations.Length) >= Node.Settings.PoolMaximum) /// limit reached
+				if(CandidateTransactions.Sum(i => i.Operations.Length) >= Node.Settings.CandidateTransactionslMaximum) /// limit reached
 				{
 					var min = CandidateTransactions.MinBy(i => t.Operations.First().User.EnergyRating); /// find the one with the lowest bandwidth balance
 	
@@ -1098,12 +1098,12 @@ public abstract class McvPeering : HomoPeering
 
 	void Transact(Transaction t)
 	{
-		if(OutgoingTransactions.Count > Mcv.TransactionQueueLimit)
+		if(OutgoingTransactions.Count > Node.Settings.OutgoingTransactionsMaximum)
 		{
 			OutgoingTransactions.RemoveAll(i => DateTime.UtcNow - i.Inquired > TimeSpan.FromSeconds(Node.Settings.TransactionsKeepPeriod));
 		}
 		
-		if(OutgoingTransactions.Count(i => i.Status != TransactionStatus.Confirmed) <= Mcv.TransactionQueueLimit)
+		if(OutgoingTransactions.Count(i => i.Status != TransactionStatus.Confirmed) <= Node.Settings.OutgoingTransactionsMaximum)
 		{
 			if(TransactingThread == null)
 			{

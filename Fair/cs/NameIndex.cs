@@ -18,7 +18,7 @@ public class NameIndex : TextTable<TextToField<EntityTextField>>
 
 	public IEnumerable<AutoId> Search(EntityTextField field, string prefix, int count)
 	{
-		if(prefix.Length < User.NameLengthMin)
+		if(prefix.Length < User.NameLengthMinimum)
 			yield break;
 
 		var pre = new StringId(prefix);
