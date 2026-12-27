@@ -38,6 +38,12 @@ export const BookInfo = memo(({ t, storeId, productOrPublication, fields }: Book
         </LinkFullscreen>
       </InfoRowWide>
 
+      {fields.publishers && (
+        <InfoRowWide label={t("publishingHouse")}>
+          <PartyLinks parties={fields.publishers} />
+        </InfoRowWide>
+      )}
+
       {fields.authors && (
         <InfoRowWide label={t("bookAuthor", { count: fields.authors.length })}>
           <PartyLinks parties={fields.authors} />
@@ -58,12 +64,6 @@ export const BookInfo = memo(({ t, storeId, productOrPublication, fields }: Book
           <PartyLinks parties={parties} />
         </InfoRowWide>
       ))}
-
-      {fields.publishers && (
-        <InfoRowWide label={t("publishingHouse")}>
-          <PartyLinks parties={fields.publishers} />
-        </InfoRowWide>
-      )}
 
       {"rating" in productOrPublication && productOrPublication.rating !== undefined && (
         <InfoRowWide label={t("rating")} isCentered={true} valueClassName="flex items-center gap-1 whitespace-nowrap">

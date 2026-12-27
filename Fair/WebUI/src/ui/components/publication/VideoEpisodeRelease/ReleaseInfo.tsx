@@ -12,6 +12,7 @@ import { TracksTable } from "./TracksTable"
 export interface ReleaseInfoProps {
   t: TFunction
   release: VideoRelease
+  scope?: string // which seasons and episodes, if a series
 }
 
 const formatLanguage = (language: string | undefined, languages: (string | undefined)[]): string | undefined =>
@@ -22,13 +23,14 @@ const formatLanguage = (language: string | undefined, languages: (string | undef
       ) ?? language)
     : undefined
 
-export const ReleaseInfo = memo(({ t, release }: ReleaseInfoProps) => {
+export const ReleaseInfo = memo(({ t, release, scope }: ReleaseInfoProps) => {
   const stream = [release.resolution, release.codec].filter(Boolean).join(" · ")
   const audioLanguages = release.audio.map(x => x.language)
   const subtitleLanguages = release.subtitles.map(x => x.language)
 
   return (
     <div className="flex flex-col gap-4">
+      {scope && <InfoRow label={t("includes")}>{scope}</InfoRow>}
       {release.date !== undefined && <InfoRow label={t("releaseDate")}>{formatDate(release.date)}</InfoRow>}
       {stream && <InfoRow label={t("video")}>{stream}</InfoRow>}
       {release.audio.length > 0 && (

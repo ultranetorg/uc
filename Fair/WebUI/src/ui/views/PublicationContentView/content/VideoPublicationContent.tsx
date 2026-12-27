@@ -85,7 +85,7 @@ export const VideoPublicationContent = memo(
             />
           )}
 
-          <VideoEpisodeReleases t={t} episodes={videoFields.episodes} releases={releases} />
+          <VideoEpisodeReleases t={t} episodes={videoFields.episodes} movie={videoFields.movie} releases={releases} />
 
           {(reviews || isReviewsLoading) && onLeaveReview && (
             <ReviewsList

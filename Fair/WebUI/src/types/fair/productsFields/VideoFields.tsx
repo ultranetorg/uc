@@ -18,10 +18,14 @@ export type VideoSubtitle = {
   author?: string
 }
 
+export type VideoReleaseSeason = {
+  number: number
+  episodes: number[] // empty: the whole season
+}
+
 export type VideoRelease = {
   name: string
-  season?: number // season and number: an episode; season only: a whole season; neither: a movie or a whole series
-  number?: number
+  seasons: VideoReleaseSeason[] // empty: a movie or a whole series
   date?: Date
   resolution?: string
   codec?: string
@@ -30,13 +34,18 @@ export type VideoRelease = {
   distributives: Distributive[]
 }
 
-export type VideoEpisode = {
-  season?: number
-  number?: number
-  date?: Date
+export type VideoMovie = {
   originalTitle?: string
   titles: Description[]
   descriptions: Description[]
+}
+
+export type VideoEpisode = VideoMovie & {
+  season?: number
+  seasonTitle?: string // in the original language
+  seasonTotal?: number // episodes in the season, including the ones not described
+  number?: number
+  date?: Date
   still?: string // file id
   duration?: number // seconds
   credits?: Credit[] // if differ from the credits of the product
@@ -64,7 +73,9 @@ export type VideoFields = {
   duration?: number // seconds
   originalPoster?: string // file id
   posters: VideoPoster[]
-  episodes: VideoEpisode[]
+  totalSeasons?: number // including the ones not described
+  episodes: VideoEpisode[] // of all the seasons
+  movie?: VideoMovie // instead of episodes, if not a series
   releases?: VideoRelease[]
   credits?: Credit[]
 }

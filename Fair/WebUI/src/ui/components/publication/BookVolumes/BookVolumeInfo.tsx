@@ -39,7 +39,11 @@ export const BookVolumeInfo = memo(({ t, volume, originalLanguage }: BookVolumeI
         <span className="text-base leading-6 font-medium wrap-break-word">
           {formatBookTitle(volume, originalLanguage)}
         </span>
-        {details.length > 0 && <span className="text-2xs leading-4 text-gray-500">{details.join(" · ")}</span>}
+        {details.map((x, i) => (
+          <span key={i} className="text-2xs leading-4 whitespace-pre-line text-gray-500">
+            {x}
+          </span>
+        ))}
         {credits && <span className="text-2xs leading-4 text-gray-500">{credits}</span>}
         {description && <p className="mt-1 text-2sm leading-5 wrap-break-word whitespace-pre-line">{description}</p>}
       </div>

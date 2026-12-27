@@ -1,6 +1,16 @@
-import { uniq } from "lodash"
+import { sortBy, uniq } from "lodash"
 
-import { FieldValue, VideoAudio, VideoEpisode, VideoFields, VideoPoster, VideoRelease, VideoSubtitle } from "types"
+import {
+  FieldValue,
+  VideoAudio,
+  VideoEpisode,
+  VideoFields,
+  VideoMovie,
+  VideoPoster,
+  VideoRelease,
+  VideoReleaseSeason,
+  VideoSubtitle,
+} from "types"
 
 import { ensureHttp, parseDate } from "../formatUtils"
 
@@ -30,24 +40,52 @@ const getPosters = (fields: FieldValue[]): VideoPoster[] =>
       return id ? [{ countries: uniq(getTexts(children, "country")), id }] : []
     })
 
+// The value of a movie, a season or an episode is its title in the original language
+const getOriginalTitle = (field: FieldValue): string | undefined =>
+  (field.value as string | undefined)?.trim() || undefined
+
+const getMovie = (fields: FieldValue[]): VideoMovie | undefined => {
+  const video = fields.find(x => nameEq(x.name, "video"))
+  if (!video) return undefined
+
+  const children = video.children ?? []
+
+  return {
+    originalTitle: getOriginalTitle(video),
+    titles: getDescriptions(children, "title"),
+    descriptions: getDescriptions(children, "description-maximal"),
+  }
+}
+
 const getEpisodes = (fields: FieldValue[]): VideoEpisode[] =>
   fields
-    .filter(x => nameEq(x.name, "episode"))
-    .map(x => {
-      const children = x.children ?? []
+    .filter(x => nameEq(x.name, "season"))
+    .flatMap(season => {
+      const seasonChildren = season.children ?? []
 
-      return {
-        season: getValue<number>(children, "season"),
-        number: getValue<number>(children, "number"),
-        date: parseDate(getValue(children, "date")),
-        originalTitle: getText(children, "original-title"),
-        titles: getDescriptions(children, "title"),
-        descriptions: getDescriptions(children, "description-maximal"),
-        still: getText(children, "still"),
-        duration: getValue<number>(children, "duration"),
-        credits: getCredits(children),
-      }
+      return seasonChildren
+        .filter(x => nameEq(x.name, "episode"))
+        .map(x => {
+          const children = x.children ?? []
+
+          return {
+            season: getValue<number>(seasonChildren, "number"),
+            seasonTitle: getOriginalTitle(season),
+            seasonTotal: getValue<number>(seasonChildren, "total"),
+            number: getValue<number>(children, "number"),
+            date: parseDate(getValue(children, "date")),
+            originalTitle: getOriginalTitle(x),
+            titles: getDescriptions(children, "title"),
+            descriptions: getDescriptions(children, "description-maximal"),
+            still: getText(children, "still"),
+            duration: getValue<number>(children, "duration"),
+            credits: getCredits(children),
+          }
+        })
     })
+
+const getNumericFields = (fields: FieldValue[], name: string): FieldValue[] =>
+  fields.filter(x => nameEq(x.name, name) && typeof x.value === "number")
 
 const getAudio = (fields: FieldValue[]): VideoAudio[] =>
   fields
@@ -68,6 +106,14 @@ const getSubtitles = (fields: FieldValue[]): VideoSubtitle[] =>
       author: getText(x.children, "author"),
     }))
 
+const getReleaseSeasons = (fields: FieldValue[]): VideoReleaseSeason[] => {
+  const seasons = getNumericFields(fields, "season").map(x => ({
+    number: x.value as number,
+    episodes: sortBy(uniq(getNumericFields(x.children ?? [], "episode").map(e => e.value as number))),
+  }))
+  return sortBy(seasons, x => x.number)
+}
+
 const getVideoReleases = (fields: FieldValue[]): VideoRelease[] | undefined => {
   const releases = fields
     .filter(x => nameEq(x.name, "release"))
@@ -84,8 +130,7 @@ const getVideoReleases = (fields: FieldValue[]): VideoRelease[] | undefined => {
       return [
         {
           name,
-          season: getValue<number>(children, "season"),
-          number: getValue<number>(children, "number"),
+          seasons: getReleaseSeasons(children),
           date: parseDate(getValue(children, "date")),
           resolution: getText(video, "resolution"),
           codec: getText(video, "codec"),
@@ -124,7 +169,9 @@ export const buildVideoFields = (fields: FieldValue[]): VideoFields => {
     duration: getValue<number>(fields, "duration"),
     originalPoster: getText(fields, "original-poster"),
     posters: getPosters(fields),
+    totalSeasons: getValue<number>(fields, "total"),
     episodes: getEpisodes(fields),
+    movie: getMovie(fields),
     releases: getVideoReleases(fields),
     studios: getParties(fields, "studio"),
     credits: getCredits(fields),

@@ -6,7 +6,7 @@ import { buildFileUrl, formatDate, formatTime, pickByBrowserLanguage } from "uti
 
 import { formatCredits } from "../MusicVolumes/utils"
 
-import { formatEpisode, getEpisodeTitle } from "./utils"
+import { formatEpisode, formatSeason, getEpisodeTitle } from "./utils"
 
 type EpisodeInfoProps = {
   t: TFunction
@@ -19,6 +19,7 @@ export const EpisodeInfo = memo(({ t, episode }: EpisodeInfoProps) => {
   const stillSrc = buildFileUrl(episode.still)
   const credits = formatCredits(episode.credits)
   const details = [
+    formatSeason(t, episode),
     episode.duration !== undefined ? formatTime(t, episode.duration) : undefined,
     episode.date !== undefined ? formatDate(episode.date) : undefined,
   ].filter(Boolean)
