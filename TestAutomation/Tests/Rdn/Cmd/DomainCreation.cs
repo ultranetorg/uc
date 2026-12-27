@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Uccs.Net;
 
 using TestAutomation.ParamProber;
@@ -7,19 +8,26 @@ using Uccs.Rdn;
 namespace TestAutomation.Tests.Rdn;
 
 /// <summary>
-/// Check that domain create with `domain c` command works as expected.
-/// Checks for cases when domain is already owned by other account; 
-/// When no domain name provided;
+/// Checks that domain creation with the `domain c` command works as expected. <br/>
+/// A domain can only be created by the owner of its domain name, once per name: <br/>
+/// - Creation with a name nobody has acquired, failure expected; <br/>
+/// - Creation with a name owned by another user, failure expected; <br/>
+/// - Creation by the name owner: the domain belongs to the owner and the name points to the domain; <br/>
+/// - Second domain with the same name, failure expected; <br/>
+/// - Invalid names and rent periods, exception expected; <br/>
+/// - Creation with an expired name, failure expected; <br/>
 /// Each command parameter is input tested.
 /// </summary>
 [TestType(TestType.CommandLine)]
 class DomainCreation : RdnTest
 {
 	Actor a1, a2;
-	string longAvailableDomainName = GetUnusedLongDomainName();
-	string shortAvailableDomainName = "qwertyb";
+	string longDomainName = GetUnusedLongDomainName();
+	string shortDomainName = "qwertyb";
+	string probeDomainName = GetUnusedLongDomainName();
+	string expiringDomainName = GetUnusedLongDomainName();
 
-	public DomainCreation() : base("Domain Acquire Command Test") {}
+	public DomainCreation() : base("Domain Creation Command Test") {}
 
 	public override void Init()
 	{
@@ -31,58 +39,99 @@ class DomainCreation : RdnTest
 
 	public override void Logic()
 	{
-		AcquireDomainName(a1, longAvailableDomainName, 1);
-		CreateDomain(a1, longAvailableDomainName, 1);
+		// Nobody has acquired the name yet. Failure expected.
+		CreateDomain(a1, longDomainName, 1, ActionOnResult.ExpectFailure);
+		Assert(FindDomain(longDomainName) == null, "A domain was created with a name that nobody has acquired.");
+
+		AcquireDomainName(a1, longDomainName, 1);
+
+		// The name belongs to another user. Failure expected.
+		CreateDomain(a2, longDomainName, 1, ActionOnResult.ExpectFailure);
+		Assert(FindDomain(longDomainName) == null, "A domain was created by a user who does not own its name.");
+
+		// The owner of the name creates the domain.
+		CreateDomain(a1, longDomainName, 1);
 		AssertStatusConfirmedOutput();
 
-		// Attepting to acquire already rented domain by another user.
-		CreateDomain(a2, longAvailableDomainName, 1, ActionOnResult.ExpectFailure);
+		Domain d = FindDomain(longDomainName);
+		DomainName n = FindDomainName(longDomainName);
+		Assert(d != null, "The domain was not created.");
+		Assert(d.Owner == a1.User.Id, "The domain does not belong to the user who created it.");
+		Assert(n.Domain == d.Id, "The domain name does not point to the domain created with it.");
+		// Both were taken for 1 year on the same day.
+		Assert(d.Expiration == n.Expiration, $"The domain expires on day {d.Expiration}, its name on day {n.Expiration}.");
 
-		// Attepting to acquire domain with the available short name.
-		AcquireDomainName(a2, shortAvailableDomainName, 1);
-		CreateDomain(a2, shortAvailableDomainName, 1);
+		// The name already has a domain. Failure expected, for the owner as well as for anyone else.
+		CreateDomain(a1, longDomainName, 1, ActionOnResult.ExpectFailure);
+		CreateDomain(a2, longDomainName, 1, ActionOnResult.ExpectFailure);
+		Assert(FindDomain(longDomainName).Owner == a1.User.Id, "The domain changed its owner.");
 
-		// Attepting to acquire domain with unavailable known web domain name. Failure expected.
-		CreateDomain(a2, "google", 1, ActionOnResult.ExpectFailure);
+		// A domain with a short name.
+		AcquireDomainName(a2, shortDomainName, 1);
+		CreateDomain(a2, shortDomainName, 1);
+		Assert(FindDomain(shortDomainName)?.Owner == a2.User.Id, "The domain with a short name was not created.");
 
-		// Attempt to acquire domain by nonexistent user. Exception expected.
+		// Attempt to create a domain by nonexistent user. Exception expected.
 		ExpectException(() => CreateDomain(a2.Os, GetUnusedLongDomainName(), "bludauserdumass", 1, ActionOnResult.ExpectFailure));
 
-		// TODO krs Replace this with a param prober check.
-		// Empty domain name parameter.
-		// This works, it grabs "by" as a domain name. This is ugly, but accrding to @Maximion it's ok for now.
-		//NetExec(Oses[1], $"domain a by={a1.User.Name} years=1 aor=expectfailure");
+		AcquireDomainName(a1, probeDomainName, 1);
 
-		// TODO krs Replace this with a prober check.
-		// Huge name (bigger than allowed maximum).
-		string hugeStr = GetHugeLoremIpsum(1024 * 2, specialSymbols: false, spaces: false); // 2 mb string
+		// Rent period out of the [1..10] years range. Exception expected.
+		ExpectException(() => CreateDomain(a1, probeDomainName, 0));
+		ExpectException(() => CreateDomain(a1, probeDomainName, (uint)Mcv.EntityRentYearsMax + 1));
+
+		// Not allowed symbols in the name. Exception expected.
+		ExpectException(() => CreateDomain(a1, "bad_name", 1));
+		ExpectException(() => CreateDomain(a1, "~badname", 1));
+
+		// Name longer than the allowed maximum. Exception expected.
+		ExpectException(() => CreateDomain(a1, new string('q', DomainName.LengthMaximum + 1), 1));
 
 		// @Fix: https://www.notion.so/Inability-to-create-a-domain-with-a-huge-name-1cb4e2aecdb98028a15eeba2ac88b997?pvs=4
-		// Huge 2MB domain name. Should throw exception which it does after a fix, nice.
-		// This should be moved to ParamProber in future.
-		// Note: Allowed domain length range is 1 - 256(inclusive, see DomainName.cs:43).
-		ExpectException(() => CreateDomain(a1.Os, $"_{hugeStr}", a1.User.Name, 1));
+		// Huge 2MB domain name. Exception expected.
+		ExpectException(() => CreateDomain(a1, new string('q', 2 * 1024 * 1024), 1));
 
 		// Empty domain name. Exception expected.
 		ExpectException(() => CreateDomain(a1.Os, "\"\"", a1.User.Name, 1));
 
+		Assert(FindDomain(probeDomainName) == null, "A domain was created by a command that was expected to be refused.");
+
 		ParamsTest();
+
+		// The name expires before its owner creates a domain with it. Failure expected.
+		AcquireDomainName(a2, expiringDomainName, 1);
+		TimeFastForward(TimeSpan.FromDays(365 + 1));
+		CreateDomain(a2, expiringDomainName, 1, ActionOnResult.ExpectFailure);
+		Assert(FindDomain(expiringDomainName) == null, "A domain was created with an expired name.");
 	}
 
 	void ParamsTest()
 	{
-		Action<string, ProbeType> a = (s, pt) => ExpectException(() => NetExec(a1.Os, s));
-		Action<string, ProbeType> f = (s, pt) => { s = s.Replace("retryuntilconfirmed", "expectfailure"); NetExec(a1.Os, s); };
+		void a(string s, ProbeType pt) => ExpectException(() => NetExec(a1.Os, s));
+		void f(string s, ProbeType pt) => NetExec(a1.Os, s.Replace(Aor(ActionOnResult.RetryUntilConfirmed), Aor(ActionOnResult.ExpectFailure)));
 
-		//ActionOnResult.
-		string fmtcmd = $"domain a {{0}} by={a1.User.Name} years=1 aor=retryuntilconfirmed";
-		Prober.Probe(fmtcmd, a, exclude: [ProbeType.Numbers, ProbeType.NumbersSpaced, 
-			ProbeType.NumbersBig, ProbeType.ShortAccountAddress]);
-		fmtcmd = $"domain a {longAvailableDomainName} by={{0}} years=1 aor=retryuntilconfirmed";
+		// These probes are valid domain names, so the command is accepted and then fails because nobody has acquired the name.
+		Dictionary<ProbeType, Action<string, ProbeType>> validNames = new()
+		{
+			{ProbeType.Numbers, f},
+			{ProbeType.NumbersBig, f},
+			{ProbeType.ShortAccountAddress, f},
+		};
+
+		// The spaced probes are cut at the first space, which leaves either a valid name or a name with capital letters.
+		string fmtcmd = $"domain c name={{0}} by={a1.User.Name} years=1 aor=retryuntilconfirmed";
+		Prober.Probe(fmtcmd, a, validNames, exclude: [ProbeType.LatinSpaced, ProbeType.NumbersSpaced]);
+
+		fmtcmd = $"domain c name={probeDomainName} by={{0}} years=1 aor=retryuntilconfirmed";
 		Prober.Probe(fmtcmd, a);
-		fmtcmd = $"domain a {longAvailableDomainName} by={a1.User.Name} years={{0}} aor=retryuntilconfirmed";
+
+		fmtcmd = $"domain c name={probeDomainName} by={a1.User.Name} years={{0}} aor=retryuntilconfirmed";
 		Prober.Probe(fmtcmd, a);
-		fmtcmd = $"domain a {longAvailableDomainName} by={a1.User.Name} years=1 aor={{0}}";
-		Prober.Probe(fmtcmd, a);
+
+		// Probes that start with a plain number are excluded: a number is accepted in place of an enum name.
+		fmtcmd = $"domain c name={probeDomainName} by={a1.User.Name} years=1 aor={{0}}";
+		Prober.Probe(fmtcmd, a, exclude: [ProbeType.Numbers, ProbeType.NumbersSpaced]);
+
+		Assert(FindDomain(probeDomainName) == null, "A domain was created by a probe command.");
 	}
 }
