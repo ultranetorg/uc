@@ -375,6 +375,16 @@ abstract public class TestBase
 		return NetExec(a.Os, $"domainname a name={name} years={years} by={a.User.Name} {Aor(aor)}") as DomainNameAcquisition;
 	}
 
+	protected DomainNameRenewal RenewDomainName(Actor a, string name, uint years, ActionOnResult aor = ActionOnResult.RetryUntilConfirmed)
+	{
+		return NetExec(a.Os, $"domainname r name={name} years={years} by={a.User.Name} {Aor(aor)}") as DomainNameRenewal;
+	}
+
+	protected DomainNameTransfer TransferDomainName(Actor a, string name, string newOwnerUsername, ActionOnResult aor = ActionOnResult.RetryUntilConfirmed)
+	{
+		return NetExec(a.Os, $"domainname s name={name} owner={newOwnerUsername} by={a.User.Name} {Aor(aor)}") as DomainNameTransfer;
+	}
+
 	public DomainCreation CreateDomain(Os os, string address, string username, uint years, ActionOnResult aor = ActionOnResult.RetryUntilConfirmed)
 	{
 		return NetExec(os, $"domain c name={address} years={years} by={username} {Aor(aor)}") as DomainCreation;

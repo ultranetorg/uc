@@ -91,6 +91,31 @@ abstract class RdnTest : TestBase
 			return mcv.Domains.Latest(domain);
 	}
 
+	/// <summary> The domain name entity as of the last confirmed round, or null if nobody has ever taken the name. </summary>
+	protected DomainName FindDomainName(string name)
+	{
+		RdnMcv mcv = (RdnMcv)GetNode(Oses[0]).Mcv;
+
+		lock(mcv.Lock)
+			return mcv.DomainNames.Latest(name);
+	}
+
+	/// <summary>
+	/// For probing a command with a value that may be refused either by the command line or by the network:
+	/// sends the command expecting the transaction to fail and accepts an exception as well.
+	/// Do not use with a value the network would accept: the call would then wait forever.
+	/// </summary>
+	protected void ExpectFailureOrException(Os os, string cmd)
+	{
+		try
+		{
+			NetExec(os, cmd.Replace(Aor(ActionOnResult.RetryUntilConfirmed), Aor(ActionOnResult.ExpectFailure)));
+		}
+		catch(Exception e) when(e is not OperationCanceledException)
+		{
+		}
+	}
+
 	public Urn GetZeroUrn()
 	{
 		//return new Rrrh { Hash = Net.Cryptography.ZeroHash };
