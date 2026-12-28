@@ -67,17 +67,18 @@ class TransactionIntegrity : RdnTest
 		 * domain name length. Ensure that correct amount of spacetime is being 
 		 * withdrawn. Check different timespans.
 		 */
-		/*					Years
+		/* Spacetime, rounded down.
+							Years
 		Domain Name Length  1			5			10
 		1					10,000,000  50,000,000  100,000,000
 		2					625,000		3,125,000   6,250,000
-		3					123,457		617,284		1,234,568
-		4					39,063		195,313		390,625
+		3					123,456		617,283		1,234,567
+		4					39,062		195,312		390,625
 		5					16,000		80,000		160,000
 		6					7,716		38,580		77,160
-		7					4,165		20,825		41,649
+		7					4,164		20,824		41,649
 		8					2,441		12,207		24,414
-		9					1,524		7,621		15,242
+		9					1,524		7,620		15,241
 		10					1,000		5,000		10,000
 		*/
 		/* The free plan belongs to the user. Every new user is on it and pays 

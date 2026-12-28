@@ -5,7 +5,8 @@ using TestAutomation.ParamProber;
 namespace TestAutomation.Tests.Rdn;
 
 /// <summary>
-/// Tests `domain renewal` command - prolongation of a domain name rent. Basic smoke testing;
+/// Tests `domain renewal` command - prolongation of a domain rent. Basic smoke testing;
+/// The rent of a domain name is prolonged separately, see <see cref="DomainNameRenew"/>.
 /// Command parameter input testing.
 /// </summary>
 [TestType(TestType.CommandLine)]
