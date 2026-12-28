@@ -7,9 +7,9 @@ export interface TracksTableProps {
 }
 
 export const TracksTable = memo(({ label, columns, rows }: TracksTableProps) => (
-  <div className="flex flex-col gap-2">
-    <span className="text-2xs leading-4 font-medium">{label}:</span>
-    <div className="overflow-x-auto min-xl:ml-32">
+  <div className="flex flex-col gap-2 xl:flex-row xl:gap-6">
+    <span className="text-2xs leading-4 font-medium xl:w-26 xl:shrink-0 xl:py-1">{label}:</span>
+    <div className="overflow-x-auto xl:min-w-0 xl:flex-1">
       <table className="w-full text-left text-2sm leading-5">
         <thead>
           <tr className="text-2xs leading-4 text-gray-500">
