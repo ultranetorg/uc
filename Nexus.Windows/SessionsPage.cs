@@ -27,16 +27,21 @@ public partial class SessionsPage : Page
 		}
 	}
 
-	protected void BindSessions(WalletKey account)
+	protected void BindSessions()
 	{
 		Sessions.Items.Clear();
 
-		foreach(var i in account.Authentications)
+		var w = Wallets.SelectedItem as Wallet;
+		var k = Keys.SelectedItem as WalletKey;
+
+		foreach(var i in w.Authentications.Where(i => k == null || i.Key == k.Public))
 		{
-			var li = new ListViewItem(i.Application);
-			li.Tag = i;
+			var li = new ListViewItem(i.Key.ToString());
+
+			li.SubItems.Add(i.Application);
 			li.SubItems.Add(i.Net);
 			li.SubItems.Add(i.Session.ToHex());
+			li.Tag = i;
 
 			Sessions.Items.Add(li);
 		}
@@ -46,15 +51,7 @@ public partial class SessionsPage : Page
 
 	private void Keys_SelectionChangeCommitted(object sender, EventArgs e)
 	{
-		WalletKey a;
-
-		lock(Nexus.Vault)
-		{
-			var w = Wallets.SelectedItem as Wallet;
-			a = w.Keys.Find(i => i.Public == Keys.SelectedItem as PublicKey);
-		}
-
-		BindSessions(a);
+		BindSessions();
 	}
 
 	private void Revoke_Click(object sender, EventArgs e)
@@ -64,11 +61,10 @@ public partial class SessionsPage : Page
 		lock(Nexus.Vault)
 		{
 			var w = Nexus.Vault.Wallets.Find(i => i.Name == Wallets.SelectedItem as string);
-			a = w.Keys.Find(i => i.Public == Keys.SelectedItem as PublicKey);
 
-			a.RemoveAuthentication(Sessions.SelectedItems[0].Tag as Authentication);
+			w.RemoveAuthentication(Sessions.SelectedItems[0].Tag as Authentication);
 
-			BindSessions(a);
+			BindSessions();
 		}
 	}
 

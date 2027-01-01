@@ -8,9 +8,9 @@ namespace Uccs.Nexus;
 
 public class Vault
 {
-	public const string																WalletExtention = "uwa";
+	public const string																UltranetWalletRoaming = "uwr";
+	public const string																UltranetWalletLocal = "uwl";
 	public const string																PrivateKeyExtention = "pk";
-	//public static string															WalletExt(Cryptography c) => c is McvCryptography ? WalletExtention : PrivateKeyExtention;
 
 	Flow																			Flow;
 	public List<Wallet>																Wallets = new();
@@ -25,12 +25,11 @@ public class Vault
 	public Func<PublicKey, Authentication, string, bool>							AuthorizationRequested;
 	public Action<object, string>													UnlockRequested;
 
-	public readonly static string[]		PasswordWarning =  {"There is no way to recover Key passwords. Back it up in some reliable location.",
+	public readonly static string[]		PasswordWarning =  ["There is no way to recover Key passwords. Back it up in some reliable location.",
 															"Make it long. This is the most critical factor. Choose nothing shorter than 15 characters, more if possible.",
 															"Use a mix of characters. The more you mix up letters (upper-case and lower-case), numbers, and symbols, the more potent your password is, and the harder it is for a brute force attack to crack it.",
 															"Avoid common substitutions. Password crackers are hip to the usual substitutions. Whether you use DOORBELL or D00R8377, the brute force attacker will crack it with equal ease.",
-															"Don't use memorable keyboard paths. Much like the advice above not to use sequential letters and numbers, do not use sequential keyboard paths either (like qwerty)."};
-
+															"Don't use memorable keyboard paths. Much like the advice above not to use sequential letters and numbers, do not use sequential keyboard paths either (like qwerty)."];
 
 	public Vault(string profile, Zone zone, VaultSettings settings, Flow flow)
 	{
@@ -43,9 +42,11 @@ public class Vault
 
 		if(Directory.Exists(Settings.Profile))
 		{
-			foreach(var i in Directory.EnumerateFiles(Settings.Profile, "*." + WalletExtention))
+			foreach(var i in Directory.EnumerateFiles(Settings.Profile, "*." + UltranetWalletRoaming))
 			{
-				Wallets.Add(new Wallet(this, Path.GetFileNameWithoutExtension(i), File.ReadAllBytes(i)));
+				var l = Path.Join(Settings.Profile, Path.GetFileNameWithoutExtension(i) + "." + UltranetWalletLocal);
+
+				Wallets.Add(new Wallet(this, Path.GetFileNameWithoutExtension(i), File.ReadAllBytes(i), File.Exists(l) ? File.ReadAllBytes(l) : null));
 			}
 		}
 
@@ -95,6 +96,11 @@ public class Vault
 		return Wallets.Find(i => string.Compare(i.Name, name ?? Wallet.Default, true) == 0);
 	}
 
+	public Wallet FindWallet(PublicKey key)
+	{
+		return Wallets.Find(i => i.Keys.Any(j => j.Public == key));
+	}
+
 	public Wallet CreateWallet(string name, string password, int accounts)
 	{
 		if(string.IsNullOrWhiteSpace(name) || name.Length > 256 || name.Any(i => System.IO.Path.GetInvalidFileNameChars().Contains(i)))
@@ -117,22 +123,22 @@ public class Vault
 		return w;
 	}
 
-	public Wallet CreateWallet(string name, byte[] raw)
+	public Wallet CreateWallet(string name, byte[] roaming)
 	{
-		var w = new Wallet(this, name, raw);
+		var w = new Wallet(this, name, roaming, null);
 		return w;
 	}
 
-	public void AddWallet(string name, byte[] raw)
+	public void AddWallet(string name, byte[] roaming)
 	{
 		if(FindWallet(name) != null)
 			throw new VaultException(VaultError.AlreadyExists);
 
-		var w = new Wallet(this, name, raw);
+		var w = new Wallet(this, name, roaming, null);
 
 		Wallets.Add(w);
 		
-		w.Save();
+		w.SaveRoaming();
 	}
 
 	public Wallet AddWallet(string name, IDictionary<Secp256k1Key, string> keys, string password)
@@ -142,7 +148,7 @@ public class Vault
 
 		var w = CreateWallet(name, keys, password);
 
-		w.Save();
+		w.SaveRoaming();
 
 		Wallets.Add(w);
 
@@ -163,7 +169,8 @@ public class Vault
 		if(w == null)
 			throw new VaultException(VaultError.NotFound);
 
-		File.Delete(Path.Combine(Settings.Profile, name + "." + WalletExtention));
+		File.Delete(w.RoamingPath(w.Name));
+		File.Delete(w.LocalPath(w.Name));
 
 		Wallets.Remove(w);
 	}
@@ -184,12 +191,12 @@ public class Vault
 			if(c.Waiting)
 				return null; 
 
-			var a = Find(c.PublickKey);
+			var w = FindWallet(c.PublickKey);
 		
-			if(a == null)
+			if(w == null)
 				throw new VaultException(VaultError.NotFound);
 		
-			var n = a.AddAuthentication(application, net, user, logo, c.Trust);
+			var n = w.AddAuthentication(c.PublickKey, application, net, user, logo, c.Trust);
 		
 			return new AuthenticationResult {Signer = c.PublickKey, Session = n.Session};
 		} 
@@ -204,8 +211,6 @@ public class Vault
 
 		var h = new	Authentication {Net = net, User = user, Session = session}.Hashify();
 
-		WalletKey acc;
-
 		var w = Wallets.Find(i => i.AuthenticationHashes.Contains(h, Bytes.EqualityComparer));
 	
 		if(w == null)
@@ -216,23 +221,21 @@ public class Vault
 	
 		if(w.Locked)
 			throw new VaultException(VaultError.Locked);
-	
-		//acc = w.Accounts.Find(i => i.Address == Account);
 			
-		acc = w.Keys.FirstOrDefault(i => i.Authentications.Any(i => Bytes.Equal(i.Session, session)));
-	
-		var au = acc?.Authentications.Find(i => Bytes.Equal(i.Session, session));
+		var au = w.Authentications.FirstOrDefault(i => Bytes.Equal(i.Session, session));
 
 		if(au == null)
 			throw new VaultException(VaultError.Corrupted);
 	
 		if(au.Trust == Trust.AskEveryTime || manualapprovalrequired)
-			if(!AuthorizationRequested(acc.Public, au, operation))
+			if(!AuthorizationRequested(au.Key, au, operation))
 				throw new VaultException(VaultError.NotAuthorized);
+
+		var acc = w.Keys.Find(i => i.Public == au.Key);
 
 		return	new AuthorizationResult
 				{
-					Signer = acc.Public, 
+					Signer = au.Key, 
 					Signature = cryptography switch 
 					{
 						CryptographyType.No		=> Cryptography.No.Sign(acc.Secret, hash, SigningFeatures.None),

@@ -60,11 +60,11 @@ public class RunCommand : NexusCommand
 				};
 
 
-		var ac = Cli.Nexus.Vault.Find(account)
-				 ??
-				 throw new VaultException(VaultError.NotFound);
+		var w = Cli.Nexus.Vault.FindWallet(account)
+				??
+				throw new VaultException(VaultError.NotFound);
 						
-		ac.PendingAuthentications.Add(a);
+		w.PendingAuthentications.Add(a);
 
 		return new AuthenticationChoice {Waiting = true};
 	}

@@ -39,7 +39,7 @@ public class WalletCommand : NexusCommand
 								var v = new Vault(Cli.NexusSettings.Zone, Cli.VaultSettings, Flow);
 								var w = v.CreateWallet(Name, GetString("password"), GetInt(keys, (int)a.Arguments[1].Default));
 
-								VaultApi(new ImportWalletApc {Name = GetString(NameKeyword), Raw = w.ToRaw()});
+								VaultApi(new ImportWalletApc {Name = GetString(NameKeyword), Raw = w.ToRawRoaming()});
 
 								foreach(var i in w.Keys.Index())
 								{

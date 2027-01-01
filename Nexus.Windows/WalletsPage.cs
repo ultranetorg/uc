@@ -204,7 +204,7 @@ public partial class WalletsPage : Page
 
 			if(fd.ShowDialog() == DialogResult.OK)
 			{
-				File.WriteAllBytes(fd.FileName, CurrentWallet.ToRaw());
+				File.WriteAllBytes(fd.FileName, CurrentWallet.ToRawRoaming());
 			}
 		}
 	}
@@ -256,7 +256,7 @@ public partial class WalletsPage : Page
 		
 		if(p != null)
 		{
-			if(Nexus.Vault.Cryptography.HashifyPassword(p, CurrentAccout.Wallet.Salt) == CurrentAccout.Wallet.Password)
+			if(Bytes.Equal(Nexus.Vault.Cryptography.HashifyPassword(p, CurrentAccout.Wallet.Salt), CurrentAccout.Wallet.Password))
 			{
 				TextForm.ShowDialog(this,
 									"Secret(Private) Key", 

@@ -11,12 +11,13 @@ public class AuthenticationChoice
 
 public class Authentication : IBinarySerializable
 {
-	public string	User { get; set; }
-	public string	Application { get; set; }
-	public byte[]	Logo { get; set; }
-	public string	Net { get; set; }
-	public Trust	Trust { get; set; }
-	public byte[]	Session { get; set; }
+	public PublicKey	Key { get; set; }
+	public string		User { get; set; }
+	public string		Application { get; set; }
+	public string		Net { get; set; }
+	public Trust		Trust { get; set; }
+	public byte[]		Logo { get; set; }
+	public byte[]		Session { get; set; }
 
 	public Authentication()
 	{
@@ -24,6 +25,7 @@ public class Authentication : IBinarySerializable
 
 	public void Read(Reader reader)
 	{
+		Key			= reader.Read<PublicKey>();
 		User		= reader.ReadUtf8();
 		Application = reader.ReadUtf8();
 		Net			= reader.ReadUtf8();
@@ -34,6 +36,7 @@ public class Authentication : IBinarySerializable
 
 	public void Write(Writer writer)
 	{
+		writer.Write(Key);
 		writer.WriteUtf8(User);
 		writer.WriteUtf8(Application);
 		writer.WriteUtf8(Net);
@@ -60,9 +63,7 @@ public class WalletKey : IBinarySerializable
 	public string						Alias { get; set; } 
 	public Secp256k1Key					Secret { get; set; }
 	public PublicKey					Public  => Secret.Public;
-	public List<Authentication>			Authentications = [];
 	public Wallet						Wallet;
-	public List<Authentication>			PendingAuthentications = [];
 
 	public WalletKey()
 	{ 
@@ -85,106 +86,66 @@ public class WalletKey : IBinarySerializable
 		return $"{Alias}, {Public}";
 	}
 
-	public Authentication AddAuthentication(string application, string net, string user, byte[] logo, Trust trust)
-	{
-		if(application == null)
-			throw new VaultException(VaultError.IncorrectArgumets);
-
-		if(net == null)
-			throw new VaultException(VaultError.IncorrectArgumets);
-
-		foreach(var i in Authentications.Where(i => i.Net == net && i.Application == application && i.User == user).ToArray())
-		{
-			Authentications.Remove(i);
-			var h = i.Hashify();
-			Wallet.AuthenticationHashes.RemoveAll(i => i.SequenceEqual(h));
-		}
-			
-		var a = new Authentication
-				{
-					User = user,
-					Application = application, 
-					Logo = logo, 
-					Net = net, 
-					Session = Cryptography.RandomBytes(32), 
-					Trust = trust
-				};
-			
-		Authentications.Add(a);
-		Wallet.AuthenticationHashes.Add(a.Hashify());
-
-		Wallet.Save();
-	
-		return a;
-	}
-
-	//public Authentication FindAuthentication(string net, string application)
-	//{
-	//	return Authentications.Find(i => i.Net == net && i.Application == application);
-	//}
-
-	public void RemoveAuthentication(Authentication authentication)
-	{
-		Authentications.Remove(authentication);
-		var h = authentication.Hashify();
-		Wallet.AuthenticationHashes.RemoveAll(i => i.SequenceEqual(h));
-
-		Wallet.Save();
-	}
-
 	public void Write(Writer writer)
 	{
 		writer.WriteUtf8(Alias);
 		writer.Write(Secret.Secret);
-		writer.Write(Authentications);
 	}
 
 	public void Read(Reader reader)
 	{
-		Alias			= reader.ReadUtf8();
-		Secret				= new Secp256k1Key(reader.ReadBytes(Cryptography.PrivateKeyLength));
-		Authentications	= reader.ReadList<Authentication>();
+		Alias		= reader.ReadUtf8();
+		Secret		= new Secp256k1Key(reader.ReadBytes(Cryptography.PrivateKeyLength));
 	}
 }
 
 public class Wallet
 {
-	public string				Name {get;set; }
-	public List<WalletKey>		Keys = new();
-	public List<byte[]>			AuthenticationHashes = new();
-	public byte[]				Encrypted;
-	public byte[]				Password;
-	public byte[]				Salt;
-	public Vault				Vault;
+	public string						Name {get;set; }
+	public List<WalletKey>				Keys = [];
+	public byte[]						RoamingEncrypted;
+	public byte[]						LocalEncrypted;
+	public byte[]						Password;
+	public byte[]						Salt;
+	public Vault						Vault;
+	public List<byte[]>					AuthenticationHashes = [];
+	public List<Authentication>			Authentications = [];
+	public List<Authentication>			PendingAuthentications = [];
 
-	public bool					Locked => Encrypted != null;
-	string						Path => System.IO.Path.Combine(Vault.Settings.Profile, Name + "." + Vault.WalletExtention);
+	public bool							Locked => RoamingEncrypted != null;
+	public string						RoamingPath(string name) => System.IO.Path.Combine(Vault.Settings.Profile, name + "." + Vault.UltranetWalletRoaming);
+	public string						LocalPath(string name) => System.IO.Path.Combine(Vault.Settings.Profile, name + "." + Vault.UltranetWalletLocal);
 
 	public const string			Default = "default";
 
-	public Wallet(Vault vault, string name, byte[] data)
+	public Wallet(Vault vault, string name, byte[] roaming, byte[] local)
 	{
 		Name = name ?? Default;
 		Vault = vault;
 
-		using var r = new Reader(data);
-		
-		AuthenticationHashes = r.ReadList(() => r.ReadBytes(Cryptography.HashLength));
-		Encrypted			 = r.ReadBytes();
+		using var r = new Reader(roaming);
+		RoamingEncrypted = r.ReadBytes();
+
+		if(local != null)
+		{
+			using var l = new Reader(local);
+			AuthenticationHashes	= l.ReadList(() => l.ReadBytes(Cryptography.HashLength));
+			LocalEncrypted			= l.ReadBytes();
+		}
 	}
 
 	public Wallet(Vault vault, string name, IDictionary<Secp256k1Key, string> keys, string password)
 	{
-		Name = name ?? Default;
-		Vault = vault;
-		Salt = RandomNumberGenerator.GetBytes(Cryptography.PasswordSaltLength);
-		Password = Vault.Cryptography.HashifyPassword(password, Salt);
-		Keys = keys.Select(i => new WalletKey(this, i.Value, i.Key)).ToList();
+		Name		= name ?? Default;
+		Vault		= vault;
+		Salt		= RandomNumberGenerator.GetBytes(Cryptography.PasswordSaltLength);
+		Password	= Vault.Cryptography.HashifyPassword(password, Salt);
+		Keys		= keys.Select(i => new WalletKey(this, i.Value, i.Key)).ToList();
 	}
 
-	byte[] Encrypt()
+	byte[] EncryptRoaming()
 	{
-		if(Encrypted != null)
+		if(RoamingEncrypted != null)
 			throw new VaultException(VaultError.Locked);
 
 		var es = new MemoryStream();
@@ -195,25 +156,53 @@ public class Wallet
 		return Encrypt(es.ToArray());
 	}
 
-	public byte[] ToRaw()
+	byte[] EncryptLocal()
+	{
+		if(LocalEncrypted != null)
+			throw new VaultException(VaultError.Locked);
+
+		var s = new MemoryStream();
+		var w = new Writer(s);
+
+		w.Write(Authentications);
+
+		return Encrypt(s.ToArray());
+	}
+
+	public byte[] ToRawRoaming()
+	{
+		var s = new MemoryStream();
+		var w = new Writer(s);
+
+		w.WriteBytes(RoamingEncrypted ?? EncryptRoaming());
+
+		return s.ToArray();
+	}
+
+	public byte[] ToRawLocal()
 	{
 		var s = new MemoryStream();
 		var w = new Writer(s);
 
 		w.Write(AuthenticationHashes, w.Write);
-		w.WriteBytes(Encrypted ?? Encrypt());
+		w.WriteBytes(LocalEncrypted ?? EncryptLocal());
 
 		return s.ToArray();
 	}
 
-	internal void Save()
+	internal void SaveRoaming()
 	{
-		File.WriteAllBytes(Path, ToRaw());
+		File.WriteAllBytes(RoamingPath(Name), ToRawRoaming());
+	}
+
+	internal void SaveLocal()
+	{
+		File.WriteAllBytes(LocalPath(Name), ToRawLocal());
 	}
 
 	public WalletKey AddKey(string alias, byte[] key, string tag)
 	{
-		if(Encrypted != null)
+		if(RoamingEncrypted != null)
 			throw new VaultException(VaultError.Locked);
 
 		if(key != null && key.Length != Cryptography.PrivateKeyLength)
@@ -226,7 +215,7 @@ public class Wallet
 		
 		Keys.Add(a);
 
-		Save();
+		SaveRoaming();
 
 		return a;
 	}
@@ -235,43 +224,40 @@ public class Wallet
 	{
 		Keys.Remove(account);
 	
-		Save();
+		SaveRoaming();
 	}
 
 	public void Lock()
 	{
-		if(Encrypted != null)
+		if(Locked)
 			return;
 
-		Encrypted = Encrypt();
+		RoamingEncrypted = EncryptRoaming();
+		LocalEncrypted = EncryptLocal();
 
 		Keys.Clear();
 		Password = null;
 		Salt = null;
 	}
 
-	//public void Access(object uiparent)
-	//{
-	//	if(Locked)
-	//	{	
-	//		Vault.UnlockRequested?.Invoke(uiparent, Name); 
-	//	}
-	//}
-
 	public void Unlock(string password)
 	{
-		if(Encrypted == null)
+		if(!Locked)
 			return;
 
-		var de = Decrypt(Encrypted, password);
+		using var rr = new Reader(Decrypt(RoamingEncrypted, password));
+		Keys = rr.ReadList(() => { var a = new WalletKey(this); a.Read(rr); return a; });
 
-		using var r = new Reader(de);
+		if(LocalEncrypted != null)
+		{
+			using var lr = new Reader(Decrypt(LocalEncrypted, password));
+			Authentications = lr.ReadList<Authentication>();
+		}
 
-		Keys = r.ReadList(() => { var a = new WalletKey(this); a.Read(r); return a; });
-
-		Salt = RandomNumberGenerator.GetBytes(Cryptography.PasswordSaltLength);
-		Password = Vault.Cryptography.HashifyPassword(password, Salt);
-		Encrypted = null;
+		Salt				= RandomNumberGenerator.GetBytes(Cryptography.PasswordSaltLength);
+		Password			= Vault.Cryptography.HashifyPassword(password, Salt);
+		RoamingEncrypted	= null;
+		LocalEncrypted		= null;
 	}
 
 	public void Rename(string name)
@@ -282,16 +268,27 @@ public class Wallet
 		if(Vault.FindWallet(name) != null)
 			throw new VaultException(VaultError.AlreadyExists);
 
-		var old = Path;
 
-		Name = name;
+		var old = RoamingPath(name);
 
-		if(File.Exists(Path))
+		if(File.Exists(RoamingPath(name)))
 			throw new VaultException(VaultError.AlreadyExists);
 
-		Save();
+		SaveRoaming();
 
 		File.Delete(old);
+				
+		
+		old = LocalPath(name);
+
+		if(File.Exists(LocalPath(name)))
+			throw new VaultException(VaultError.AlreadyExists);
+
+		SaveLocal();
+
+		File.Delete(old);
+
+		Name = name;
 	}
 
 	byte[] Encrypt(byte[] data)
@@ -341,12 +338,12 @@ public class Wallet
 		var iv = r.ReadBytes();
 		var en = r.ReadBytes();
 
-		using var aesAlg = Aes.Create();
+		using var aes = Aes.Create();
 		
-		aesAlg.Key = Vault.Cryptography.HashifyPassword(password, s);
-		aesAlg.IV = iv;
+		aes.Key = Vault.Cryptography.HashifyPassword(password, s);
+		aes.IV = iv;
 
-		ICryptoTransform decryptor = aesAlg.CreateDecryptor(aesAlg.Key, aesAlg.IV);
+		ICryptoTransform decryptor = aes.CreateDecryptor(aes.Key, aes.IV);
 		byte[] de;
 
 		using var msDecrypt = new MemoryStream(en);
@@ -358,4 +355,53 @@ public class Wallet
 
 		return de;
 	}
+
+	public Authentication AddAuthentication(PublicKey key, string application, string net, string user, byte[] logo, Trust trust)
+	{
+		if(application == null)
+			throw new VaultException(VaultError.IncorrectArgumets);
+
+		if(net == null)
+			throw new VaultException(VaultError.IncorrectArgumets);
+
+		foreach(var i in Authentications.Where(i => i.Key == key && i.Net == net && i.Application == application && i.User == user).ToArray())
+		{
+			Authentications.Remove(i);
+			var h = i.Hashify();
+			AuthenticationHashes.RemoveAll(i => i.SequenceEqual(h));
+		}
+			
+		var a = new Authentication
+				{
+					Key			= key,
+					User		= user,
+					Application = application, 
+					Logo		= logo, 
+					Net			= net, 
+					Session		= Cryptography.RandomBytes(32), 
+					Trust		= trust
+				};
+			
+		Authentications.Add(a);
+		AuthenticationHashes.Add(a.Hashify());
+
+		SaveLocal();
+	
+		return a;
+	}
+
+	//public Authentication FindAuthentication(string net, string application)
+	//{
+	//	return Authentications.Find(i => i.Net == net && i.Application == application);
+	//}
+
+	public void RemoveAuthentication(Authentication authentication)
+	{
+		Authentications.Remove(authentication);
+		var h = authentication.Hashify();
+		AuthenticationHashes.RemoveAll(i => i.SequenceEqual(h));
+
+		SaveLocal();
+	}
+
 }

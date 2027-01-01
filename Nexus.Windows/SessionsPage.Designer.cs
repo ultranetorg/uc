@@ -29,6 +29,7 @@ partial class SessionsPage
 	private void InitializeComponent()
 	{
 		Sessions = new ListView();
+		columnHeader4 = new ColumnHeader();
 		columnHeader1 = new ColumnHeader();
 		columnHeader2 = new ColumnHeader();
 		columnHeader3 = new ColumnHeader();
@@ -42,7 +43,8 @@ partial class SessionsPage
 		// 
 		// Sessions
 		// 
-		Sessions.Columns.AddRange(new ColumnHeader[] { columnHeader1, columnHeader2, columnHeader3 });
+		Sessions.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+		Sessions.Columns.AddRange(new ColumnHeader[] { columnHeader4, columnHeader1, columnHeader2, columnHeader3 });
 		Sessions.FullRowSelect = true;
 		Sessions.Location = new Point(3, 106);
 		Sessions.Name = "Sessions";
@@ -51,6 +53,11 @@ partial class SessionsPage
 		Sessions.UseCompatibleStateImageBehavior = false;
 		Sessions.View = View.Details;
 		Sessions.ItemSelectionChanged += Sessions_ItemSelectionChanged;
+		// 
+		// columnHeader4
+		// 
+		columnHeader4.Text = "Public Key";
+		columnHeader4.Width = 150;
 		// 
 		// columnHeader1
 		// 
@@ -69,6 +76,7 @@ partial class SessionsPage
 		// 
 		// Revoke
 		// 
+		Revoke.Anchor = AnchorStyles.Top | AnchorStyles.Right;
 		Revoke.Location = new Point(666, 106);
 		Revoke.Name = "Revoke";
 		Revoke.Size = new Size(131, 34);
@@ -158,4 +166,5 @@ partial class SessionsPage
 	private ComboBox Keys;
 	private Label label2;
 	private Label label3;
+	private ColumnHeader columnHeader4;
 }

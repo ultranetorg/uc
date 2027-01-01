@@ -66,17 +66,17 @@ public class KeyCommand : NexusCommand
 
 								lock(Cli.Nexus.Vault)
 								{
-									var ac = Cli.Nexus.Vault.Find(GetPublicKey(@public))
-											 ??
-											 throw new VaultException(VaultError.NotFound);
+									var w = Cli.Nexus.Vault.FindWallet(GetPublicKey(@public))
+											??
+											throw new VaultException(VaultError.NotFound);
 	
-									var a =  ac.PendingAuthentications.Find(i => Bytes.Equal(i.Session, GetString(session).FromHex()))
-											 ??
-											 throw new VaultException(VaultError.NotFound);
+									var a = w.PendingAuthentications.Find(i => Bytes.Equal(i.Session, GetString(session).FromHex()))
+											??
+											throw new VaultException(VaultError.NotFound);
 	
-									ac.AddAuthentication(a.Application, a.Net, a.User, null, GetEnum<Trust>(trust));
+									w.AddAuthentication(GetPublicKey(@public), a.Application, a.Net, a.User, null, GetEnum<Trust>(trust));
 			
-									ac.PendingAuthentications.Remove(a);
+									w.PendingAuthentications.Remove(a);
 								}
 
 								return null;
@@ -101,11 +101,11 @@ public class KeyCommand : NexusCommand
 
 								lock(Cli.Nexus.Vault)
 								{
-									var ac = Cli.Nexus.Vault.Find(GetPublicKey(@public))
-											 ??
-											 throw new VaultException(VaultError.NotFound);
+									var w = Cli.Nexus.Vault.FindWallet(GetPublicKey(@public))
+											??
+											throw new VaultException(VaultError.NotFound);
 
-									Flow.Log.Dump(ac.PendingAuthentications, ["Application", "Net", "User", "Session"], [i => i.Application, i => i.Net, i => i.User, i => i.Session.ToHex()]);	
+									Flow.Log.Dump(w.PendingAuthentications, ["Application", "Net", "User", "Session"], [i => i.Application, i => i.Net, i => i.User, i => i.Session.ToHex()]);	
 								}
 
 								return null;
@@ -130,11 +130,11 @@ public class KeyCommand : NexusCommand
 
 								lock(Cli.Nexus.Vault)
 								{
-									var ac = Cli.Nexus.Vault.Find(GetPublicKey(@public))
-											 ??
-											 throw new VaultException(VaultError.NotFound);
+									var w = Cli.Nexus.Vault.FindWallet(GetPublicKey(@public))
+											??
+											throw new VaultException(VaultError.NotFound);
 
-									Flow.Log.Dump(ac.Authentications, ["Application", "Net", "User", "Session", "Trust"], [i => i.Application, i => i.Net, i => i.User, i => i.Session.ToHex(), i => i.Trust]);	
+									Flow.Log.Dump(w.Authentications, ["Application", "Net", "User", "Session", "Trust"], [i => i.Application, i => i.Net, i => i.User, i => i.Session.ToHex(), i => i.Trust]);	
 								}
 
 								return null;

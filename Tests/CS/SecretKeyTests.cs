@@ -34,14 +34,14 @@ public class SecretKeyTests
 		
 		var w = v.CreateWallet("123", p, 1);
 		
-		var raw = w.ToRaw();
+		var raw = w.ToRawRoaming();
 
 		w.Lock();
 		w.Unlock(p);
 
-		w.ToRaw();
+		w.ToRawRoaming();
 
-		var w1 = v.CreateWallet("2", w.ToRaw());
+		var w1 = v.CreateWallet("2", w.ToRawRoaming());
 		w1.Unlock(p);
 		
 		Assert.Equal(w.Keys, w1.Keys, EqualityComparer<WalletKey>.Create((a, b) =>	{
