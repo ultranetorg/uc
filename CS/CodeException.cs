@@ -2,8 +2,8 @@
 
 public abstract class CodeException : Exception, ITypeCode, IBinarySerializable 
 {
-	public abstract int		Code { get; set; }
-	public string 			Details { get; set; }
+	public abstract uint		Code { get; set; }
+	public string 				Details { get; set; }
 
 	public override string Message  => Details;
 
@@ -22,13 +22,13 @@ public abstract class CodeException : Exception, ITypeCode, IBinarySerializable
 
 	public virtual void Read(Reader reader)
 	{
-		Code = reader.Read7BitEncodedInt();
+		Code = (uint)reader.Read7BitEncodedInt();
 		Details = reader.ReadUtf8();
 	}
 
 	public virtual void Write(Writer writer)
 	{
-		writer.Write7BitEncodedInt(Code);
+		writer.Write7BitEncodedInt((int)Code);
 		writer.WriteUtf8(Details);
 	}
 }

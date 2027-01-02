@@ -80,7 +80,7 @@ public enum VaultError : uint
 
 public class NodeException : CodeException
 {
-	public override int				Code { get => (int)Error; set => Error = (NodeError)value; }
+	public override uint			Code { get => (uint)Error; set => Error = (NodeError)value; }
 	public NodeError				Error { get; protected set; }
 
 	public NodeException()
@@ -95,7 +95,7 @@ public class NodeException : CodeException
 
 public class RequestException : CodeException
 {
-	public override int				Code { get => (int)Error; set => Error = (RequestError)value; }
+	public override uint			Code { get => (uint)Error; set => Error = (RequestError)value; }
 	public RequestError				Error { get; protected set; }
 
 	public RequestException()
@@ -110,7 +110,7 @@ public class RequestException : CodeException
 
 public class EntityException : CodeException
 {
-	public override int				Code { get => (int)Error; set => Error = (EntityError)value; }
+	public override uint			Code { get => (uint)Error; set => Error = (EntityError)value; }
 	public EntityError				Error { get; protected set; }
 
 	public EntityException()
@@ -125,7 +125,7 @@ public class EntityException : CodeException
 
 public class VaultException : CodeException
 {
-	public override int				Code { get => (int)Error; set => Error = (VaultError)value; }
+	public override uint			Code { get => (uint)Error; set => Error = (VaultError)value; }
 	public VaultError				Error { get; protected set; }
 
 	public VaultException()

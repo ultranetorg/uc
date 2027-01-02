@@ -20,7 +20,7 @@ public enum ResourceError : byte
 
 public class ResourceException : CodeException
 {
-	public override int				Code { get => (int)Error; set => Error = (ResourceError)value; }
+	public override uint			Code { get => (uint)Error; set => Error = (ResourceError)value; }
 	public ResourceError			Error { get; protected set; }
 
 	public ResourceException()

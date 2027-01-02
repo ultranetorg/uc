@@ -1,7 +1,4 @@
-﻿using System.Text;
-using RocksDbSharp;
-
-namespace Uccs.Net;
+﻿namespace Uccs.Net;
 
 public abstract class UserTable : Table<AutoId, User>
 {
@@ -18,8 +15,8 @@ public abstract class UserTable : Table<AutoId, User>
 
 	public User Latest(string name)
 	{
-		if(Mcv.LastConfirmedRound.AffectedUsers.Values.FirstOrDefault(i => i.Name == name) is User e && !e.Deleted)
-			return e;
+		if(Mcv.LastConfirmedRound.AffectedUsers.Values.FirstOrDefault(i => i.Name == name) is User e)
+			return e.Deleted ? null : e;
 
 		return Find(name);
 	}

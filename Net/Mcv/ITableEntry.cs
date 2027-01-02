@@ -162,19 +162,32 @@ public interface ISpaceConsumer : IExpirable
 public interface IEnergyHolder : IHolder
 {
 	int			EnergyRating { get; set; }
+	int			EnergyRatingDay { get; set; }
 
 	public void Copy(IEnergyHolder a)
 	{ 
-		a.EnergyRating = EnergyRating;
+		a.EnergyRating		= EnergyRating;
+		a.EnergyRatingDay	= EnergyRatingDay;
 	}
 
 	public void WriteEnergyHolder(Writer writer)
 	{
 		writer.Write7BitEncodedInt(EnergyRating);
+		writer.Write7BitEncodedInt(EnergyRatingDay);
 	}
 
 	public void ReadEnergyHolder(Reader reader)
 	{
-		EnergyRating = reader.Read7BitEncodedInt();
+		EnergyRating	= reader.Read7BitEncodedInt();
+		EnergyRatingDay = reader.Read7BitEncodedInt();
+	}
+
+	public void ResetIfTime(Time time)
+	{
+ 		if(time.Days > EnergyRatingDay)
+		{
+			EnergyRating = 0;
+			EnergyRatingDay = (int)time.Days;
+		}
 	}
 }

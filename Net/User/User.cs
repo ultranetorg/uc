@@ -21,6 +21,7 @@ public class User : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, ISp
 	
 	public bool				Free { get; set; }
 	public int				EnergyRating { get; set; }
+	public int				EnergyRatingDay { get; set; }
 	public AssetAmount[]	Assets { get; set; }
 
 	public bool				Deleted { get; set; }
@@ -39,6 +40,15 @@ public class User : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, ISp
 		return $"{Name}, {Id}, {Key}, {nameof(LastNonce)}={LastNonce}, {nameof(TotalUptime)}={TotalUptime}, {nameof(TotalMemberships)}={TotalMemberships}";
 	}
 
+	public int GetEnergyRating(Time time)
+	{
+		if(time.Days > EnergyRatingDay)
+		{
+			return 0;
+		}
+
+		return EnergyRating;
+	}
 	public static long ParseSpacetime(string t)
 	{
 		t = t.Replace(" ", null).Replace("\t", null).ToUpper();

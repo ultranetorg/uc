@@ -156,6 +156,7 @@ public class Store : ITableEntry<AutoId>, IBinarySerializable, IEnergyHolder, IS
 	public ImmutableList<AutoId>		Users { get; set; }
 
 	public int							EnergyRating { get; set; }
+	public int							EnergyRatingDay { get; set; }
 	
 	public int							PublicationsCount { get; set; }
 

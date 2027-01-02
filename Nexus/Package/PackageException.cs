@@ -16,7 +16,7 @@ public enum PackageError : byte
 
 public class PackageException : CodeException
 {
-	public override int			Code { get => (int)Error; set => Error = (PackageError)value; }
+	public override uint		Code { get => (uint)Error; set => Error = (PackageError)value; }
 	public PackageError			Error { get; protected set; }
 
 	public PackageException()

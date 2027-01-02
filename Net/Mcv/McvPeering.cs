@@ -574,7 +574,7 @@ public abstract class McvPeering : HomoPeering
 				{
 					if(!CandidacyDeclarations.Contains(gs.GeneratorId))
 					{
-						if(Mcv.Users.Latest(gs.GeneratorId).EnergyRating <= -Net.CandidacyDeclarationRatingCost)
+						if(Mcv.Users.Latest(gs.GeneratorId).GetEnergyRating(Mcv.LastConfirmedRound.ConsensusTime) <= -Net.CandidacyDeclarationRatingCost)
 							continue;
 						
 						CandidacyDeclarations.Add(gs.GeneratorId);
@@ -688,7 +688,7 @@ public abstract class McvPeering : HomoPeering
 				
 						var stxs = txs.Select(i => new {t = i, a = Mcv.Users.Latest(i.User)});
 				
-						foreach(var t in stxs.Where(i => i.a != null).OrderByDescending(i => i.a.EnergyRating))	/// The ones with allocated bandwidth go first
+						foreach(var t in stxs.Where(i => i.a != null).OrderBy(i => i.a.GetEnergyRating(Mcv.LastConfirmedRound.ConsensusTime)))
 							if(false == tryplace(t.t, false))
 								break;
 				
@@ -808,9 +808,9 @@ public abstract class McvPeering : HomoPeering
 			{
 				if(CandidateTransactions.Sum(i => i.Operations.Length) >= Node.Settings.CandidateTransactionslMaximum) /// limit reached
 				{
-					var min = CandidateTransactions.MinBy(i => t.Operations.First().User.EnergyRating); /// find the one with the lowest bandwidth balance
+					var min = CandidateTransactions.MinBy(i => Mcv.Users.Latest(i.User).GetEnergyRating(Mcv.LastConfirmedRound.ConsensusTime)); /// find the one with the lowest bandwidth balance
 	
-					if(t.Operations.First().User.EnergyRating > min.Operations.First().User.EnergyRating) /// if the new one is better, replace with the old one
+					if(t.Operations.First().User.EnergyRating > Mcv.Users.Latest(min.User).GetEnergyRating(Mcv.LastConfirmedRound.ConsensusTime)) /// if the new one is better, replace with the old one
 						CandidateTransactions.Remove(min);
 					else
 					{	

@@ -160,6 +160,8 @@ public class Execution : ITableExecution
 
 	public void DecreaseEnergyRating(IEnergyHolder spender, int amount)
 	{
+		spender.ResetIfTime(Time);
+
 		spender.EnergyRating -= amount;
 	}
 
@@ -360,19 +362,21 @@ public class Execution : ITableExecution
 	{
 		id = id == AutoId.LastCreated ? LastCreatedId : id;
 
-		if(AffectedUsers.TryGetValue(id, out var a))
-			return a;
+		if(AffectedUsers.TryGetValue(id, out var u))
+			return u;
 
 		if(Parent != null)
-			a = Parent.FindUser(id);
-		else if(!Round.AffectedUsers.TryGetValue(id, out a))
-			a = Mcv.Users.Find(id);
+			u = Parent.FindUser(id);
+		else if(!Round.AffectedUsers.TryGetValue(id, out u))
+			u = Mcv.Users.Find(id);
 
-		a = a.Clone() as User;
+		u = u.Clone() as User;
 
-		AffectedUsers[a.Id] = a;
+		AffectedUsers[u.Id] = u;
 
-		return a;
+		(u as IEnergyHolder).ResetIfTime(Time);
+
+		return u;
 	}
 
 	public Member AffectCandidate(AutoId generator)

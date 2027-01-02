@@ -17,7 +17,7 @@ public enum ProductError : byte
 
 public class ProductException : CodeException
 {
-	public override int				Code { get => (int)Error; set => Error = (ProductError)value; }
+	public override uint			Code { get => (uint)Error; set => Error = (ProductError)value; }
 	public ProductError				Error { get; protected set; }
 
 	public ProductException()

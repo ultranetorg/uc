@@ -62,6 +62,7 @@ public class Author : IBinarySerializable, IEnergyHolder, IAssetHolder, ISpaceti
 	public ImmutableList<AutoId>	Files  { get; set; }
 
 	public int						EnergyRating { get; set; }
+	public int						EnergyRatingDay { get; set; }
 	public short					Expiration { get; set; }
 	public long						Space { get; set; }
 	public bool						Free { get; set; }

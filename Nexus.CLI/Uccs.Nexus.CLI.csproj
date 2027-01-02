@@ -9,9 +9,9 @@
     <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
     <AnalysisLevel>none</AnalysisLevel>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <Version>0.0.1069.0</Version>
-    <FileVersion>0.0.1069.0</FileVersion>
-    <AssemblyVersion>0.0.1069.0</AssemblyVersion>
+    <Version>0.0.1070.0</Version>
+    <FileVersion>0.0.1070.0</FileVersion>
+    <AssemblyVersion>0.0.1070.0</AssemblyVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>nexus</AssemblyName>
   </PropertyGroup>
